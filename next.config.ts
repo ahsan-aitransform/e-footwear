@@ -26,6 +26,9 @@ const nextConfig: NextConfig = {
   turbopack: {
     rules: {
       "*.css": {
+        // Not the CSS modules: sent through this rule they lose their module status, the class names come out empty and none of their styles apply
+        // (the printed receipt then shows on the screen, unstyled).
+        condition: { not: { path: /\.module\.css$/ } },
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },

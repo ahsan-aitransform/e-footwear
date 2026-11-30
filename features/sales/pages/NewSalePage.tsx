@@ -195,8 +195,6 @@ export function NewSalePage() {
             screen={newSaleScreen}
             header={workspace.header}
             onHeaderChange={workspace.updateHeader}
-            entryContext={entryContext}
-            nextInvoiceNumber={entryContext?.nextInvoiceNumber}
             salesmen={workspace.salesmen}
             posTerminals={workspace.posTerminals}
           />
@@ -245,8 +243,6 @@ export function NewSalePage() {
                 enabledMethods={entryContext?.paymentMethods ?? []}
                 amountDue={workspace.totals.netAmount}
                 split={split}
-                areAllMethodsOffered={newSaleScreen.areAllPaymentMethodsOffered}
-              isAccountShown={newSaleScreen.isPaymentAccountChosenByCashier}
               />
             </SectionCard>
           </div>
@@ -256,9 +252,6 @@ export function NewSalePage() {
           <SaleActionBar
             description={workspace.header.description}
             onDescriptionChange={(description) => workspace.updateHeader({ description })}
-            printChoices={workspace.printChoices}
-            onPrintChoicesChange={workspace.updatePrintChoices}
-            arePrintChoicesShown={newSaleScreen.arePrintChoicesShown}
             isSaving={isSaving || !mayAdd}
             mayPrint={mayPrint}
             onSave={() => void save(false)}

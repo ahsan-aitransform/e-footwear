@@ -403,11 +403,12 @@ export const applicationRouteRegistry: readonly ApplicationRouteDefinition[] = [
   // Inventory and stock (Parts 10 and 19). Each screen is granted on its own, so each has its own permission.
   ...(
     [
-      ["stockAdjustment", ApplicationRoutePatterns.stockAdjustment, PermissionCodes.INVOICE.STOCK_ADJUSTMENT.VIEW, "navigation.item.stockAdjustment", "stockAdjustment", PermissionModuleCodes.INVOICE, 60],
-      ["nonZeroStockAdjustment", ApplicationRoutePatterns.nonZeroStockAdjustment, PermissionCodes.INVOICE.STOCK_ADJUSTMENT_NON_ZERO_STOCK.VIEW, "navigation.item.nonZeroStockAdjustment", "stockAdjustment", PermissionModuleCodes.INVOICE, 62],
-      ["stockAudit", ApplicationRoutePatterns.stockAudit, PermissionCodes.INVOICE.STOCK_AUDIT.VIEW, "navigation.item.stockAudit", "stockAudit", PermissionModuleCodes.INVOICE, 64],
-      ["stockTransfer", ApplicationRoutePatterns.stockTransfer, PermissionCodes.INVOICE.STOCK_TRANSFER.VIEW, "navigation.item.stockTransfer", "transfer", PermissionModuleCodes.INVOICE, 66],
-      ["stockTransferMulti", ApplicationRoutePatterns.stockTransferMulti, PermissionCodes.INVOICE.STOCK_TRANSFER_MULTI.VIEW, "navigation.item.stockTransferMulti", "transfer", PermissionModuleCodes.INVOICE, 68],
+      // These five are in the Inventory group of the menu; their permissions stay in the Invoice module of the permission catalog (docx 1.2).
+      ["stockAdjustment", ApplicationRoutePatterns.stockAdjustment, PermissionCodes.INVOICE.STOCK_ADJUSTMENT.VIEW, "navigation.item.stockAdjustment", "stockAdjustment", PermissionModuleCodes.INVENTORY, 2],
+      ["nonZeroStockAdjustment", ApplicationRoutePatterns.nonZeroStockAdjustment, PermissionCodes.INVOICE.STOCK_ADJUSTMENT_NON_ZERO_STOCK.VIEW, "navigation.item.nonZeroStockAdjustment", "stockAdjustment", PermissionModuleCodes.INVENTORY, 4],
+      ["stockAudit", ApplicationRoutePatterns.stockAudit, PermissionCodes.INVOICE.STOCK_AUDIT.VIEW, "navigation.item.stockAudit", "stockAudit", PermissionModuleCodes.INVENTORY, 6],
+      ["stockTransfer", ApplicationRoutePatterns.stockTransfer, PermissionCodes.INVOICE.STOCK_TRANSFER.VIEW, "navigation.item.stockTransfer", "transfer", PermissionModuleCodes.INVENTORY, 7],
+      ["stockTransferMulti", ApplicationRoutePatterns.stockTransferMulti, PermissionCodes.INVOICE.STOCK_TRANSFER_MULTI.VIEW, "navigation.item.stockTransferMulti", "transfer", PermissionModuleCodes.INVENTORY, 8],
       ["stockTransferReceiving", ApplicationRoutePatterns.stockTransferReceiving, PermissionCodes.INVENTORY.STOCK_TRANSFER_RECEIVING.VIEW, "navigation.item.stockTransferReceiving", "receiving", PermissionModuleCodes.INVENTORY, 10],
       ["transferDiscrepancies", ApplicationRoutePatterns.transferDiscrepancies, PermissionCodes.INVENTORY.TRANSFER_DISCREPANCIES.VIEW, "navigation.item.transferDiscrepancies", "discrepancy", PermissionModuleCodes.INVENTORY, 20],
       ["stockReconciliation", ApplicationRoutePatterns.stockReconciliation, PermissionCodes.INVENTORY.STOCK_RECONCILIATION.VIEW, "navigation.item.stockReconciliation", "stockAudit", PermissionModuleCodes.INVENTORY, 30],

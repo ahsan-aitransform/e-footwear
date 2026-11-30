@@ -20,10 +20,8 @@ import {
 } from "../logic/saleEntryLines";
 import type { SaleScreenConfiguration } from "../logic/saleScreenEndpoints";
 import { accountKindFor, accountsOfSellingStore } from "../logic/storePaymentAccounts";
-import type { InvoiceBeingCorrected, PaymentRowState, SaleEntryDraft, SaleHeaderState, SalePrintChoices } from "../logic/saleEntryDraftTypes";
+import type { InvoiceBeingCorrected, PaymentRowState, SaleEntryDraft, SaleHeaderState } from "../logic/saleEntryDraftTypes";
 import {
-  SalePrintFormatCodes,
-  SalePrintLanguageCodes,
   type SaleEntryContextResponse,
   type SalePaymentAccountResponse,
   type SalePaymentMethodCode,
@@ -46,7 +44,7 @@ function createEmptyHeader(): SaleHeaderState {
   };
 }
 
-export type { SaleHeaderState, PaymentRowState, SalePrintChoices };
+export type { SaleHeaderState, PaymentRowState };
 
 export function createRowKey(): string {
   return createClientTransactionId();
@@ -63,7 +61,6 @@ export function useSaleEntryWorkspace(screen: SaleScreenConfiguration) {
   const [lines, dispatchLines] = useReducer(saleEntryLinesReducer, [] as SaleEntryLine[]);
   const [header, setHeader] = useState<SaleHeaderState>(createEmptyHeader);
   const [paymentRows, setPaymentRows] = useState<PaymentRowState[]>([]);
-  const [printOverrides, setPrintOverrides] = useState<Partial<SalePrintChoices>>({});
   const [clientTransactionId, setClientTransactionId] = useState(createClientTransactionId);
   const [isDraftLoaded, setIsDraftLoaded] = useState(false);
   const [wasDraftRestored, setWasDraftRestored] = useState(false);
@@ -79,13 +76,6 @@ export function useSaleEntryWorkspace(screen: SaleScreenConfiguration) {
   const posTerminalsQuery = useApiQuery<SalePosTerminalResponse[]>(screen.posTerminalsPath, { query: { storeId }, enabled: storeId !== "" });
 
   const roundingMode: RoundingMode = entryContext.data?.roundingModeCode ?? RoundingModes.floor;
-  const defaults = entryContext.data?.printDefaults;
-  const printChoices: SalePrintChoices = {
-    formatCode: printOverrides.formatCode ?? defaults?.printFormatCode ?? SalePrintFormatCodes.thermal,
-    languageCode: printOverrides.languageCode ?? defaults?.printLanguageCode ?? SalePrintLanguageCodes.english,
-    includeGatePass: printOverrides.includeGatePass ?? false,
-  };
-
   const totals: SaleTotals = useMemo(() => calculateSaleTotals(lines.map(toCalculationInput), roundingMode), [lines, roundingMode]);
 
   const paymentAccounts = useMemo(() => accountsOfSellingStore(paymentAccountsQuery.data ?? [], storeId), [paymentAccountsQuery.data, storeId]);
@@ -145,7 +135,6 @@ export function useSaleEntryWorkspace(screen: SaleScreenConfiguration) {
         dispatchLines({ type: "linesReplaced", lines: draft.lines });
         setHeader(draft.header);
         setPaymentRows(draft.paymentRows);
-        setPrintOverrides(draft.printOverrides);
         setClientTransactionId(draft.clientTransactionId);
         setInvoiceBeingCorrected(draft.invoiceBeingCorrected ?? null);
         setVoidReason(draft.voidReason ?? "");
@@ -162,17 +151,16 @@ export function useSaleEntryWorkspace(screen: SaleScreenConfiguration) {
     if (!draftIdentity || !isDraftLoaded) return;
     const timer = window.setTimeout(() => {
       if (!hasEntry) void discardSalesDraft(draftIdentity);
-      else void saveSalesDraft<SaleEntryDraft>(draftIdentity, { clientTransactionId, header, lines, paymentRows, printOverrides, invoiceBeingCorrected, voidReason });
+      else void saveSalesDraft<SaleEntryDraft>(draftIdentity, { clientTransactionId, header, lines, paymentRows, invoiceBeingCorrected, voidReason });
     }, DRAFT_SAVE_DELAY_MILLISECONDS);
     return () => window.clearTimeout(timer);
-  }, [draftIdentity, isDraftLoaded, hasEntry, clientTransactionId, header, lines, paymentRows, printOverrides, invoiceBeingCorrected, voidReason]);
+  }, [draftIdentity, isDraftLoaded, hasEntry, clientTransactionId, header, lines, paymentRows, invoiceBeingCorrected, voidReason]);
 
   // After the server confirmed the document: forget the entry and start the next one with a new client transaction id.
   const startNextEntry = useCallback(() => {
     dispatchLines({ type: "cleared" });
     setHeader((current) => ({ ...createEmptyHeader(), saleDate: current.saleDate }));
     setPaymentRows([]);
-    setPrintOverrides((current) => ({ formatCode: current.formatCode, languageCode: current.languageCode }));
     setClientTransactionId(createClientTransactionId());
     setWasDraftRestored(false);
     setInvoiceBeingCorrected(null);
@@ -181,7 +169,6 @@ export function useSaleEntryWorkspace(screen: SaleScreenConfiguration) {
   }, [draftIdentity]);
 
   const updateHeader = useCallback((changes: Partial<SaleHeaderState>) => setHeader((current) => ({ ...current, ...changes })), []);
-  const updatePrintChoices = useCallback((changes: Partial<SalePrintChoices>) => setPrintOverrides((current) => ({ ...current, ...changes })), []);
 
   const addPaymentRow = useCallback(
     (methodCode: SalePaymentMethodCode, receivedAmount: number | null) =>
@@ -218,8 +205,6 @@ export function useSaleEntryWorkspace(screen: SaleScreenConfiguration) {
     paymentAccounts,
     salesmen: salesmenQuery.data ?? [],
     posTerminals: posTerminalsQuery.data ?? [],
-    printChoices,
-    updatePrintChoices,
     totals,
     buildPaymentSplit,
     findProblems,

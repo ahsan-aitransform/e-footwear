@@ -1,7 +1,6 @@
 "use client";
 
 import { useErrorMessages } from "@/lib/toast/useErrorMessage";
-import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { InlineNotice } from "@/components/feedback/InlineNotice";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -9,7 +8,6 @@ import { SectionCard } from "@/components/layout/SectionCard";
 import { Button } from "@/components/ui/button";
 import { apiRequest } from "@/lib/api/apiRequest";
 import { ApiEndpoints } from "@/lib/constants/apiEndpoints";
-import { ApplicationRoutes } from "@/lib/constants/applicationRoutes";
 import { PermissionCodes } from "@/lib/contracts/permissionCodes";
 import { ToneNames } from "@/lib/design/semanticTones";
 import { useTranslation } from "@/lib/i18n/useTranslation";
@@ -46,7 +44,6 @@ function AmountBox({ label, amount, testId }: { label: string; amount: number; t
 // customer pays, or is owed, only the difference: Difference = New Sale Amount - Return Amount. Either both documents are posted or neither.
 export function ExchangeInvoicePage() {
   const { translateMessage } = useTranslation();
-  const router = useRouter();
   const { hasPermission } = usePermissions();
   const workspace = useSaleEntryWorkspace(exchangeScreen);
   const barcodeInputRef = useRef<HTMLInputElement | null>(null);
@@ -144,122 +141,117 @@ export function ExchangeInvoicePage() {
   const entryContext = workspace.entryContext.data;
 
   return (
-    <div className="space-y-4">
-      <PageHeader title={translateMessage("sales.exchange.title")} subtitle={translateMessage("sales.exchange.subtitle")} />
-      {hasEntry && <InlineNotice tone={ToneNames.info}>{translateMessage("sales.notSaved.inProgress")}</InlineNotice>}
-      {workspace.wasDraftRestored && <InlineNotice tone={ToneNames.info}>{translateMessage("sales.notSaved.restoredNewItemsOnly")}</InlineNotice>}
-      {notSavedMessage && <InlineNotice tone={ToneNames.warning}>{notSavedMessage}</InlineNotice>}
-      {!mayAdd && <InlineNotice tone={ToneNames.warning}>{translateMessage("sales.exchange.noAddPermission")}</InlineNotice>}
-      {workspace.storeId === "" && <InlineNotice tone={ToneNames.warning}>{translateMessage("sales.common.chooseStore")}</InlineNotice>}
-      {errorMessages.length > 0 && (
-        <InlineNotice tone={ToneNames.danger}>
-          {errorMessages.map((message, messageIndex) => (
-            <span key={messageIndex} className="block">
-              {message}
-            </span>
-          ))}
-        </InlineNotice>
-      )}
-      {savedExchange && (
-        <InlineNotice tone={ToneNames.success}>
-          {translateMessage("sales.exchange.savedNotice", { returnNumber: savedExchange.returnInvoice.invoiceNumber, saleNumber: savedExchange.saleInvoice.invoiceNumber })}
-          {mayPrint && (
-            <Button type="button" variant="link" className="ms-2 h-auto p-0" onClick={() => window.print()}>
-              {translateMessage("sales.saved.printAgain")}
-            </Button>
-          )}
-        </InlineNotice>
-      )}
+    <div>
+      {/* Only the slips below are printed: everything of the screen is hidden on paper. */}
+      <div className="space-y-4 print:hidden">
+        <PageHeader title={translateMessage("sales.exchange.title")} subtitle={translateMessage("sales.exchange.subtitle")} />
+        {hasEntry && <InlineNotice tone={ToneNames.info}>{translateMessage("sales.notSaved.inProgress")}</InlineNotice>}
+        {workspace.wasDraftRestored && <InlineNotice tone={ToneNames.info}>{translateMessage("sales.notSaved.restoredNewItemsOnly")}</InlineNotice>}
+        {notSavedMessage && <InlineNotice tone={ToneNames.warning}>{notSavedMessage}</InlineNotice>}
+        {!mayAdd && <InlineNotice tone={ToneNames.warning}>{translateMessage("sales.exchange.noAddPermission")}</InlineNotice>}
+        {workspace.storeId === "" && <InlineNotice tone={ToneNames.warning}>{translateMessage("sales.common.chooseStore")}</InlineNotice>}
+        {errorMessages.length > 0 && (
+          <InlineNotice tone={ToneNames.danger}>
+            {errorMessages.map((message, messageIndex) => (
+              <span key={messageIndex} className="block">
+                {message}
+              </span>
+            ))}
+          </InlineNotice>
+        )}
+        {savedExchange && (
+          <InlineNotice tone={ToneNames.success}>
+            {translateMessage("sales.exchange.savedNotice", { returnNumber: savedExchange.returnInvoice.invoiceNumber, saleNumber: savedExchange.saleInvoice.invoiceNumber })}
+            {mayPrint && (
+              <Button type="button" variant="link" className="ms-2 h-auto p-0" onClick={() => window.print()}>
+                {translateMessage("sales.saved.printAgain")}
+              </Button>
+            )}
+          </InlineNotice>
+        )}
 
-      <SectionCard>
-        <SaleHeaderPanel
-          screen={exchangeScreen}
-          header={workspace.header}
-          onHeaderChange={workspace.updateHeader}
-          entryContext={entryContext}
-          nextInvoiceNumber={entryContext?.nextInvoiceNumber}
-          salesmen={workspace.salesmen}
-          posTerminals={workspace.posTerminals}
-        />
-      </SectionCard>
-
-      <SectionCard title={translateMessage("sales.exchange.returnedItems")}>
-        <ReturnedItemsSection
-          invoiceByNumberPath={ApiEndpoints.sales.exchange.invoiceByNumber}
-          storeId={workspace.storeId}
-          roundingMode={workspace.roundingMode}
-          invoices={returnedInvoices}
-          onInvoicesChange={setReturnedInvoices}
-          selections={selections}
-          onSelectionsChange={setSelections}
-        />
-      </SectionCard>
-
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
-        <SectionCard title={translateMessage("sales.exchange.newItems")}>
-          <SaleItemEntryPanel
+        <SectionCard>
+          <SaleHeaderPanel
             screen={exchangeScreen}
+            header={workspace.header}
+            onHeaderChange={workspace.updateHeader}
+            salesmen={workspace.salesmen}
+            posTerminals={workspace.posTerminals}
+          />
+        </SectionCard>
+
+        <SectionCard title={translateMessage("sales.exchange.returnedItems")}>
+          <ReturnedItemsSection
+            invoiceByNumberPath={ApiEndpoints.sales.exchange.invoiceByNumber}
             storeId={workspace.storeId}
             roundingMode={workspace.roundingMode}
-            mayChangeSellingPrice={mayChangeSellingPrice}
-            mayGiveDiscount={mayGiveDiscount}
-            barcodeInputRef={barcodeInputRef}
-            onItemAdded={handleItemAdded}
+            invoices={returnedInvoices}
+            onInvoicesChange={setReturnedInvoices}
+            selections={selections}
+            onSelectionsChange={setSelections}
           />
         </SectionCard>
-        <SectionCard isPadded={false}>
-          <SaleLinesTable
-            lines={workspace.lines}
-            roundingMode={workspace.roundingMode}
-            mayChangeSellingPrice={mayChangeSellingPrice}
-            mayGiveDiscount={mayGiveDiscount}
-            dispatchLines={workspace.dispatchLines}
-            captionMessageKey="sales.exchange.newItemsCaption"
-          />
-        </SectionCard>
-      </div>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="grid gap-3 sm:grid-cols-3 print:hidden" data-testid="exchange-amounts">
-          <AmountBox label={translateMessage("sales.exchange.returnAmount")} amount={amounts.returnAmount} testId="exchange-return-amount" />
-          <AmountBox label={translateMessage("sales.exchange.newSaleAmount")} amount={amounts.newSaleAmount} testId="exchange-new-sale-amount" />
-          <AmountBox label={translateMessage("sales.exchange.difference")} amount={amounts.differenceAmount} testId="exchange-difference" />
-          {amounts.customerIsOwedAmount > 0 && (
-            <div className="sm:col-span-3">
-              <InlineNotice tone={ToneNames.warning}>{translateMessage("sales.exchange.newItemsCostLess", { amount: formatWholeRupees(amounts.customerIsOwedAmount) })}</InlineNotice>
-            </div>
-          )}
+        <div className="grid gap-4 xl:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
+          <SectionCard title={translateMessage("sales.exchange.newItems")}>
+            <SaleItemEntryPanel
+              screen={exchangeScreen}
+              storeId={workspace.storeId}
+              roundingMode={workspace.roundingMode}
+              mayChangeSellingPrice={mayChangeSellingPrice}
+              mayGiveDiscount={mayGiveDiscount}
+              barcodeInputRef={barcodeInputRef}
+              onItemAdded={handleItemAdded}
+            />
+          </SectionCard>
+          <SectionCard isPadded={false}>
+            <SaleLinesTable
+              lines={workspace.lines}
+              roundingMode={workspace.roundingMode}
+              mayChangeSellingPrice={mayChangeSellingPrice}
+              mayGiveDiscount={mayGiveDiscount}
+              dispatchLines={workspace.dispatchLines}
+              captionMessageKey="sales.exchange.newItemsCaption"
+            />
+          </SectionCard>
         </div>
-        <SectionCard title={translateMessage("sales.payment.heading")}>
-          <SalePaymentPanel
-            paymentRows={workspace.paymentRows}
-            onPaymentRowsChange={workspace.setPaymentRows}
-            onAddPaymentRow={workspace.addPaymentRow}
-            paymentAccounts={workspace.paymentAccounts}
-            enabledMethods={entryContext?.paymentMethods ?? []}
-            amountDue={amounts.customerPaysAmount}
-            split={split}
-            areAllMethodsOffered={exchangeScreen.areAllPaymentMethodsOffered}
-            isAccountShown={exchangeScreen.isPaymentAccountChosenByCashier}
+
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <div className="grid gap-3 sm:grid-cols-3 print:hidden" data-testid="exchange-amounts">
+            <AmountBox label={translateMessage("sales.exchange.returnAmount")} amount={amounts.returnAmount} testId="exchange-return-amount" />
+            <AmountBox label={translateMessage("sales.exchange.newSaleAmount")} amount={amounts.newSaleAmount} testId="exchange-new-sale-amount" />
+            <AmountBox label={translateMessage("sales.exchange.difference")} amount={amounts.differenceAmount} testId="exchange-difference" />
+            {amounts.customerIsOwedAmount > 0 && (
+              <div className="sm:col-span-3">
+                <InlineNotice tone={ToneNames.warning}>{translateMessage("sales.exchange.newItemsCostLess", { amount: formatWholeRupees(amounts.customerIsOwedAmount) })}</InlineNotice>
+              </div>
+            )}
+          </div>
+          <SectionCard title={translateMessage("sales.payment.heading")}>
+            <SalePaymentPanel
+              paymentRows={workspace.paymentRows}
+              onPaymentRowsChange={workspace.setPaymentRows}
+              onAddPaymentRow={workspace.addPaymentRow}
+              paymentAccounts={workspace.paymentAccounts}
+              enabledMethods={entryContext?.paymentMethods ?? []}
+              amountDue={amounts.customerPaysAmount}
+              split={split}
+            />
+          </SectionCard>
+        </div>
+
+        <SectionCard>
+          <SaleActionBar
+            description={workspace.header.description}
+            onDescriptionChange={(description) => workspace.updateHeader({ description })}
+            isSaving={isSaving || !mayAdd}
+            mayPrint={mayPrint}
+            onSave={() => void save(false)}
+            onSaveAndPrint={() => void save(true)}
+            onReset={resetEverything}
           />
         </SectionCard>
       </div>
-
-      <SectionCard>
-        <SaleActionBar
-          description={workspace.header.description}
-          onDescriptionChange={(description) => workspace.updateHeader({ description })}
-          printChoices={workspace.printChoices}
-          onPrintChoicesChange={workspace.updatePrintChoices}
-          isSaving={isSaving || !mayAdd}
-          mayPrint={mayPrint}
-          onSave={() => void save(false)}
-          onSaveAndPrint={() => void save(true)}
-          onReset={resetEverything}
-          onClose={() => router.push(ApplicationRoutes.home)}
-          arePrintChoicesShown={exchangeScreen.arePrintChoicesShown}
-        />
-      </SectionCard>
 
       {savedExchange && entryContext && (
         <>
@@ -268,7 +260,7 @@ export function ExchangeInvoicePage() {
               key={invoice.id}
               businessHeader={entryContext.businessHeader}
               invoice={invoice}
-              options={{ formatCode: workspace.printChoices.formatCode, languageCode: workspace.printChoices.languageCode, includeGatePass: false }}
+              options={{ formatCode: entryContext.printDefaults.printFormatCode, languageCode: entryContext.printDefaults.printLanguageCode, includeGatePass: false }}
             />
           ))}
         </>

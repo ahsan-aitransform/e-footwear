@@ -17,7 +17,7 @@ import { fetchAllPagesOfList } from "../hooks/fetchAllPagesOfList";
 import { useCatalogueLookups } from "../hooks/useCatalogueLookups";
 import type { ProductListFilterValues, ProductStockByStoreRowResponse } from "../types/catalogueTypes";
 
-// Products Stock with Sizes on Multiple Stores (docx 4.14): for every product, the stock of each size in each store the person may see.
+// Products Stock with Sizes on Multiple Stores (docx 4.14): for every product, the stock of each size in every store of the company.
 // The search box finds a product by name, code or barcode, and the list can be limited to one price band. Print and Export follow the
 // person's permissions.
 export function ProductStockOnStoresPage() {

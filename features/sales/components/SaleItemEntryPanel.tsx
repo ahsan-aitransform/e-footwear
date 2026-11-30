@@ -186,26 +186,25 @@ export function SaleItemEntryPanel({
 
   return (
     <div className="space-y-3 print:hidden" data-testid="sale-item-entry-panel">
-      <div className="flex items-end gap-2">
-        <div className="flex-1">
-          <FormField label={translateMessage("sales.entry.barcode")} name="sale-barcode" hint={translateMessage("sales.entry.barcodeHint")}>
-            {(controlProps) => (
-              <Input
-                {...controlProps}
-                ref={barcodeInputRef}
-                value={barcodeText}
-                onChange={(event) => setBarcodeText(event.target.value)}
-                onKeyDown={handleBarcodeKeyDown}
-                autoComplete="off"
-                dir="ltr"
-              />
-            )}
-          </FormField>
-        </div>
-        <Button type="button" variant="outline" size="icon" aria-label={translateMessage("sales.entry.addItem")} onClick={() => void lookUpBarcode()}>
-          <Plus />
-        </Button>
-      </div>
+      <FormField label={translateMessage("sales.entry.barcode")} name="sale-barcode" hint={translateMessage("sales.entry.barcodeHint")}>
+        {(controlProps) => (
+          // The button shares the row of the input, so it stays level with it whatever is written under the field.
+          <div className="flex items-center gap-2">
+            <Input
+              {...controlProps}
+              ref={barcodeInputRef}
+              value={barcodeText}
+              onChange={(event) => setBarcodeText(event.target.value)}
+              onKeyDown={handleBarcodeKeyDown}
+              autoComplete="off"
+              dir="ltr"
+            />
+            <Button type="button" variant="outline" size="icon" aria-label={translateMessage("sales.entry.addItem")} onClick={() => void lookUpBarcode()}>
+              <Plus />
+            </Button>
+          </div>
+        )}
+      </FormField>
 
       <ProductSizeChoices sizes={sizes} onChosen={(barcode) => void lookUpBarcode(barcode)} />
 

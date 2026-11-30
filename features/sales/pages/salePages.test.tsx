@@ -505,10 +505,25 @@ describe("Exchange Invoice screen", () => {
     return { status: 404, body: {} };
   });
 
+  // The working store is known once an invoice can be looked for.
+  async function waitForExchangeScreen() {
+    await waitFor(() => expect(screen.getByRole("button", { name: "Find invoice" })).toBeEnabled());
+  }
+
+  it("has no day numbers, walk-in fields, print choices, account field or Close button, and offers the payment methods", async () => {
+    await openScreen(exchangePermissions, server, <ExchangeInvoicePage />);
+    await waitForExchangeScreen();
+    expect(screen.queryByLabelText(/^Invoice #|Daily Bill|Today Sale|^Mobile|^Name|Payment account/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("checkbox", { name: "Print Gate Pass" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Close|Add payment/ })).not.toBeInTheDocument();
+    expect(within(screen.getByRole("group", { name: "Payment methods" })).getByRole("button", { name: "Cash" })).toBeInTheDocument();
+  });
+
   it("shows Return Amount, New Sale Amount and the Difference", async () => {
     const user = userEvent.setup();
     await openScreen(exchangePermissions, server, <ExchangeInvoicePage />);
-    await screen.findByDisplayValue("5");
+    await waitForExchangeScreen();
     await user.type(screen.getByLabelText(/Original invoice #/), "5{Enter}");
     await screen.findByText("Gents Sandal");
     await user.type(screen.getByLabelText("Return quantity of Gents Sandal"), "1");
@@ -529,7 +544,7 @@ describe("Exchange Invoice screen", () => {
       return { status: 404, body: {} };
     });
     const requests = await openScreen(exchangePermissions, cheaper, <ExchangeInvoicePage />);
-    await screen.findByDisplayValue("5");
+    await waitForExchangeScreen();
     await user.type(screen.getByLabelText(/Original invoice #/), "5{Enter}");
     await screen.findByText("Gents Sandal");
     await user.type(screen.getByLabelText("Return quantity of Gents Sandal"), "1");
@@ -544,7 +559,7 @@ describe("Exchange Invoice screen", () => {
   it("lists what is still returnable and marks a quantity above the limit", async () => {
     const user = userEvent.setup();
     const requests = await openScreen(exchangePermissions, server, <ExchangeInvoicePage />);
-    await screen.findByDisplayValue("5");
+    await waitForExchangeScreen();
     await user.type(screen.getByLabelText(/Original invoice #/), "5{Enter}");
     await screen.findByText("Gents Sandal");
     expect(screen.getByTestId("returned-items-section")).toHaveTextContent("Can return");

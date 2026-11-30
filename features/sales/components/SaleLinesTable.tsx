@@ -89,7 +89,8 @@ export function SaleLinesTable({
 }) {
   const { translateMessage } = useTranslation();
   return (
-    <div className="overflow-x-auto rounded-lg border print:hidden" data-testid="sale-lines-table">
+    // No border of its own: the grid runs edge to edge in its card, whose rounded frame would cut a second border at the corners.
+    <div className="overflow-x-auto print:hidden" data-testid="sale-lines-table">
       <Table>
         <caption className="sr-only">{translateMessage(captionMessageKey)}</caption>
         <TableHeader>

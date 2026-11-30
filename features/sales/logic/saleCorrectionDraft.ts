@@ -62,7 +62,6 @@ export function buildCorrectionDraft(invoice: SaleInvoiceResponse, clientTransac
       receivedAmount: payment.amount,
       referenceNumber: payment.referenceNumber ?? "",
     })),
-    printOverrides: {},
     invoiceBeingCorrected: { invoiceId: invoice.id, invoiceNumber: invoice.invoiceNumber, shoppingBagCount: invoice.shoppingBagCount },
     voidReason: "",
   };

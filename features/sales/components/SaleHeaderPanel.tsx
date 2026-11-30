@@ -5,7 +5,6 @@ import { useState } from "react";
 import { DateField } from "@/components/forms/DateField";
 import { FormField } from "@/components/forms/FormField";
 import { NativeSelect } from "@/components/forms/NativeSelect";
-import { TextInputField } from "@/components/forms/TextInputField";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useApiQuery } from "@/lib/api/hooks/useApiQuery";
@@ -13,12 +12,11 @@ import { useSuggestionSearch } from "@/lib/api/hooks/useSuggestionSearch";
 import { SUGGESTION_MINIMUM_LENGTH } from "@/lib/constants/paginationDefaults";
 import { PermissionCodes } from "@/lib/contracts/permissionCodes";
 import { useTranslation } from "@/lib/i18n/useTranslation";
-import { formatWholeRupees } from "@/lib/money/wholeRupeeAmount";
 import { usePermissions } from "@/lib/permissions/usePermissions";
 import { CustomerFormDialog } from "@/features/customers/components/CustomerFormDialog";
 import type { SaleHeaderState } from "../hooks/useSaleEntryWorkspace";
 import type { SaleScreenConfiguration } from "../logic/saleScreenEndpoints";
-import type { SaleCustomerLookupResponse, SaleEntryContextResponse, SalePosTerminalResponse, SaleSalesmanLookupResponse } from "../types/saleTypes";
+import type { SaleCustomerLookupResponse, SalePosTerminalResponse, SaleSalesmanLookupResponse } from "../types/saleTypes";
 import { SaleCustomerHistoryDialog } from "./SaleCustomerHistoryDialog";
 
 // Customer (docx 5.1): the default is a cash sale (no customer). Typing finds a customer. The plus button adds a customer in a dialog and chooses it;
@@ -136,22 +134,17 @@ function SaleCustomerPicker({
   );
 }
 
-// The header of New Sale and Exchange: Date, Customer, Salesman and the POS terminal. A screen may also show Invoice #, Daily Bill #, Today Sale and the Mobile
-// and Name of a walk-in customer, and may require a salesman (see the screen configuration).
+// The header of New Sale and Exchange: Date, Customer, Salesman and the POS terminal. A screen may require a salesman (see the screen configuration).
 export function SaleHeaderPanel({
   screen,
   header,
   onHeaderChange,
-  entryContext,
-  nextInvoiceNumber,
   salesmen,
   posTerminals,
 }: {
   screen: SaleScreenConfiguration;
   header: SaleHeaderState;
   onHeaderChange: (changes: Partial<SaleHeaderState>) => void;
-  entryContext: SaleEntryContextResponse | undefined;
-  nextInvoiceNumber: number | undefined;
   salesmen: readonly SaleSalesmanLookupResponse[];
   posTerminals: readonly SalePosTerminalResponse[];
 }) {
@@ -159,20 +152,6 @@ export function SaleHeaderPanel({
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 print:hidden" data-testid="sale-header-panel">
       <DateField label={translateMessage("sales.header.date")} name="sale-date" value={header.saleDate} onValueChange={(saleDate) => onHeaderChange({ saleDate })} isRequired />
-      {screen.areDocumentNumbersAndWalkInFieldsShown && (
-        <>
-          <FormField label={translateMessage("sales.header.invoiceNumber")} name="sale-invoice-number">
-            {(controlProps) => <Input {...controlProps} readOnly dir="ltr" value={nextInvoiceNumber === undefined ? "" : String(nextInvoiceNumber)} />}
-          </FormField>
-          <FormField label={translateMessage("sales.header.dailyBillNumber")} name="sale-daily-bill-number">
-            {(controlProps) => <Input {...controlProps} readOnly dir="ltr" value={entryContext ? String(entryContext.nextDailyBillNumber) : ""} />}
-          </FormField>
-          <FormField label={translateMessage("sales.header.todaySale")} name="sale-today-sale">
-            {(controlProps) => <Input {...controlProps} readOnly dir="ltr" value={entryContext ? formatWholeRupees(entryContext.todaySaleAmount) : ""} />}
-          </FormField>
-        </>
-      )}
-
       <div className="space-y-1.5 sm:col-span-2">
         <label htmlFor="field-sale-customer" className="text-sm font-medium">
           {translateMessage("sales.header.customer")}
@@ -204,23 +183,6 @@ export function SaleHeaderPanel({
             </NativeSelect>
           )}
         </FormField>
-      )}
-      {screen.areDocumentNumbersAndWalkInFieldsShown && header.customer === null && (
-        <>
-          <TextInputField
-            label={translateMessage("sales.header.walkInMobile")}
-            name="sale-walk-in-mobile"
-            value={header.walkInCustomerMobile}
-            onChange={(event) => onHeaderChange({ walkInCustomerMobile: event.target.value })}
-            dir="ltr"
-          />
-          <TextInputField
-            label={translateMessage("sales.header.walkInName")}
-            name="sale-walk-in-name"
-            value={header.walkInCustomerName}
-            onChange={(event) => onHeaderChange({ walkInCustomerName: event.target.value })}
-          />
-        </>
       )}
     </div>
   );

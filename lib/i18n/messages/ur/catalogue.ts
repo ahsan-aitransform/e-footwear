@@ -314,7 +314,7 @@ export const catalogueUrduMessages: Record<keyof typeof catalogueEnglishMessages
   "catalogue.barcodes.problem.tooManySizes": "ایک وقت میں بہت زیادہ مختلف سائز ہیں۔",
   "catalogue.barcodes.problem.copiesOutOfRange": "ہر سائز کے لیبل کی تعداد 1 سے 1,000 کے درمیان پورا عدد ہونی چاہیے۔",
   "catalogue.barcodes.problem.tooManyLabels": "ایک وقت میں زیادہ سے زیادہ {count} لیبل پرنٹ ہو سکتے ہیں۔",
-  "catalogue.stockOnStores.subtitle": "آپ کے دیکھنے کے قابل ہر اسٹور میں ہر سائز کا اسٹاک۔",
+  "catalogue.stockOnStores.subtitle": "ہر اسٹور میں ہر سائز کا اسٹاک۔",
   "catalogue.report.subtitle": "ہر اسٹور میں پروڈکٹس ان کی قیمتوں، برانڈ، موسم، رنگ اور اسٹاک کے ساتھ۔",
   "catalogue.priceBands.subtitle": "قیمت کے لحاظ سے پروڈکٹس کو گروپ کرنے کے لیے قیمت کی نام دار حدیں۔",
   "catalogue.priceBands.add": "قیمت کی حد شامل کریں",

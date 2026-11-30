@@ -313,7 +313,7 @@ export const catalogueEnglishMessages = {
   "catalogue.barcodes.problem.tooManySizes": "Too many different sizes at once.",
   "catalogue.barcodes.problem.copiesOutOfRange": "The number of labels per size must be a whole number from 1 to 1,000.",
   "catalogue.barcodes.problem.tooManyLabels": "At most {count} labels can be printed at once.",
-  "catalogue.stockOnStores.subtitle": "The stock of every size in every store you may see.",
+  "catalogue.stockOnStores.subtitle": "The stock of every size in every store.",
   "catalogue.report.subtitle": "Products with their prices, brand, season, colour and stock in each store.",
   "catalogue.priceBands.subtitle": "Named price ranges used to group products by price.",
   "catalogue.priceBands.add": "Add a price band",
