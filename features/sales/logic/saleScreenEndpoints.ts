@@ -21,6 +21,15 @@ export type SaleScreenConfiguration = {
   changeSellingPricePermission: string;
   giveDiscountPermission: string;
   addPermission: string;
+  // What differs between the two screens.
+  areDocumentNumbersAndWalkInFieldsShown: boolean;
+  isSalesmanRequired: boolean;
+  // Paper, Language and Print Gate Pass. A screen without them prints with the settings of the store.
+  arePrintChoicesShown: boolean;
+  // One button per payment method of the store, in place of the single "Add payment" button.
+  areAllPaymentMethodsOffered: boolean;
+  // false: a payment goes into the selling store's own account of its kind (the head office's bank when the store has none).
+  isPaymentAccountChosenByCashier: boolean;
 };
 
 export const newSaleScreen: SaleScreenConfiguration = {
@@ -38,6 +47,11 @@ export const newSaleScreen: SaleScreenConfiguration = {
   changeSellingPricePermission: PermissionCodes.INVOICE.NEW_SALE.CHANGE_SELLING_PRICE,
   giveDiscountPermission: PermissionCodes.INVOICE.NEW_SALE.GIVE_DISCOUNT,
   addPermission: PermissionCodes.INVOICE.NEW_SALE.ADD,
+  areDocumentNumbersAndWalkInFieldsShown: false,
+  isSalesmanRequired: true,
+  arePrintChoicesShown: false,
+  areAllPaymentMethodsOffered: true,
+  isPaymentAccountChosenByCashier: false,
 };
 
 export const exchangeScreen: SaleScreenConfiguration = {
@@ -54,4 +68,9 @@ export const exchangeScreen: SaleScreenConfiguration = {
   changeSellingPricePermission: PermissionCodes.INVOICE.EXCHANGE_INVOICE.CHANGE_SELLING_PRICE,
   giveDiscountPermission: PermissionCodes.INVOICE.EXCHANGE_INVOICE.GIVE_DISCOUNT,
   addPermission: PermissionCodes.INVOICE.EXCHANGE_INVOICE.ADD,
+  areDocumentNumbersAndWalkInFieldsShown: true,
+  isSalesmanRequired: false,
+  arePrintChoicesShown: true,
+  areAllPaymentMethodsOffered: false,
+  isPaymentAccountChosenByCashier: true,
 };

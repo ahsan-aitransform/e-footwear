@@ -98,10 +98,10 @@ export function ExchangeInvoicePage() {
     setNotSavedMessage(undefined);
     const customerId = workspace.header.customer?.customerId ?? returnedCustomerId;
     const problems = findReturnProblems(returnedInvoices, selections).map((problem) => translateMessage(problem.messageKey));
-    for (const problem of workspace.findProblems(split.outstandingAmount).filter((candidate) => candidate.messageKey !== "sales.problem.creditNeedsCustomer")) {
+    for (const problem of workspace.findProblems(split.outstandingAmount)) {
       problems.push(translateMessage(problem.messageKey as never, problem.params));
     }
-    if ((split.outstandingAmount > 0 || amounts.customerIsOwedAmount > 0) && customerId === null) problems.push(translateMessage("sales.exchange.problem.differenceNeedsCustomer"));
+    if (amounts.customerIsOwedAmount > 0) problems.push(translateMessage("sales.exchange.problem.noMoneyBack", { amount: formatWholeRupees(amounts.customerIsOwedAmount) }));
     if (!split.isChangeCoveredByCash) problems.push(translateMessage("sales.payment.changeNeedsCash"));
     if (problems.length > 0) {
       setErrorMessages(problems);
@@ -226,7 +226,7 @@ export function ExchangeInvoicePage() {
           <AmountBox label={translateMessage("sales.exchange.difference")} amount={amounts.differenceAmount} testId="exchange-difference" />
           {amounts.customerIsOwedAmount > 0 && (
             <div className="sm:col-span-3">
-              <InlineNotice tone={ToneNames.info}>{translateMessage("sales.exchange.customerIsOwed", { amount: formatWholeRupees(amounts.customerIsOwedAmount) })}</InlineNotice>
+              <InlineNotice tone={ToneNames.warning}>{translateMessage("sales.exchange.newItemsCostLess", { amount: formatWholeRupees(amounts.customerIsOwedAmount) })}</InlineNotice>
             </div>
           )}
         </div>
@@ -239,6 +239,8 @@ export function ExchangeInvoicePage() {
             enabledMethods={entryContext?.paymentMethods ?? []}
             amountDue={amounts.customerPaysAmount}
             split={split}
+            areAllMethodsOffered={exchangeScreen.areAllPaymentMethodsOffered}
+            isAccountShown={exchangeScreen.isPaymentAccountChosenByCashier}
           />
         </SectionCard>
       </div>
@@ -255,6 +257,7 @@ export function ExchangeInvoicePage() {
           onSaveAndPrint={() => void save(true)}
           onReset={resetEverything}
           onClose={() => router.push(ApplicationRoutes.home)}
+          arePrintChoicesShown={exchangeScreen.arePrintChoicesShown}
         />
       </SectionCard>
 

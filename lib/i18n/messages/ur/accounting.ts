@@ -155,7 +155,7 @@ export const accountingUrduMessages: Record<keyof typeof accountingEnglishMessag
   "accounting.reports.ledger.column.balance": "بیلنس",
   "accounting.reports.ledger.printTitle": "{account} کا لیجر، {from} سے {to} تک",
   "accounting.reports.balance.title": "اکاؤنٹ بیلنس",
-  "accounting.reports.balance.subtitle": "ایک قسم کے تمام اکاؤنٹس، گاہکوں، سپلائروں یا عملے کے بیلنس ایک تاریخ تک۔",
+  "accounting.reports.balance.subtitle": "ایک قسم کے تمام اکاؤنٹس، سپلائروں یا عملے کے بیلنس ایک تاریخ تک۔",
   "accounting.reports.balance.asOf": "بتاریخ",
   "accounting.reports.balance.accountType": "اکاؤنٹ کی قسم",
   "accounting.reports.balance.amountType": "رقم کی قسم",

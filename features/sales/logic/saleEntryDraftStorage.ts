@@ -4,7 +4,7 @@
 import { IndexedDatabaseKeys } from "@/lib/constants/browserStorageKeys";
 import { deleteStoredValue, readStoredValue, writeStoredValue } from "@/lib/storage/indexedKeyValueStore";
 
-export const SalesDraftScreenCodes = { newSale: "newSale", saleReturn: "saleReturn", exchange: "exchange" } as const;
+export const SalesDraftScreenCodes = { newSale: "newSale", exchange: "exchange" } as const;
 export type SalesDraftScreenCode = (typeof SalesDraftScreenCodes)[keyof typeof SalesDraftScreenCodes];
 
 const DRAFT_FORMAT_VERSION = 1;

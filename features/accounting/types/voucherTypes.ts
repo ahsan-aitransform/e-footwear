@@ -120,11 +120,12 @@ export type VoucherTargetOptionResponse = {
   customerId: string | null;
   vendorId: string | null;
   staffId: string | null;
-  code: string;
+  // A customer has no code and no balance: all three are null.
+  code: string | null;
   title: string;
   typeTitle: string;
-  balanceAmount: number;
-  balanceSideCode: BalanceSideCode;
+  balanceAmount: number | null;
+  balanceSideCode: BalanceSideCode | null;
 };
 
 export type VoucherReportResponse = {

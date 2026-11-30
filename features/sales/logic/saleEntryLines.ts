@@ -1,5 +1,6 @@
 // The lines of a sale being typed, as a pure reducer (tested without a screen). A barcode scanned twice adds one to the quantity of the same line
 // as long as that line has no manual change; anything else becomes its own line, so the cashier sees exactly what will be posted.
+import { formatWholeRupees } from "@/lib/money/wholeRupeeAmount";
 import type { RoundingMode } from "@/lib/constants/moneyFormat";
 import { calculateSaleLineAmounts, type SaleLineCalculationInput } from "./saleCalculations";
 import { SaleLineDiscountTypeCodes, type SaleItemResponse, type SaleLineDiscountTypeCode, type SaleLineRequest } from "../types/saleTypes";
@@ -102,7 +103,7 @@ export type SaleEntryProblem = { messageKey: string; lineKey?: string; params?: 
 // What the screen can know before it asks the server. The server checks all of it again (and the stock, the permissions and the tax rule).
 export function findSaleEntryProblems(
   lines: readonly SaleEntryLine[],
-  options: { maximumManualDiscountPercentage: number | null; hasCustomer: boolean; outstandingAmount: number },
+  options: { maximumManualDiscountPercentage: number | null; outstandingAmount: number },
 ): SaleEntryProblem[] {
   const problems: SaleEntryProblem[] = [];
   if (lines.length === 0) problems.push({ messageKey: "sales.problem.noLines" });
@@ -125,6 +126,7 @@ export function findSaleEntryProblems(
       problems.push({ messageKey: "sales.problem.stock", lineKey: line.lineKey, params: { stock: line.item.stockQuantity } });
     }
   }
-  if (options.outstandingAmount > 0 && !options.hasCustomer) problems.push({ messageKey: "sales.problem.creditNeedsCustomer" });
+  // Customers get no credit: the whole bill is paid when the sale is saved.
+  if (options.outstandingAmount > 0) problems.push({ messageKey: "sales.problem.notFullyPaid", params: { amount: formatWholeRupees(options.outstandingAmount) } });
   return problems;
 }

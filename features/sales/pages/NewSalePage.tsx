@@ -1,7 +1,6 @@
 "use client";
 
 import { useErrorMessages } from "@/lib/toast/useErrorMessage";
-import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { InlineNotice } from "@/components/feedback/InlineNotice";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -11,7 +10,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiRequest } from "@/lib/api/apiRequest";
 import { ApiEndpoints } from "@/lib/constants/apiEndpoints";
-import { ApplicationRoutes } from "@/lib/constants/applicationRoutes";
 import { PermissionCodes } from "@/lib/contracts/permissionCodes";
 import { ToneNames } from "@/lib/design/semanticTones";
 import { useTranslation } from "@/lib/i18n/useTranslation";
@@ -38,7 +36,6 @@ import type { CreateSaleInvoiceRequest, SaleInvoiceResponse, VoidAndReenterSaleR
 // twice (Part 23). While the server has not confirmed it, the entry is kept in this browser and the screen says plainly that it is NOT saved.
 export function NewSalePage() {
   const { translateMessage } = useTranslation();
-  const router = useRouter();
   const isOnline = useIsOnline();
   const { hasPermission } = usePermissions();
   const workspace = useSaleEntryWorkspace(newSaleScreen);
@@ -76,6 +73,7 @@ export function NewSalePage() {
     setErrorMessages([]);
     setNotSavedMessage(undefined);
     const problems = workspace.findProblems(split.outstandingAmount).filter((problem) => problem.messageKey !== "sales.problem.stock");
+    if (newSaleScreen.isSalesmanRequired && !workspace.header.salesmanStaffId) problems.push({ messageKey: "sales.problem.salesman" });
     if (!split.isChangeCoveredByCash) problems.push({ messageKey: "sales.payment.changeNeedsCash" });
     if (workspace.invoiceBeingCorrected && workspace.voidReason.trim() === "") problems.push({ messageKey: "sales.correction.problem.reasonNeeded" });
     const messages = problems.map((problem) => translateMessage(problem.messageKey as never, problem.params));
@@ -147,124 +145,134 @@ export function NewSalePage() {
   const entryContext = workspace.entryContext.data;
 
   return (
-    <div className="space-y-4">
-      <PageHeader title={translateMessage("sales.newSale.title")} subtitle={translateMessage("sales.newSale.subtitle")} />
+    <div>
+      {/* Only the receipt below is printed: everything of the screen is hidden on paper. */}
+      <div className="space-y-4 print:hidden">
+        <PageHeader title={translateMessage("sales.newSale.title")} subtitle={translateMessage("sales.newSale.subtitle")} />
 
-      {workspace.hasUnsavedEntry && (
-        <InlineNotice tone={isOnline ? ToneNames.info : ToneNames.warning}>
-          {isOnline ? translateMessage("sales.notSaved.inProgress") : translateMessage("sales.notSaved.offline")}
-        </InlineNotice>
-      )}
-      {workspace.invoiceBeingCorrected && (
-        <SectionCard>
-          <div className="space-y-2" data-testid="sale-correction-banner">
-            <InlineNotice tone={ToneNames.warning}>{translateMessage("sales.correction.banner", { number: workspace.invoiceBeingCorrected.invoiceNumber })}</InlineNotice>
-            <div className="max-w-xl space-y-1.5">
-              <Label htmlFor="field-sale-void-reason">{translateMessage("sales.correction.reason")}</Label>
-              <Input id="field-sale-void-reason" maxLength={200} value={workspace.voidReason} onChange={(event) => workspace.setVoidReason(event.target.value)} />
+        {workspace.hasUnsavedEntry && (
+          <InlineNotice tone={isOnline ? ToneNames.info : ToneNames.warning}>
+            {isOnline ? translateMessage("sales.notSaved.inProgress") : translateMessage("sales.notSaved.offline")}
+          </InlineNotice>
+        )}
+        {workspace.invoiceBeingCorrected && (
+          <SectionCard>
+            <div className="space-y-2" data-testid="sale-correction-banner">
+              <InlineNotice tone={ToneNames.warning}>{translateMessage("sales.correction.banner", { number: workspace.invoiceBeingCorrected.invoiceNumber })}</InlineNotice>
+              <div className="max-w-xl space-y-1.5">
+                <Label htmlFor="field-sale-void-reason">{translateMessage("sales.correction.reason")}</Label>
+                <Input id="field-sale-void-reason" maxLength={200} value={workspace.voidReason} onChange={(event) => workspace.setVoidReason(event.target.value)} />
+              </div>
             </div>
-          </div>
-        </SectionCard>
-      )}
-      {workspace.wasDraftRestored && <InlineNotice tone={ToneNames.info}>{translateMessage("sales.notSaved.restored")}</InlineNotice>}
-      {notSavedMessage && <InlineNotice tone={ToneNames.warning}>{notSavedMessage}</InlineNotice>}
-      {!mayAdd && <InlineNotice tone={ToneNames.warning}>{translateMessage("sales.newSale.noAddPermission")}</InlineNotice>}
-      {workspace.storeId === "" && <InlineNotice tone={ToneNames.warning}>{translateMessage("sales.common.chooseStore")}</InlineNotice>}
-      {errorMessages.length > 0 && (
-        <InlineNotice tone={ToneNames.danger}>
-          {errorMessages.map((message, messageIndex) => (
-            <span key={messageIndex} className="block">
-              {message}
-            </span>
-          ))}
-        </InlineNotice>
-      )}
-      {savedInvoice && (
-        <InlineNotice tone={ToneNames.success}>
-          {translateMessage("sales.saved.notice", { number: savedInvoice.invoiceNumber, amount: formatWholeRupees(savedInvoice.netAmount) })}
-          {mayPrint && (
-            <Button type="button" variant="link" className="ms-2 h-auto p-0" onClick={() => window.print()}>
-              {translateMessage("sales.saved.printAgain")}
-            </Button>
-          )}
-        </InlineNotice>
-      )}
-
-      <SectionCard>
-        <SaleHeaderPanel
-          screen={newSaleScreen}
-          header={workspace.header}
-          onHeaderChange={workspace.updateHeader}
-          entryContext={entryContext}
-          nextInvoiceNumber={entryContext?.nextInvoiceNumber}
-          salesmen={workspace.salesmen}
-          posTerminals={workspace.posTerminals}
-        />
-      </SectionCard>
-
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,320px)_minmax(0,1fr)_minmax(0,340px)]">
-        <SectionCard>
-          <SaleItemEntryPanel
-            screen={newSaleScreen}
-            storeId={workspace.storeId}
-            roundingMode={workspace.roundingMode}
-            mayChangeSellingPrice={mayChangeSellingPrice}
-            mayGiveDiscount={mayGiveDiscount}
-            barcodeInputRef={barcodeInputRef}
-            onItemAdded={handleItemAdded}
-          />
-          <div className="mt-3">
-            <ShoppingBagPanel count={shoppingBagCount} availableCount={availableBagCount} onCountChange={(count) => workspace.updateHeader({ shoppingBagCount: count })} />
-          </div>
-        </SectionCard>
-
-        <SectionCard isPadded={false}>
-          <SaleLinesTable
-            lines={workspace.lines}
-            roundingMode={workspace.roundingMode}
-            mayChangeSellingPrice={mayChangeSellingPrice}
-            mayGiveDiscount={mayGiveDiscount}
-            dispatchLines={workspace.dispatchLines}
-            isUnitShown={false}
-          />
-        </SectionCard>
-
-        <div className="space-y-4">
-          <SaleTotalsPanel totals={workspace.totals} />
-          <SectionCard title={translateMessage("sales.payment.heading")}>
-            <SalePaymentPanel
-              paymentRows={workspace.paymentRows}
-              onPaymentRowsChange={workspace.setPaymentRows}
-              onAddPaymentRow={workspace.addPaymentRow}
-              paymentAccounts={workspace.paymentAccounts}
-              enabledMethods={entryContext?.paymentMethods ?? []}
-              amountDue={workspace.totals.netAmount}
-              split={split}
-            />
           </SectionCard>
-        </div>
-      </div>
+        )}
+        {workspace.wasDraftRestored && <InlineNotice tone={ToneNames.info}>{translateMessage("sales.notSaved.restored")}</InlineNotice>}
+        {notSavedMessage && <InlineNotice tone={ToneNames.warning}>{notSavedMessage}</InlineNotice>}
+        {!mayAdd && <InlineNotice tone={ToneNames.warning}>{translateMessage("sales.newSale.noAddPermission")}</InlineNotice>}
+        {workspace.storeId === "" && <InlineNotice tone={ToneNames.warning}>{translateMessage("sales.common.chooseStore")}</InlineNotice>}
+        {errorMessages.length > 0 && (
+          <InlineNotice tone={ToneNames.danger}>
+            {errorMessages.map((message, messageIndex) => (
+              <span key={messageIndex} className="block">
+                {message}
+              </span>
+            ))}
+          </InlineNotice>
+        )}
+        {savedInvoice && (
+          <InlineNotice tone={ToneNames.success}>
+            {translateMessage("sales.saved.notice", { number: savedInvoice.invoiceNumber, amount: formatWholeRupees(savedInvoice.netAmount) })}
+            {mayPrint && (
+              <Button type="button" variant="link" className="ms-2 h-auto p-0" onClick={() => window.print()}>
+                {translateMessage("sales.saved.printAgain")}
+              </Button>
+            )}
+          </InlineNotice>
+        )}
 
-      <SectionCard>
-        <SaleActionBar
-          description={workspace.header.description}
-          onDescriptionChange={(description) => workspace.updateHeader({ description })}
-          printChoices={workspace.printChoices}
-          onPrintChoicesChange={workspace.updatePrintChoices}
-          isSaving={isSaving || !mayAdd}
-          mayPrint={mayPrint}
-          onSave={() => void save(false)}
-          onSaveAndPrint={() => void save(true)}
-          onReset={handleReset}
-          onClose={() => router.push(ApplicationRoutes.home)}
-        />
-      </SectionCard>
+        <SectionCard>
+          <SaleHeaderPanel
+            screen={newSaleScreen}
+            header={workspace.header}
+            onHeaderChange={workspace.updateHeader}
+            entryContext={entryContext}
+            nextInvoiceNumber={entryContext?.nextInvoiceNumber}
+            salesmen={workspace.salesmen}
+            posTerminals={workspace.posTerminals}
+          />
+        </SectionCard>
+
+        <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,360px)]">
+          <div className="min-w-0 space-y-4">
+            <SectionCard>
+              <div className="max-w-xl">
+                <SaleItemEntryPanel
+                  screen={newSaleScreen}
+                  storeId={workspace.storeId}
+                  roundingMode={workspace.roundingMode}
+                  mayChangeSellingPrice={mayChangeSellingPrice}
+                  mayGiveDiscount={mayGiveDiscount}
+                  barcodeInputRef={barcodeInputRef}
+                  onItemAdded={handleItemAdded}
+                />
+              </div>
+            </SectionCard>
+
+            <SectionCard isPadded={false}>
+              <SaleLinesTable
+                lines={workspace.lines}
+                roundingMode={workspace.roundingMode}
+                mayChangeSellingPrice={mayChangeSellingPrice}
+                mayGiveDiscount={mayGiveDiscount}
+                dispatchLines={workspace.dispatchLines}
+                isUnitShown={false}
+              />
+            </SectionCard>
+
+            <SectionCard>
+              <ShoppingBagPanel count={shoppingBagCount} availableCount={availableBagCount} onCountChange={(count) => workspace.updateHeader({ shoppingBagCount: count })} />
+            </SectionCard>
+          </div>
+
+          <div className="space-y-4">
+            <SaleTotalsPanel totals={workspace.totals} />
+            <SectionCard title={translateMessage("sales.payment.heading")}>
+              <SalePaymentPanel
+                paymentRows={workspace.paymentRows}
+                onPaymentRowsChange={workspace.setPaymentRows}
+                onAddPaymentRow={workspace.addPaymentRow}
+                paymentAccounts={workspace.paymentAccounts}
+                enabledMethods={entryContext?.paymentMethods ?? []}
+                amountDue={workspace.totals.netAmount}
+                split={split}
+                areAllMethodsOffered={newSaleScreen.areAllPaymentMethodsOffered}
+              isAccountShown={newSaleScreen.isPaymentAccountChosenByCashier}
+              />
+            </SectionCard>
+          </div>
+        </div>
+
+        <SectionCard>
+          <SaleActionBar
+            description={workspace.header.description}
+            onDescriptionChange={(description) => workspace.updateHeader({ description })}
+            printChoices={workspace.printChoices}
+            onPrintChoicesChange={workspace.updatePrintChoices}
+            arePrintChoicesShown={newSaleScreen.arePrintChoicesShown}
+            isSaving={isSaving || !mayAdd}
+            mayPrint={mayPrint}
+            onSave={() => void save(false)}
+            onSaveAndPrint={() => void save(true)}
+            onReset={handleReset}
+          />
+        </SectionCard>
+      </div>
 
       {savedInvoice && entryContext && (
         <SaleDocumentPrint
           businessHeader={entryContext.businessHeader}
           invoice={savedInvoice}
-          options={{ formatCode: workspace.printChoices.formatCode, languageCode: workspace.printChoices.languageCode, includeGatePass: workspace.printChoices.includeGatePass }}
+          options={{ formatCode: entryContext.printDefaults.printFormatCode, languageCode: entryContext.printDefaults.printLanguageCode, includeGatePass: false }}
           copyCount={entryContext.printDefaults.receiptCopies}
         />
       )}

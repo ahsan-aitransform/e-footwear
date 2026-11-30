@@ -13,7 +13,8 @@ export type ContactOpeningBalance = { sideCode: OpeningBalanceSideCode; amount: 
 // A row of View / Search for any of the three kinds. The customer, vendor and staff fields are absent on the other kinds.
 export type ContactListItemResponse = {
   id: string;
-  code: string;
+  // Vendors and staff only: customers have no code.
+  code?: string;
   name: string;
   phone: string | null;
   email: string | null;
@@ -22,8 +23,8 @@ export type ContactListItemResponse = {
   cityId: string | null;
   cityName: string | null;
   statusCode: string;
-  // Positive = they owe the business (receivable), negative = the business owes them (payable).
-  balanceAmount: number;
+  // Vendors and staff only (customers get no credit). Positive = they owe the business (receivable), negative = the business owes them (payable).
+  balanceAmount?: number;
   rowVersion: number;
   cnic?: string | null;
   customerTypeCode?: CustomerTypeCode;
@@ -34,11 +35,12 @@ export type ContactListItemResponse = {
   storeName?: string | null;
 };
 
-export type ContactLookupItemResponse = { id: string; code: string; name: string; phone: string | null };
+export type ContactLookupItemResponse = { id: string; code?: string; name: string; phone: string | null };
 
 export type ContactDetailResponse = ContactListItemResponse & {
   createdAt: string;
-  openingBalance: ContactOpeningBalance | null;
+  // Vendors and staff only.
+  openingBalance?: ContactOpeningBalance | null;
   joinedOn?: string | null;
   leftOn?: string | null;
 };
@@ -50,7 +52,8 @@ export type SaveContactRequest = {
   birthDate?: string | null;
   cityId: string | null;
   statusCode: string;
-  openingBalance: ContactOpeningBalance | null;
+  // Vendors and staff only.
+  openingBalance?: ContactOpeningBalance | null;
   cnic?: string | null;
   customerTypeCode?: CustomerTypeCode;
   creditLimit?: number | null;

@@ -73,7 +73,6 @@ export const securityManagementUrduMessages: Record<keyof typeof securityManagem
   "securityManagement.quickActions.toolbarLabel": "فوری اعمال",
   "securityManagement.quickAction.DASHBOARD": "ڈیش بورڈ",
   "securityManagement.quickAction.NEW_SALE": "نئی فروخت",
-  "securityManagement.quickAction.SALE_RETURN": "فروخت کی واپسی",
   "securityManagement.quickAction.NEW_PURCHASE": "نئی خریداری",
   "securityManagement.quickAction.VIEW_INVOICES": "انوائسز دیکھیں",
   "securityManagement.quickAction.RECOVERY": "وصولی",

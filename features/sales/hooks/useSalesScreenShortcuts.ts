@@ -36,9 +36,6 @@ export function useSalesScreenShortcuts({ onFocusBarcode, onSave }: { onFocusBar
         case SalesShortcutActions.openNewSale:
           if (mayDo(PermissionCodes.INVOICE.NEW_SALE.VIEW)) push(ApplicationRoutes.newSale);
           break;
-        case SalesShortcutActions.openSaleReturn:
-          if (mayDo(PermissionCodes.INVOICE.SALE_RETURN.VIEW)) push(ApplicationRoutes.saleReturn);
-          break;
         case SalesShortcutActions.openExchangeInvoice:
           if (mayDo(PermissionCodes.INVOICE.EXCHANGE_INVOICE.VIEW)) push(ApplicationRoutes.exchangeInvoice);
           break;

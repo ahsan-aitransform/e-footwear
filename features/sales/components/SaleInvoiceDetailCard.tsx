@@ -154,12 +154,6 @@ export function SaleInvoiceDetailCard({ invoice, actions }: { invoice: SaleInvoi
                     {formatWholeRupees(invoice.cashReturnedAmount)}
                   </dd>
                 </div>
-                <div className="flex justify-between">
-                  <dt className="text-muted-foreground">{translateMessage("sales.payment.balance")}</dt>
-                  <dd className="tabular-nums" dir="ltr">
-                    {formatWholeRupees(invoice.outstandingAmount)}
-                  </dd>
-                </div>
               </>
             )}
           </dl>

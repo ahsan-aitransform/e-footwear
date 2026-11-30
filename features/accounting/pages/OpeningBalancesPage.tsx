@@ -44,7 +44,7 @@ function todayAsIsoDate(): string {
   return `${now.getFullYear()}-${month}-${day}`;
 }
 
-// Opening Balance (docx 2.18): one grid of every postable account, customer, vendor and staff member of the store, a debit and a credit column,
+// Opening Balance (docx 2.18): one grid of every postable account, vendor and staff member of the store (customers get no credit, so they have no row), a debit and a credit column,
 // and a footer with the totals and the difference. Saving posts a new opening entry for each changed row; the old entry is
 // reversed, never edited (the books are append-only). Rows left unchanged are not touched.
 export function OpeningBalancesPage() {

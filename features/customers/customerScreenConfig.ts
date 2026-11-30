@@ -11,7 +11,6 @@ export const customerScreenConfig: ContactScreenConfig = {
     list: ApiEndpoints.customers.list,
     lookup: ApiEndpoints.customers.lookup,
     byId: ApiEndpoints.customers.byId,
-    ledger: ApiEndpoints.customerLedger.ledger,
   },
   ledgerContactQueryName: "customerId",
   permissions: {
@@ -25,4 +24,5 @@ export const customerScreenConfig: ContactScreenConfig = {
   routes: { viewContacts: ApplicationRoutes.viewCustomers },
   titleMessageKeys: { viewContacts: "navigation.item.viewCustomers" },
   offlineCacheName: "customersView",
+  areCodeAndBalanceShown: false,
 };

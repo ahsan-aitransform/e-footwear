@@ -158,9 +158,6 @@ export const ApiEndpoints = {
     lookup: "/customers/lookup",
     byId: (customerId: string) => `/customers/${encodeURIComponent(customerId)}`,
   },
-  customerLedger: {
-    ledger: "/customer-ledger",
-  },
   vendors: {
     list: "/vendors",
     lookup: "/vendors/lookup",
@@ -294,11 +291,6 @@ export const ApiEndpoints = {
       paymentAccounts: "/sales/new-sale/payment-accounts",
       posTerminals: "/sales/new-sale/pos-terminals",
       save: "/sales/new-sale",
-    },
-    saleReturn: {
-      entryContext: "/sales/sale-returns/entry-context",
-      invoiceByNumber: "/sales/sale-returns/invoice-by-number",
-      save: "/sales/sale-returns",
     },
     exchange: {
       entryContext: "/sales/exchanges/entry-context",

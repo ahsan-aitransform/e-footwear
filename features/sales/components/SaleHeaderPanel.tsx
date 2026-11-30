@@ -21,10 +21,8 @@ import type { SaleScreenConfiguration } from "../logic/saleScreenEndpoints";
 import type { SaleCustomerLookupResponse, SaleEntryContextResponse, SalePosTerminalResponse, SaleSalesmanLookupResponse } from "../types/saleTypes";
 import { SaleCustomerHistoryDialog } from "./SaleCustomerHistoryDialog";
 
-// Customer (docx 5.1): the default is a cash sale (no customer). Typing finds a customer; the balance is shown next to the name so the cashier sees
-// what the customer already owes before putting more on credit. The balance and the credit limit are SHOWN only: whether a limit blocks a sale is
-// [BUSINESS DECISION REQUIRED] and nothing is enforced here. The plus button adds a customer in a dialog and chooses it; the history button of the
-// chosen customer shows what they bought before.
+// Customer (docx 5.1): the default is a cash sale (no customer). Typing finds a customer. The plus button adds a customer in a dialog and chooses it;
+// the history button of the chosen customer shows what they bought before.
 function SaleCustomerPicker({
   customersPath,
   customerPurchasesPath,
@@ -50,16 +48,10 @@ function SaleCustomerPicker({
   const matches = search.isReady ? (suggestions.data ?? []) : [];
 
   if (customer) {
-    const balanceLabel =
-      customer.balanceAmount > 0
-        ? translateMessage("sales.header.customerOwes", { amount: formatWholeRupees(customer.balanceAmount) })
-        : customer.balanceAmount < 0
-          ? translateMessage("sales.header.customerHasCredit", { amount: formatWholeRupees(-customer.balanceAmount) })
-          : translateMessage("sales.header.customerBalanceZero");
     return (
       <div className="flex items-center justify-between gap-2 rounded-lg border px-3 py-1.5 text-sm" data-testid="sale-selected-customer">
         <span>
-          <span className="font-medium">{customer.name}</span> <span className="text-muted-foreground">({balanceLabel})</span>
+          <span className="font-medium">{customer.name}</span>
         </span>
         <span className="flex gap-1">
           {customerPurchasesPath && (
@@ -110,8 +102,7 @@ function SaleCustomerPicker({
           onSaved={(saved) => {
             setIsAddingCustomer(false);
             setText("");
-            // A customer who was just added owes nothing yet.
-            onCustomerChange({ customerId: saved.id, code: "", name: saved.name, phoneNumber: saved.phone, balanceAmount: 0 });
+            onCustomerChange({ customerId: saved.id, name: saved.name, phoneNumber: saved.phone });
           }}
         />
       )}
@@ -134,7 +125,7 @@ function SaleCustomerPicker({
               >
                 <span>{candidate.name}</span>
                 <span className="text-muted-foreground" dir="ltr">
-                  {candidate.phoneNumber ?? candidate.code}
+                  {candidate.phoneNumber}
                 </span>
               </button>
             </li>
@@ -145,7 +136,8 @@ function SaleCustomerPicker({
   );
 }
 
-// The header of New Sale and Exchange: Date, Invoice #, Daily Bill #, Today Sale, Customer, Salesman, Mobile and Name of a walk-in customer, and the POS terminal.
+// The header of New Sale and Exchange: Date, Customer, Salesman and the POS terminal. A screen may also show Invoice #, Daily Bill #, Today Sale and the Mobile
+// and Name of a walk-in customer, and may require a salesman (see the screen configuration).
 export function SaleHeaderPanel({
   screen,
   header,
@@ -167,15 +159,19 @@ export function SaleHeaderPanel({
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 print:hidden" data-testid="sale-header-panel">
       <DateField label={translateMessage("sales.header.date")} name="sale-date" value={header.saleDate} onValueChange={(saleDate) => onHeaderChange({ saleDate })} isRequired />
-      <FormField label={translateMessage("sales.header.invoiceNumber")} name="sale-invoice-number">
-        {(controlProps) => <Input {...controlProps} readOnly dir="ltr" value={nextInvoiceNumber === undefined ? "" : String(nextInvoiceNumber)} />}
-      </FormField>
-      <FormField label={translateMessage("sales.header.dailyBillNumber")} name="sale-daily-bill-number">
-        {(controlProps) => <Input {...controlProps} readOnly dir="ltr" value={entryContext ? String(entryContext.nextDailyBillNumber) : ""} />}
-      </FormField>
-      <FormField label={translateMessage("sales.header.todaySale")} name="sale-today-sale">
-        {(controlProps) => <Input {...controlProps} readOnly dir="ltr" value={entryContext ? formatWholeRupees(entryContext.todaySaleAmount) : ""} />}
-      </FormField>
+      {screen.areDocumentNumbersAndWalkInFieldsShown && (
+        <>
+          <FormField label={translateMessage("sales.header.invoiceNumber")} name="sale-invoice-number">
+            {(controlProps) => <Input {...controlProps} readOnly dir="ltr" value={nextInvoiceNumber === undefined ? "" : String(nextInvoiceNumber)} />}
+          </FormField>
+          <FormField label={translateMessage("sales.header.dailyBillNumber")} name="sale-daily-bill-number">
+            {(controlProps) => <Input {...controlProps} readOnly dir="ltr" value={entryContext ? String(entryContext.nextDailyBillNumber) : ""} />}
+          </FormField>
+          <FormField label={translateMessage("sales.header.todaySale")} name="sale-today-sale">
+            {(controlProps) => <Input {...controlProps} readOnly dir="ltr" value={entryContext ? formatWholeRupees(entryContext.todaySaleAmount) : ""} />}
+          </FormField>
+        </>
+      )}
 
       <div className="space-y-1.5 sm:col-span-2">
         <label htmlFor="field-sale-customer" className="text-sm font-medium">
@@ -183,10 +179,10 @@ export function SaleHeaderPanel({
         </label>
         <SaleCustomerPicker customersPath={screen.customersPath} customerPurchasesPath={screen.customerPurchasesPath} customer={header.customer} onCustomerChange={(customer) => onHeaderChange({ customer })} />
       </div>
-      <FormField label={translateMessage("sales.header.salesman")} name="sale-salesman">
+      <FormField label={translateMessage("sales.header.salesman")} name="sale-salesman" isRequired={screen.isSalesmanRequired}>
         {(controlProps) => (
           <NativeSelect {...controlProps} value={header.salesmanStaffId ?? ""} onChange={(event) => onHeaderChange({ salesmanStaffId: event.target.value || null })}>
-            <option value="">{translateMessage("sales.header.noSalesman")}</option>
+            <option value="">{translateMessage(screen.isSalesmanRequired ? "sales.header.chooseSalesman" : "sales.header.noSalesman")}</option>
             {salesmen.map((salesman) => (
               <option key={salesman.staffId} value={salesman.staffId}>
                 {salesman.name}
@@ -209,7 +205,7 @@ export function SaleHeaderPanel({
           )}
         </FormField>
       )}
-      {header.customer === null && (
+      {screen.areDocumentNumbersAndWalkInFieldsShown && header.customer === null && (
         <>
           <TextInputField
             label={translateMessage("sales.header.walkInMobile")}

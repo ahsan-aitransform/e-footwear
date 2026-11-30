@@ -72,7 +72,6 @@ export const securityManagementEnglishMessages = {
   "securityManagement.quickActions.toolbarLabel": "Quick actions",
   "securityManagement.quickAction.DASHBOARD": "Dashboard",
   "securityManagement.quickAction.NEW_SALE": "New sale",
-  "securityManagement.quickAction.SALE_RETURN": "Sale return",
   "securityManagement.quickAction.NEW_PURCHASE": "New purchase",
   "securityManagement.quickAction.VIEW_INVOICES": "View invoices",
   "securityManagement.quickAction.RECOVERY": "Recovery",

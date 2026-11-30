@@ -836,43 +836,6 @@
           ]
         },
         {
-          "screenCode": "SALE_RETURN",
-          "displayName": "Sale Return",
-          "subGroupCode": null,
-          "actions": [
-            {
-              "permissionCode": "INVOICE.SALE_RETURN.VIEW",
-              "actionCode": "VIEW",
-              "displayName": "View"
-            },
-            {
-              "permissionCode": "INVOICE.SALE_RETURN.ADD",
-              "actionCode": "ADD",
-              "displayName": "Add"
-            },
-            {
-              "permissionCode": "INVOICE.SALE_RETURN.EDIT",
-              "actionCode": "EDIT",
-              "displayName": "Edit"
-            },
-            {
-              "permissionCode": "INVOICE.SALE_RETURN.DELETE",
-              "actionCode": "DELETE",
-              "displayName": "Delete"
-            },
-            {
-              "permissionCode": "INVOICE.SALE_RETURN.PRINT",
-              "actionCode": "PRINT",
-              "displayName": "Print"
-            },
-            {
-              "permissionCode": "INVOICE.SALE_RETURN.EXPORT",
-              "actionCode": "EXPORT",
-              "displayName": "Export"
-            }
-          ]
-        },
-        {
           "screenCode": "EXCHANGE_INVOICE",
           "displayName": "Exchange Invoice",
           "subGroupCode": null,

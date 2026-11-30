@@ -155,7 +155,7 @@ export const accountingEnglishMessages = {
   "accounting.reports.ledger.column.balance": "Balance",
   "accounting.reports.ledger.printTitle": "Ledger of {account}, {from} to {to}",
   "accounting.reports.balance.title": "Account Balance",
-  "accounting.reports.balance.subtitle": "Balances of all accounts, customers, vendors or staff of one type as on a date.",
+  "accounting.reports.balance.subtitle": "Balances of all accounts, vendors or staff of one type as on a date.",
   "accounting.reports.balance.asOf": "Dated on",
   "accounting.reports.balance.accountType": "Account type",
   "accounting.reports.balance.amountType": "Amount type",

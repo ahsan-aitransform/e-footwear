@@ -7,7 +7,6 @@ import { useTranslation } from "@/lib/i18n/useTranslation";
 const messageKeyByQuickActionCode: Record<QuickActionCode, MessageKey> = {
   DASHBOARD: "securityManagement.quickAction.DASHBOARD",
   NEW_SALE: "securityManagement.quickAction.NEW_SALE",
-  SALE_RETURN: "securityManagement.quickAction.SALE_RETURN",
   NEW_PURCHASE: "securityManagement.quickAction.NEW_PURCHASE",
   VIEW_INVOICES: "securityManagement.quickAction.VIEW_INVOICES",
   RECOVERY: "securityManagement.quickAction.RECOVERY",

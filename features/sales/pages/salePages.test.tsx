@@ -15,7 +15,6 @@ import type {
 } from "../types/saleTypes";
 import { ExchangeInvoicePage } from "./ExchangeInvoicePage";
 import { NewSalePage } from "./NewSalePage";
-import { SaleReturnPage } from "./SaleReturnPage";
 import { ViewDeletedInvoicesPage } from "./ViewDeletedInvoicesPage";
 import { ViewInvoicesPage } from "./ViewInvoicesPage";
 
@@ -82,7 +81,7 @@ const postedInvoice: SaleInvoiceResponse = {
   netAmount: 2000,
   paidAmount: 2500,
   cashReturnedAmount: 500,
-  outstandingAmount: 0,
+ 
   statusCode: "POSTED",
   voidReason: null,
   voidedAt: null,
@@ -170,7 +169,7 @@ const listItem: SaleInvoiceListItemResponse = {
   salesmanName: null,
   netAmount: 2000,
   paidAmount: 2000,
-  outstandingAmount: 0,
+ 
   statusCode: "POSTED",
   isPartOfExchange: false,
   voidReason: null,
@@ -224,16 +223,39 @@ afterEach(() => {
 });
 
 describe("New Sale screen", () => {
-  const server = baseServer((request) => {
-    const path = pathOf(request);
-    if (path === "/sales/new-sale/items/by-barcode") return { body: sandal };
-    if (path === "/sales/new-sale" && request.method === "POST") return { status: 201, body: postedInvoice };
-    return { status: 404, body: {} };
-  });
+  // New Sale needs a salesman, so this screen's server has one.
+  const withSalesman =
+    (handler: Handler): Handler =>
+    (request) =>
+      pathOf(request).endsWith("/salesmen") ? { body: [{ staffId: "staff-1", name: "Hina Tariq" }] } : handler(request);
+  const server = withSalesman(
+    baseServer((request) => {
+      const path = pathOf(request);
+      if (path === "/sales/new-sale/items/by-barcode") return { body: sandal };
+      if (path === "/sales/new-sale" && request.method === "POST") return { status: 201, body: postedInvoice };
+      return { status: 404, body: {} };
+    }),
+  );
 
-  it("shows the numbers of the day and an empty grid", async () => {
+  // The entry context has arrived once the stock of shopping bags is shown.
+  async function waitForScreen() {
+    await screen.findByText("2 in stock");
+  }
+
+  async function chooseSalesman(user: ReturnType<typeof userEvent.setup>) {
+    await screen.findByRole("option", { name: "Hina Tariq" });
+    await user.selectOptions(screen.getByLabelText(/Salesman/), "staff-1");
+  }
+
+  it("shows an empty grid without the day numbers, walk-in fields or print choices, and offers the payment methods", async () => {
     await openScreen(sellerPermissions, server, <NewSalePage />);
-    expect(await screen.findByDisplayValue("5")).toBeInTheDocument();
+    await waitForScreen();
+    expect(screen.queryByLabelText(/Invoice #|Daily Bill|Today Sale|Mobile|^Name/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("checkbox", { name: "Print Gate Pass" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+    expect(within(screen.getByRole("group", { name: "Payment methods" })).getByRole("button", { name: "Cash" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Add payment" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Close" })).not.toBeInTheDocument();
     expect(screen.getByText(/Scan or search an item/)).toBeInTheDocument();
     expect(screen.getByTestId("sale-net-bill")).toHaveTextContent("Rs 0");
   });
@@ -241,7 +263,7 @@ describe("New Sale screen", () => {
   it("adds a scanned item, increases the quantity on a second scan and updates the totals", async () => {
     const user = userEvent.setup();
     await openScreen(sellerPermissions, server, <NewSalePage />);
-    await screen.findByDisplayValue("5");
+    await waitForScreen();
     await scanItem(user);
     expect(await screen.findByText("Gents Sandal")).toBeInTheDocument();
     expect(screen.getByTestId("sale-net-bill")).toHaveTextContent("Rs 1,000");
@@ -257,7 +279,7 @@ describe("New Sale screen", () => {
     const user = userEvent.setup();
     const notFoundServer = baseServer((request) => (pathOf(request).endsWith("/by-barcode") ? { status: 404, body: { detail: "No active item has this barcode." } } : { status: 404, body: {} }));
     await openScreen(sellerPermissions, notFoundServer, <NewSalePage />);
-    await screen.findByDisplayValue("5");
+    await waitForScreen();
     await scanItem(user, "0000");
     expect(await screen.findByText("No active item has this barcode.")).toBeInTheDocument();
   });
@@ -265,7 +287,7 @@ describe("New Sale screen", () => {
   it("F2 puts the cursor in the barcode box", async () => {
     const user = userEvent.setup();
     await openScreen(sellerPermissions, server, <NewSalePage />);
-    await screen.findByDisplayValue("5");
+    await waitForScreen();
     await user.click(screen.getByLabelText(/Dis %|Description/, { selector: "input" }));
     await user.keyboard("{F2}");
     expect(screen.getByLabelText(/Bar Code/)).toHaveFocus();
@@ -274,14 +296,16 @@ describe("New Sale screen", () => {
   it("saves with the kept payment, the change and the client transaction id, and shows the confirmation", async () => {
     const user = userEvent.setup();
     const requests = await openScreen(sellerPermissions, server, <NewSalePage />);
-    await screen.findByDisplayValue("5");
+    await waitForScreen();
     await scanItem(user);
     await scanItem(user);
     await screen.findByText("Gents Sandal");
-    await user.click(screen.getByRole("button", { name: "Add payment" }));
+    await user.click(screen.getByRole("button", { name: "Cash" }));
+    expect(screen.queryByLabelText("Payment account")).not.toBeInTheDocument();
     // the new row is filled with what is unpaid; the cashier replaces it with the cash handed over
     await user.clear(screen.getByLabelText(/Cash Received/));
     await user.type(screen.getByLabelText(/Cash Received/), "2500");
+    await chooseSalesman(user);
     await user.click(screen.getByRole("button", { name: "Save" }));
 
     expect(await screen.findAllByText(/Invoice 5 saved/)).not.toHaveLength(0);
@@ -300,7 +324,7 @@ describe("New Sale screen", () => {
   it("sends the chosen number of free bags, never more than the store holds, without changing the bill", async () => {
     const user = userEvent.setup();
     const requests = await openScreen(sellerPermissions, server, <NewSalePage />);
-    await screen.findByText("2 in stock");
+    await waitForScreen();
     await scanItem(user);
     await screen.findByText("Gents Sandal");
 
@@ -311,7 +335,8 @@ describe("New Sale screen", () => {
     expect(screen.getByLabelText("Shopping bags")).toHaveValue(2);
     expect(screen.getByTestId("sale-net-bill")).toHaveTextContent("Rs 1,000");
 
-    await user.click(screen.getByRole("button", { name: "Add payment" }));
+    await user.click(screen.getByRole("button", { name: "Cash" }));
+    await chooseSalesman(user);
     await user.click(screen.getByRole("button", { name: "Save" }));
 
     expect(await screen.findAllByText(/Invoice 5 saved/)).not.toHaveLength(0);
@@ -328,7 +353,7 @@ describe("New Sale screen", () => {
       if (path === "/sales/new-sale/customers/customer-1/purchases") {
         const invoice = {
           invoiceId: "invoice-1", storeName: "Main Store", documentTypeCode: "SALE", invoiceNumber: 4, saleDate: "2026-11-19",
-          netAmount: 1000, paidAmount: 1000, outstandingAmount: 0,
+          netAmount: 1000, paidAmount: 1000,
           lines: [{ lineId: "line-1", productName: "Gents Sandal", sizeCode: "42", colorName: null, quantity: 1, unitPrice: 1000, netAmount: 1000 }],
         };
         return { body: { items: [invoice], page: 1, pageSize: 10, totalCount: 1 } };
@@ -340,15 +365,15 @@ describe("New Sale screen", () => {
     const customerServer: Handler = (request) =>
       pathOf(request) === "/customers" && request.method === "POST" ? { status: 201, body: { id: "customer-1" } } : otherRequests(request);
     const requests = await openScreen([...sellerPermissions, P.CUSTOMERS.NEW_CUSTOMER.ADD], customerServer, <NewSalePage />);
-    await screen.findByDisplayValue("5");
+    await waitForScreen();
     await user.click(screen.getByRole("button", { name: "Add a new customer" }));
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByLabelText(/Customer type/)).toHaveValue("REGULAR");
     expect(within(dialog).queryByLabelText(/Status|Opening balance/)).not.toBeInTheDocument();
 
     await user.click(within(dialog).getByRole("button", { name: "Save" }));
-    expect(await within(dialog).findByText("Type a name.")).toBeInTheDocument();
-    expect(within(dialog).getByText("Type a mobile number.")).toBeInTheDocument();
+    expect(await within(dialog).findByText("Type a mobile number.")).toBeInTheDocument();
+    expect(within(dialog).queryByText("Type a name.")).not.toBeInTheDocument();
 
     await user.type(within(dialog).getByLabelText(/^Name/), "Ali Khan");
     await user.type(within(dialog).getByLabelText(/^Mobile/), "0300 1234567");
@@ -356,7 +381,8 @@ describe("New Sale screen", () => {
 
     expect(await screen.findByTestId("sale-selected-customer")).toHaveTextContent("Ali Khan");
     const post = requests.find((request) => request.method === "POST" && pathOf(request) === "/customers");
-    expect(post?.body).toMatchObject({ name: "Ali Khan", phone: "0300 1234567", customerTypeCode: "REGULAR", statusCode: "ACTIVE", cnic: null, openingBalance: null });
+    expect(post?.body).toMatchObject({ name: "Ali Khan", phone: "0300 1234567", customerTypeCode: "REGULAR", statusCode: "ACTIVE", cnic: null });
+    expect(post?.body).not.toHaveProperty("openingBalance");
 
     await user.click(screen.getByRole("button", { name: "Purchase history" }));
     const history = await screen.findByRole("dialog", { name: "Purchase history of Ali Khan" });
@@ -364,21 +390,33 @@ describe("New Sale screen", () => {
     expect(within(history).getByText("Gents Sandal")).toBeInTheDocument();
   });
 
-  it("refuses to save an unpaid bill without a customer and says why", async () => {
+  it("refuses to save a sale without a salesman", async () => {
     const user = userEvent.setup();
     const requests = await openScreen(sellerPermissions, server, <NewSalePage />);
-    await screen.findByDisplayValue("5");
+    await waitForScreen();
+    await scanItem(user);
+    await screen.findByText("Gents Sandal");
+    await user.click(screen.getByRole("button", { name: "Cash" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByText("Choose a salesman.")).toBeInTheDocument();
+    expect(requests.some((request) => request.method === "POST")).toBe(false);
+  });
+
+  it("refuses to save a bill that is not paid in full and says why", async () => {
+    const user = userEvent.setup();
+    const requests = await openScreen(sellerPermissions, server, <NewSalePage />);
+    await waitForScreen();
     await scanItem(user);
     await screen.findByText("Gents Sandal");
     await user.click(screen.getByRole("button", { name: "Save" }));
-    expect(await screen.findByText(/Choose a customer to put it on credit/)).toBeInTheDocument();
+    expect(await screen.findByText(/The bill is not fully paid/)).toBeInTheDocument();
     expect(requests.some((request) => request.method === "POST")).toBe(false);
   });
 
   it("says plainly that the sale is NOT saved when the connection is lost, keeps the entry and retries with the same client transaction id", async () => {
     const user = userEvent.setup();
     let failNext = true;
-    const flakyServer = baseServer((request) => {
+    const flakyServer = withSalesman(baseServer((request) => {
       const path = pathOf(request);
       if (path === "/sales/new-sale/items/by-barcode") return { body: sandal };
       if (path === "/sales/new-sale" && request.method === "POST") {
@@ -389,13 +427,14 @@ describe("New Sale screen", () => {
         return { status: 201, body: postedInvoice };
       }
       return { status: 404, body: {} };
-    });
+    }));
     const requests = await openScreen(sellerPermissions, flakyServer, <NewSalePage />);
-    await screen.findByDisplayValue("5");
+    await waitForScreen();
     await scanItem(user);
     await screen.findByText("Gents Sandal");
-    await user.click(screen.getByRole("button", { name: "Add payment" }));
+    await user.click(screen.getByRole("button", { name: "Cash" }));
     await user.type(screen.getByLabelText(/Cash Received/), "1000");
+    await chooseSalesman(user);
     await user.click(screen.getByRole("button", { name: "Save" }));
 
     expect(await screen.findByText(/NOT SAVED/)).toBeInTheDocument();
@@ -413,7 +452,7 @@ describe("New Sale screen", () => {
   it("without the price and discount permissions the cashier cannot edit the price or the discount", async () => {
     const user = userEvent.setup();
     await openScreen(sellerPermissions, server, <NewSalePage />);
-    await screen.findByDisplayValue("5");
+    await waitForScreen();
     await scanItem(user);
     await screen.findByText("Gents Sandal");
     const grid = screen.getByTestId("sale-lines-table");
@@ -430,7 +469,7 @@ describe("New Sale screen", () => {
       server,
       <NewSalePage />,
     );
-    await screen.findByDisplayValue("5");
+    await waitForScreen();
     await scanItem(user);
     await screen.findByText("Gents Sandal");
     const grid = screen.getByTestId("sale-lines-table");
@@ -445,76 +484,9 @@ describe("New Sale screen", () => {
     expect(screen.queryByRole("button", { name: "Save & Print" })).not.toBeInTheDocument();
   });
 
-  it("offers Save & Print and the gate pass only to people who may print", async () => {
+  it("offers Save & Print to people who may print", async () => {
     await openScreen(sellerPermissions, server, <NewSalePage />);
     expect(await screen.findByRole("button", { name: "Save & Print" })).toBeInTheDocument();
-    expect(screen.getByRole("checkbox", { name: "Print Gate Pass" })).toBeInTheDocument();
-  });
-});
-
-describe("Sale Return screen", () => {
-  const returnPermissions = [P.INVOICE.SALE_RETURN.VIEW, P.INVOICE.SALE_RETURN.ADD, P.RESTRICTED_OPERATIONS.SALES.SALE_RETURN];
-  const server = baseServer((request) => {
-    const path = pathOf(request);
-    if (path === "/sales/sale-returns/invoice-by-number") return { body: returnableInvoice };
-    if (path === "/sales/sale-returns" && request.method === "POST") return { status: 201, body: { ...postedInvoice, documentTypeCode: "RETURN", netAmount: -1000, invoiceNumber: 3 } };
-    return { status: 404, body: {} };
-  });
-
-  async function findInvoiceFive(user: ReturnType<typeof userEvent.setup>) {
-    await screen.findByDisplayValue("3");
-    await user.type(screen.getByLabelText(/Original invoice #/), "5{Enter}");
-    await screen.findByText("Gents Sandal");
-  }
-
-  it("lists what is still returnable and marks a quantity above the limit", async () => {
-    const user = userEvent.setup();
-    const requests = await openScreen(returnPermissions, server, <SaleReturnPage />);
-    await findInvoiceFive(user);
-    expect(screen.getByTestId("returned-items-section")).toHaveTextContent("Can return");
-
-    await user.type(screen.getByLabelText("Return quantity of Gents Sandal"), "3");
-    await user.click(screen.getByRole("button", { name: "Save" }));
-    expect(await screen.findByText(/more than what can still be returned/)).toBeInTheDocument();
-    expect(requests.some((request) => request.method === "POST")).toBe(false);
-  });
-
-  it("asks for a quantity when nothing is chosen", async () => {
-    const user = userEvent.setup();
-    await openScreen(returnPermissions, server, <SaleReturnPage />);
-    await findInvoiceFive(user);
-    await user.click(screen.getByRole("button", { name: "Save" }));
-    expect(await screen.findByText(/Enter the quantity of at least one item/)).toBeInTheDocument();
-  });
-
-  it("posts a valid return against the original line with the reason and condition", async () => {
-    const user = userEvent.setup();
-    const requests = await openScreen(returnPermissions, server, <SaleReturnPage />);
-    await findInvoiceFive(user);
-    await user.type(screen.getByLabelText("Return quantity of Gents Sandal"), "1");
-    await user.type(screen.getByLabelText("Reason for Gents Sandal"), "Too tight");
-    expect(screen.getByTestId("return-total")).toHaveTextContent("Rs 1,000");
-    await user.click(screen.getByRole("button", { name: "Save" }));
-
-    expect(await screen.findByText(/Return invoice 3 saved/)).toBeInTheDocument();
-    const post = requests.find((request) => request.method === "POST");
-    expect((post?.body as { lines: unknown[] }).lines).toEqual([{ originalLineId: "line-1", quantity: 1, reasonText: "Too tight", itemConditionCode: "SELLABLE" }]);
-    expect(post?.headers["idempotency-key"]).toBe((post?.body as { clientTransactionId: string }).clientTransactionId);
-  });
-
-  it("shows the message of the server when the invoice is not found", async () => {
-    const user = userEvent.setup();
-    const notFound = baseServer(() => ({ status: 404, body: { detail: "No posted sale invoice has this number in this store." } }));
-    await openScreen(returnPermissions, notFound, <SaleReturnPage />);
-    await screen.findByDisplayValue("3");
-    await user.type(screen.getByLabelText(/Original invoice #/), "99{Enter}");
-    expect(await screen.findByText(/No posted sale invoice has this number/)).toBeInTheDocument();
-  });
-
-  it("is read-only for a person without the add permission", async () => {
-    await openScreen([P.INVOICE.SALE_RETURN.VIEW], server, <SaleReturnPage />);
-    expect(await screen.findByText(/not allowed to save a return/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
   });
 });
 
@@ -548,7 +520,7 @@ describe("Exchange Invoice screen", () => {
     expect(screen.getByTestId("exchange-difference")).toHaveTextContent("Rs 500");
   });
 
-  it("says that the customer is owed money when the new items cost less", async () => {
+  it("refuses an exchange for cheaper items, because no money is given back", async () => {
     const user = userEvent.setup();
     const cheaper = baseServer((request) => {
       const path = pathOf(request);
@@ -556,14 +528,31 @@ describe("Exchange Invoice screen", () => {
       if (path === "/sales/exchanges/items/by-barcode") return { body: { ...newItem, listPrice: 400, suggestedUnitPrice: 400 } };
       return { status: 404, body: {} };
     });
-    await openScreen(exchangePermissions, cheaper, <ExchangeInvoicePage />);
+    const requests = await openScreen(exchangePermissions, cheaper, <ExchangeInvoicePage />);
     await screen.findByDisplayValue("5");
     await user.type(screen.getByLabelText(/Original invoice #/), "5{Enter}");
     await screen.findByText("Gents Sandal");
     await user.type(screen.getByLabelText("Return quantity of Gents Sandal"), "1");
     await user.type(screen.getByLabelText(/Bar Code/), "8902{Enter}");
-    expect(await screen.findByText(/is owed to the customer/)).toBeInTheDocument();
+    expect(await screen.findByText(/cost Rs 600 less than the returned items/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByText(/the new items must cost at least Rs 600 more/)).toBeInTheDocument();
+    expect(requests.some((request) => request.method === "POST")).toBe(false);
     expect(screen.getByTestId("exchange-difference")).toHaveTextContent("-Rs 600");
+  });
+
+  it("lists what is still returnable and marks a quantity above the limit", async () => {
+    const user = userEvent.setup();
+    const requests = await openScreen(exchangePermissions, server, <ExchangeInvoicePage />);
+    await screen.findByDisplayValue("5");
+    await user.type(screen.getByLabelText(/Original invoice #/), "5{Enter}");
+    await screen.findByText("Gents Sandal");
+    expect(screen.getByTestId("returned-items-section")).toHaveTextContent("Can return");
+
+    await user.type(screen.getByLabelText("Return quantity of Gents Sandal"), "3");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByText(/more than what can still be returned/)).toBeInTheDocument();
+    expect(requests.some((request) => request.method === "POST")).toBe(false);
   });
 });
 

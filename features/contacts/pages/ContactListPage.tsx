@@ -87,11 +87,13 @@ export function ContactListPage({
       const words = { receivable: translateMessage(`${prefix}.balance.receivable` as MessageKey), payable: translateMessage(`${prefix}.balance.payable` as MessageKey) };
       const label = (suffix: string) => translateMessage(`${prefix}.${suffix}` as MessageKey);
       const result: DataGridColumn<ContactListItemResponse>[] = [
-        { key: "code", header: label("field.code"), isSortable: true, render: (row) => <span dir="ltr">{row.code}</span> },
         { key: "name", header: label("field.name"), isSortable: true, render: (row) => row.name },
         { key: "phone", header: label("field.phone"), isSecondary: true, render: (row) => <span dir="ltr">{row.phone ?? ""}</span> },
         { key: "cityName", header: label("field.city"), isSecondary: true, render: (row) => row.cityName ?? "" },
       ];
+      if (config.areCodeAndBalanceShown) {
+        result.unshift({ key: "code", header: label("field.code"), isSortable: true, render: (row) => <span dir="ltr">{row.code}</span> });
+      }
       if (config.kind === "customer") {
         result.push({ key: "cnic", header: label("field.cnic"), isSecondary: true, render: (row) => <span dir="ltr">{row.cnic ?? ""}</span> });
         result.push({ key: "customerTypeCode", header: label("field.customerType"), render: (row) => label(row.customerTypeCode === CustomerTypeCodes.special ? "type.premium" : "type.regular") });
@@ -103,8 +105,10 @@ export function ContactListPage({
       if (config.kind === "vendor") {
         result.push({ key: "creditLimit", header: label("field.creditLimit"), isSecondary: true, alignment: "end", render: (row) => (row.creditLimit === null || row.creditLimit === undefined ? "" : formatWholeRupees(row.creditLimit)) });
       }
+      if (config.areCodeAndBalanceShown) {
+        result.push({ key: "balance", header: label("field.balance"), isSortable: true, alignment: "end", render: (row) => formatContactBalance(row.balanceAmount ?? 0, words) });
+      }
       result.push(
-        { key: "balance", header: label("field.balance"), isSortable: true, alignment: "end", render: (row) => formatContactBalance(row.balanceAmount, words) },
         { key: "statusCode", header: label("field.status"), render: (row) => <StatusBadge statusCode={row.statusCode} /> },
         {
           key: "actions",
@@ -113,7 +117,7 @@ export function ContactListPage({
           render: (row) => (
             <div className="flex justify-end gap-1">
               {mayOpenDetail && (
-                <Button type="button" variant="ghost" size="icon-sm" aria-label={label("action.accountDetail")} onClick={() => router.push(`${config.routes.accountDetail}?${config.ledgerContactQueryName}=${row.id}&contactName=${encodeURIComponent(`${row.code} ${row.name}`)}`)}>
+                <Button type="button" variant="ghost" size="icon-sm" aria-label={label("action.accountDetail")} onClick={() => router.push(`${config.routes.accountDetail}?${config.ledgerContactQueryName}=${row.id}&contactName=${encodeURIComponent([row.code, row.name].filter(Boolean).join(" "))}`)}>
                   <ReceiptText />
                 </Button>
               )}

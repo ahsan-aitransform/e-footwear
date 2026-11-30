@@ -105,7 +105,6 @@ export const ApplicationRoutes = {
   salaryOutstandingReport: "/reports/salary-outstanding",
   // Sales (docx 5.1 to 5.3, 5.13, Parts 11 and 12).
   newSale: "/sales/new-sale",
-  saleReturn: "/sales/sale-return",
   exchangeInvoice: "/sales/exchange-invoice",
   viewInvoices: "/sales/invoices",
   viewDeletedInvoices: "/sales/deleted-invoices",
@@ -232,7 +231,6 @@ export const ApplicationRoutePatterns = {
   staffSalaryReport: "/reports/staff-salary",
   salaryOutstandingReport: "/reports/salary-outstanding",
   newSale: "/sales/new-sale",
-  saleReturn: "/sales/sale-return",
   exchangeInvoice: "/sales/exchange-invoice",
   viewInvoices: "/sales/invoices",
   viewDeletedInvoices: "/sales/deleted-invoices",

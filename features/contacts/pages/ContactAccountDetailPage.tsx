@@ -27,7 +27,7 @@ import type { ContactLedgerResponse, ContactLookupItemResponse } from "../types/
 
 const LEDGER_PAGE_SIZE = 100;
 
-// Account Detail: pick a customer, vendor or staff member and, if wanted, a date range. The ledger shows an opening balance, every debit
+// Account Detail: pick a vendor or staff member and, if wanted, a date range. The ledger shows an opening balance, every debit
 // and credit with a running balance, and the totals. Ledger lines come from the journal, which is append-only, so the screen has no Edit
 // or Delete on a line: a mistake is corrected by a reversing entry made where the document came from.
 export function ContactAccountDetailPage({ config }: { config: ContactScreenConfig }) {
@@ -53,7 +53,7 @@ export function ContactAccountDetailPage({ config }: { config: ContactScreenConf
   const candidates = useApiQuery<ContactLookupItemResponse[]>(config.endpoints.lookup, { query: { searchText: search.searchText }, enabled: search.isReady });
   const found = search.isReady ? (candidates.data ?? []) : [];
   const choices = chosenContact && !found.some((candidate) => candidate.id === chosenContact.id) ? [chosenContact, ...found] : found;
-  const ledger = useApiQuery<ContactLedgerResponse>(config.endpoints.ledger, {
+  const ledger = useApiQuery<ContactLedgerResponse>(config.endpoints.ledger ?? null, {
     query: { [config.ledgerContactQueryName]: searched.contactId, from: searched.fromDate || undefined, to: searched.toDate || undefined, pageNumber, pageSize: LEDGER_PAGE_SIZE },
     enabled: searched.contactId !== "",
   });
@@ -99,7 +99,7 @@ export function ContactAccountDetailPage({ config }: { config: ContactScreenConf
               >
                 <option value="">{translateMessage("masterData.choose")}</option>
                 {choices.map((candidate) => (
-                  <option key={candidate.id} value={candidate.id}>{candidate.code} {candidate.name}</option>
+                  <option key={candidate.id} value={candidate.id}>{[candidate.code, candidate.name].filter(Boolean).join(" ")}</option>
                 ))}
               </NativeSelect>
             )}

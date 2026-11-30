@@ -11,7 +11,8 @@ import {
   type SaveContactRequest,
 } from "@/features/contacts/types/contactTypes";
 
-// The Add / Edit customer dialog: the name and the mobile number are required; the CNIC, the date of birth, the e-mail and the city are optional.
+// The Add / Edit customer dialog: only the mobile number is required (the server uses it as the name when no name is typed); the CNIC, the date of birth,
+// the e-mail and the city are optional.
 // The pattern mirrors the backend (EFootwear.Domain/Customers/CustomerRules); the server checks it again.
 const cnicPattern = /^([0-9]{13}|[0-9]{5}-[0-9]{7}-[0-9])$/;
 export const CNIC_MAXIMUM_LENGTH = 15;
@@ -47,7 +48,7 @@ export function valuesFromCustomer(customer: ContactDetailResponse): CustomerFor
 }
 
 export function validateCustomerForm(values: CustomerFormValues, todayIsoDate: string): CustomerFormErrors {
-  // The name, mobile, e-mail and birth date rules are the ones every contact has.
+  // The mobile, e-mail, birth date and name length rules are the ones every contact has.
   const shared: ContactFormErrors = validateContactForm(
     { ...createEmptyContactForm(todayIsoDate), name: values.name, phone: values.phone, email: values.email, birthDate: values.birthDate },
     "customer",
@@ -55,6 +56,8 @@ export function validateCustomerForm(values: CustomerFormValues, todayIsoDate: s
     todayIsoDate,
   );
   const errors = shared as CustomerFormErrors;
+  // Unlike other contacts, a customer needs no name.
+  if (values.name.trim() === "") delete errors.name;
   if (values.cnic.trim() !== "" && !cnicPattern.test(values.cnic.trim())) errors.cnic = "validation.cnicFormat";
   return errors;
 }
@@ -64,8 +67,7 @@ function emptyToNull(text: string): string | null {
   return trimmed === "" ? null : trimmed;
 }
 
-// The dialog has no status and no account section: a new customer is active, an edited one keeps its status, and no opening balance is sent
-// (the server then leaves the books as they are).
+// The dialog has no status and no account section: a new customer is active and an edited one keeps its status.
 export function toSaveCustomerRequest(values: CustomerFormValues, statusCode: string = ContactStatusCodes.active): SaveContactRequest {
   return {
     name: values.name.trim(),
@@ -76,6 +78,5 @@ export function toSaveCustomerRequest(values: CustomerFormValues, statusCode: st
     email: emptyToNull(values.email),
     cityId: values.cityId === "" ? null : values.cityId,
     statusCode,
-    openingBalance: null,
   };
 }

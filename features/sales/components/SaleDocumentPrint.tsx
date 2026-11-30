@@ -217,7 +217,6 @@ function SaleDocumentSheet({
             <>
               <TotalRow label={label("paid")} value={formatWholeRupees(invoice.paidAmount, { withSymbol: false })} />
               {invoice.cashReturnedAmount > 0 && <TotalRow label={label("cashReturned")} value={formatWholeRupees(invoice.cashReturnedAmount, { withSymbol: false })} />}
-              {invoice.outstandingAmount > 0 && <TotalRow label={label("balanceDue")} value={formatWholeRupees(invoice.outstandingAmount, { withSymbol: false })} />}
             </>
           )}
         </tbody>

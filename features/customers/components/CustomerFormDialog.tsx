@@ -45,7 +45,7 @@ function todayAsIsoDate(): string {
 }
 
 // Add customer; with a customerId it edits that customer. It opens on New Sale (the plus button) and on View Customers. Mount it only while it is
-// open, so every opening starts with a clean form. The code is given by the server.
+// open, so every opening starts with a clean form.
 export function CustomerFormDialog({
   customerId,
   onClose,
@@ -99,7 +99,8 @@ export function CustomerFormDialog({
       savedId = result.data.id;
     }
     showToast(text("toast.saved"), ToneNames.success);
-    onSaved({ id: savedId, name: body.name, phone: body.phone });
+    // A customer saved without a name goes by the mobile number.
+    onSaved({ id: savedId, name: body.name || (body.phone ?? ""), phone: body.phone });
   }
 
   const isLoading = isEditing && !loadedCustomer;
@@ -110,15 +111,15 @@ export function CustomerFormDialog({
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <DialogHeader>
             <DialogTitle>{text(isEditing ? "form.editTitle" : "form.addTitle")}</DialogTitle>
-            <DialogDescription>{loadedCustomer ? `${text("field.code")}: ${loadedCustomer.code}` : text("form.subtitle")}</DialogDescription>
+            <DialogDescription>{text("form.subtitle")}</DialogDescription>
           </DialogHeader>
           <FormResultNotice errorMessage={message ?? (isEditing && customer.status === "error" ? customer.problem?.message : undefined)} />
           {isLoading ? (
             customer.status !== "error" && <LoadingIndicator />
           ) : (
             <div className="grid gap-4 sm:grid-cols-2">
-              <TextInputField label={text("field.name")} name="customerName" required value={values.name} onChange={(event) => change("name", event.target.value)} errorMessage={errorText("name")} maxLength={ContactFormLimits.nameMaximumLength} autoFocus />
-              <TextInputField label={text("field.phone")} name="customerPhone" required dir="ltr" value={values.phone} onChange={(event) => change("phone", event.target.value)} errorMessage={errorText("phone")} maxLength={ContactFormLimits.phoneMaximumLength} />
+              <TextInputField label={text("field.name")} name="customerName" hint={text("field.nameHint")} value={values.name} onChange={(event) => change("name", event.target.value)} errorMessage={errorText("name")} maxLength={ContactFormLimits.nameMaximumLength} />
+              <TextInputField label={text("field.phone")} name="customerPhone" required autoFocus dir="ltr" value={values.phone} onChange={(event) => change("phone", event.target.value)} errorMessage={errorText("phone")} maxLength={ContactFormLimits.phoneMaximumLength} />
               <TextInputField label={text("field.cnic")} name="customerCnic" dir="ltr" placeholder="35202-1234567-1" value={values.cnic} onChange={(event) => change("cnic", event.target.value)} errorMessage={errorText("cnic")} maxLength={CNIC_MAXIMUM_LENGTH} />
               <FormField label={text("field.customerType")} name="customerType">
                 {(controlProps) => (

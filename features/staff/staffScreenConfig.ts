@@ -33,4 +33,5 @@ export const staffScreenConfig: ContactScreenConfig = {
     accountDetail: "navigation.item.staffAccountDetail",
   },
   offlineCacheName: "staffView",
+  areCodeAndBalanceShown: true,
 };

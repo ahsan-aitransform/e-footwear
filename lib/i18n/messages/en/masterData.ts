@@ -74,7 +74,7 @@ export const masterDataEnglishMessages = {
   "accounting.openingBalance.entryDate": "Opening date",
   "accounting.openingBalance.saved": "Saved: {posted} posted, {unchanged} unchanged, {cleared} cleared.",
   "accounting.openingBalance.store": "Store",
-  "accounting.openingBalance.subtitle": "Opening balances of accounts, customers, vendors and staff. A changed balance is reversed and posted again; nothing is edited in place.",
+  "accounting.openingBalance.subtitle": "Opening balances of accounts, vendors and staff. A changed balance is reversed and posted again; nothing is edited in place.",
   "accounting.openingBalance.totals": "Totals",
   "accounting.toast.accountSaved": "Account saved.",
   "accounting.toast.groupRenamed": "Group renamed.",

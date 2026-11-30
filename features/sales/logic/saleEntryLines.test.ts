@@ -27,7 +27,7 @@ function item(overrides: Partial<SaleItemResponse> = {}): SaleItemResponse {
   };
 }
 
-const noProblemOptions = { maximumManualDiscountPercentage: null, hasCustomer: false, outstandingAmount: 0 };
+const noProblemOptions = { maximumManualDiscountPercentage: null, outstandingAmount: 0 };
 
 describe("scanning items into the grid", () => {
   it("adds a new line at the suggested price", () => {
@@ -112,9 +112,8 @@ describe("what the screen can check before saving", () => {
     expect(findSaleEntryProblems([discounted], noProblemOptions)).toEqual([]);
   });
 
-  it("needs a customer when part of the bill is unpaid", () => {
-    expect(findSaleEntryProblems([line()], { ...noProblemOptions, outstandingAmount: 500 }).map((problem) => problem.messageKey)).toContain("sales.problem.creditNeedsCustomer");
-    expect(findSaleEntryProblems([line()], { maximumManualDiscountPercentage: null, hasCustomer: true, outstandingAmount: 500 })).toEqual([]);
+  it("refuses a bill that is not paid in full, because customers get no credit", () => {
+    expect(findSaleEntryProblems([line()], { ...noProblemOptions, outstandingAmount: 500 }).map((problem) => problem.messageKey)).toEqual(["sales.problem.notFullyPaid"]);
   });
 });
 
@@ -131,7 +130,7 @@ describe("keyboard shortcuts", () => {
 
   it("Alt+1, Alt+2 and Alt+3 open the three screens, because Ctrl+1 to 3 belong to the browser tabs", () => {
     expect(press("1", { altKey: true })).toBe("openNewSale");
-    expect(press("2", { altKey: true })).toBe("openSaleReturn");
+    expect(press("2", { altKey: true })).toBeNull();
     expect(press("3", { altKey: true })).toBe("openExchangeInvoice");
     expect(press("1", { ctrlKey: true })).toBeNull();
   });

@@ -11,7 +11,8 @@ export type ContactScreenConfig = {
     list: string;
     lookup: string;
     byId: (contactId: string) => string;
-    ledger: string;
+    // Left out where there is no account ledger (customers).
+    ledger?: string;
   };
   // The query-string name of the contact on the ledger endpoint: customerId, vendorId or staffId.
   ledgerContactQueryName: "customerId" | "vendorId" | "staffId";
@@ -31,4 +32,6 @@ export type ContactScreenConfig = {
   };
   titleMessageKeys: { newContact?: string; viewContacts: string; accountDetail?: string };
   offlineCacheName: string;
+  // The code column and the balance column of the list. Customers show neither (they get no credit).
+  areCodeAndBalanceShown: boolean;
 };

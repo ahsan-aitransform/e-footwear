@@ -22,12 +22,13 @@ const TYPE_OPTIONS: readonly { typeCode: VoucherTargetTypeCode; messageKey: Mess
 ];
 
 function optionValue(option: VoucherTargetOptionResponse): string {
-  return option.accountId ?? option.customerId ?? option.vendorId ?? option.staffId ?? option.code;
+  // Exactly one of the four ids is set.
+  return option.accountId ?? option.customerId ?? option.vendorId ?? option.staffId ?? "";
 }
 
 // One of the two boxes of a voucher ("To" / "From"): the Type dropdown (Account, Customer, Vendor, Staff), a search that asks the server
 // once a few characters are typed (so a company with thousands of customers still finds one), the choice itself, and the current balance of what was chosen, derived from the
-// journal. Changing the type clears the choice, because an account is not a customer.
+// journal. A customer is shown by name only, without code or balance. Changing the type clears the choice, because an account is not a customer.
 export function VoucherTargetPicker({
   fieldName,
   boxLabel,
@@ -59,7 +60,7 @@ export function VoucherTargetPicker({
   // The chosen option stays in the list even when a newer search no longer returns it.
   const selectOptions = useMemo<SearchableSelectOption<string>[]>(() => {
     const merged = choice.option !== null && !found.some((option) => optionValue(option) === optionValue(choice.option!)) ? [choice.option, ...found] : found;
-    return merged.map((option) => ({ value: optionValue(option), label: `${option.code} ${option.title}`, description: option.typeTitle }));
+    return merged.map((option) => ({ value: optionValue(option), label: [option.code, option.title].filter(Boolean).join(" "), description: option.typeTitle }));
   }, [found, choice.option]);
 
   function handleTypeChange(typeCode: VoucherTargetTypeCode) {
@@ -103,7 +104,7 @@ export function VoucherTargetPicker({
           />
         )}
       </FormField>
-      {choice.option !== null && (
+      {choice.option !== null && choice.option.balanceAmount !== null && choice.option.balanceSideCode !== null && (
         <p className="text-sm text-muted-foreground" data-testid={`${fieldName}-balance`}>
           {translateMessage("accounting.voucher.field.balance")}:{" "}
           <span dir="ltr" className="font-medium text-foreground">

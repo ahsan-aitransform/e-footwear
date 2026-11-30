@@ -28,7 +28,6 @@ export type SalePrintLabelKey =
   | "netBill"
   | "paid"
   | "cashReturned"
-  | "balanceDue"
   | "payments"
   | "voided"
   | "authorisedBy"
@@ -64,7 +63,6 @@ const englishLabels: Record<SalePrintLabelKey, string> = {
   netBill: "Net Bill",
   paid: "Paid",
   cashReturned: "Cash Return",
-  balanceDue: "Balance Due",
   payments: "Payments",
   voided: "VOID",
   authorisedBy: "Authorised by",
@@ -101,7 +99,6 @@ const urduLabels: Record<SalePrintLabelKey, string> = {
   netBill: "قابل ادا بل",
   paid: "ادا شدہ",
   cashReturned: "واپس کی گئی رقم",
-  balanceDue: "باقی رقم",
   payments: "ادائیگیاں",
   voided: "منسوخ",
   authorisedBy: "منظور کنندہ",

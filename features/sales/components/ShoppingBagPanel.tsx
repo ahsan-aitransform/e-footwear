@@ -17,7 +17,7 @@ export function ShoppingBagPanel({ count, availableCount, onCountChange }: Reado
   const isShort = availableCount !== undefined && count > availableCount;
 
   return (
-    <div className="space-y-1.5 border-t pt-3 print:hidden" data-testid="sale-shopping-bags">
+    <div className="space-y-1.5 print:hidden" data-testid="sale-shopping-bags">
       <div className="flex items-baseline justify-between gap-2">
         <Label htmlFor="sale-shopping-bags">{translateMessage("sales.bags.label")}</Label>
         {availableCount !== undefined && <span className="text-xs text-muted-foreground">{translateMessage("sales.bags.inStock", { count: availableCount })}</span>}

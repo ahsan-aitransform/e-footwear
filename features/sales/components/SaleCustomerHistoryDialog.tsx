@@ -66,7 +66,6 @@ export function SaleCustomerHistoryDialog({ path, customerName, onClose }: { pat
             <p className="flex flex-wrap justify-end gap-x-4">
               <span className="font-medium">{translateMessage("sales.history.net", { amount: formatWholeRupees(invoice.netAmount) })}</span>
               <span>{translateMessage("sales.history.paid", { amount: formatWholeRupees(invoice.paidAmount) })}</span>
-              <span>{translateMessage("sales.history.outstanding", { amount: formatWholeRupees(invoice.outstandingAmount) })}</span>
             </p>
           </section>
         ))}

@@ -33,4 +33,5 @@ export const vendorScreenConfig: ContactScreenConfig = {
     accountDetail: "navigation.item.vendorAccountDetail",
   },
   offlineCacheName: "vendorsView",
+  areCodeAndBalanceShown: true,
 };

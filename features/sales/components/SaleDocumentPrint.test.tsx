@@ -40,7 +40,6 @@ const invoice: SaleInvoiceResponse = {
   netAmount: 1800,
   paidAmount: 2000,
   cashReturnedAmount: 200,
-  outstandingAmount: 0,
   statusCode: "POSTED",
   voidReason: null,
   voidedAt: null,

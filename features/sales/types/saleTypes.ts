@@ -71,7 +71,6 @@ export type SaleCustomerPurchaseResponse = {
   saleDate: string;
   netAmount: number;
   paidAmount: number;
-  outstandingAmount: number;
   lines: {
     lineId: string;
     productName: string;
@@ -169,7 +168,6 @@ export type SaleInvoiceResponse = {
   netAmount: number;
   paidAmount: number;
   cashReturnedAmount: number;
-  outstandingAmount: number;
   statusCode: SaleInvoiceStatusCode;
   voidReason: string | null;
   voidedAt: string | null;
@@ -199,7 +197,6 @@ export type SaleInvoiceListItemResponse = {
   salesmanName: string | null;
   netAmount: number;
   paidAmount: number;
-  outstandingAmount: number;
   statusCode: SaleInvoiceStatusCode;
   isPartOfExchange: boolean;
   voidReason: string | null;
@@ -260,10 +257,8 @@ export type ReturnableInvoiceResponse = {
 
 export type SaleCustomerLookupResponse = {
   customerId: string;
-  code: string;
   name: string;
   phoneNumber: string | null;
-  balanceAmount: number;
 };
 
 export type SaleSalesmanLookupResponse = { staffId: string; code: string; name: string; isManager: boolean };

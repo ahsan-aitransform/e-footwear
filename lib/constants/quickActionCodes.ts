@@ -9,7 +9,6 @@ import { ApplicationRoutes } from "./applicationRoutes";
 export const QuickActionCodes = {
   dashboard: "DASHBOARD",
   newSale: "NEW_SALE",
-  saleReturn: "SALE_RETURN",
   newPurchase: "NEW_PURCHASE",
   viewInvoices: "VIEW_INVOICES",
   recovery: "RECOVERY",

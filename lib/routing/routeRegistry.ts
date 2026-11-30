@@ -50,8 +50,8 @@ export type NavigationIconName =
   | "payroll"
   | "commission"
   | "sale"
-  | "invoice"
   | "saleReturn"
+  | "invoice"
   | "stockAdjustment"
   | "stockAudit"
   | "transfer"
@@ -387,7 +387,6 @@ export const applicationRouteRegistry: readonly ApplicationRouteDefinition[] = [
   ...(
     [
       ["newSale", ApplicationRoutePatterns.newSale, PermissionCodes.INVOICE.NEW_SALE.VIEW, "navigation.item.newSale", "sale", 10],
-      ["saleReturn", ApplicationRoutePatterns.saleReturn, PermissionCodes.INVOICE.SALE_RETURN.VIEW, "navigation.item.saleReturn", "saleReturn", 20],
       ["exchangeInvoice", ApplicationRoutePatterns.exchangeInvoice, PermissionCodes.INVOICE.EXCHANGE_INVOICE.VIEW, "navigation.item.exchangeInvoice", "saleReturn", 30],
       ["viewInvoices", ApplicationRoutePatterns.viewInvoices, PermissionCodes.INVOICE.VIEW_INVOICES.VIEW, "navigation.item.viewInvoices", "invoice", 40],
       ["viewDeletedInvoices", ApplicationRoutePatterns.viewDeletedInvoices, PermissionCodes.INVOICE.VIEW_DELETED_INVOICES.VIEW, "navigation.item.viewDeletedInvoices", "invoice", 50],

@@ -76,7 +76,7 @@ export const masterDataUrduMessages: Record<keyof typeof masterDataEnglishMessag
   "accounting.openingBalance.entryDate": "ابتدائی تاریخ",
   "accounting.openingBalance.saved": "محفوظ: {posted} نئے، {unchanged} بغیر تبدیلی، {cleared} صاف۔",
   "accounting.openingBalance.store": "دکان",
-  "accounting.openingBalance.subtitle": "اکاؤنٹس، گاہکوں، سپلائروں اور عملے کے ابتدائی بیلنس۔ بدلا ہوا بیلنس الٹ کر دوبارہ چڑھتا ہے؛ کچھ بھی اسی جگہ تبدیل نہیں ہوتا۔",
+  "accounting.openingBalance.subtitle": "اکاؤنٹس، سپلائروں اور عملے کے ابتدائی بیلنس۔ بدلا ہوا بیلنس الٹ کر دوبارہ چڑھتا ہے؛ کچھ بھی اسی جگہ تبدیل نہیں ہوتا۔",
   "accounting.openingBalance.totals": "کل",
   "accounting.toast.accountSaved": "اکاؤنٹ محفوظ ہو گیا۔",
   "accounting.toast.groupRenamed": "گروپ کا نام بدل گیا۔",

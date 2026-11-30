@@ -45,7 +45,7 @@ export function buildCorrectionDraft(invoice: SaleInvoiceResponse, clientTransac
     header: {
       saleDate: invoice.saleDate,
       customer: invoice.customerId
-        ? { customerId: invoice.customerId, code: "", name: invoice.customerName ?? "", phoneNumber: null, balanceAmount: 0 }
+        ? { customerId: invoice.customerId, name: invoice.customerName ?? "", phoneNumber: null }
         : null,
       salesmanStaffId: invoice.salesmanStaffId,
       walkInCustomerName: invoice.walkInCustomerName ?? "",

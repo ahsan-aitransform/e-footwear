@@ -121,10 +121,9 @@ export function useSaleEntryWorkspace(screen: SaleScreenConfiguration) {
     (outstandingAmount: number): SaleEntryProblem[] =>
       findSaleEntryProblems(lines, {
         maximumManualDiscountPercentage: entryContext.data?.maximumManualDiscountPercentage ?? null,
-        hasCustomer: header.customer !== null,
         outstandingAmount,
       }),
-    [lines, entryContext.data?.maximumManualDiscountPercentage, header.customer],
+    [lines, entryContext.data?.maximumManualDiscountPercentage],
   );
 
   const sessionCompanyId = session?.companyId ?? null;

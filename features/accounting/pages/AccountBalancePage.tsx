@@ -27,7 +27,7 @@ import { BalanceSideCodes } from "../types/voucherTypes";
 
 type BalanceFilters = { asOfDate: string; storeId: string; accountTypeFilter: string; amountTypeFilter: string };
 
-// Account Balance (docx 8.2): the balances of all accounts, or of all customers, vendors or staff, of one type as on a date, in debit and credit
+// Account Balance (docx 8.2): the balances of all accounts, or of all vendors or staff, of one type as on a date, in debit and credit
 // columns. "Amount Type" limits the list to debit or credit balances (the new system also offers All). Balances are derived from journal lines.
 export function AccountBalancePage() {
   const { translateMessage } = useTranslation();

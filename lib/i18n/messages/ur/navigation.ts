@@ -100,7 +100,6 @@ export const navigationUrduMessages: Record<keyof typeof navigationEnglishMessag
   "navigation.item.staffSalaryReport": "عملے کی تنخواہ رپورٹ",
   "navigation.item.salaryOutstandingReport": "باقی تنخواہ رپورٹ",
   "navigation.item.newSale": "نئی فروخت",
-  "navigation.item.saleReturn": "فروخت کی واپسی",
   "navigation.item.exchangeInvoice": "تبادلہ انوائس",
   "navigation.item.viewInvoices": "انوائسز دیکھیں",
   "navigation.item.viewDeletedInvoices": "حذف شدہ انوائسز دیکھیں",

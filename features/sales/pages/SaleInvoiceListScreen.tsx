@@ -150,7 +150,6 @@ export function SaleInvoiceListScreen({ mode }: { mode: SaleInvoiceListMode }) {
     { key: "customerName", header: translateMessage("sales.header.customer"), isSortable: true, render: (row) => row.customerName ?? row.walkInCustomerName ?? "" },
     { key: "salesmanName", header: translateMessage("sales.header.salesman"), isSecondary: true, render: (row) => row.salesmanName ?? "" },
     { key: "netAmount", header: translateMessage("sales.totals.netBill"), alignment: "end", isSortable: true, render: (row) => <span dir="ltr">{formatWholeRupees(row.netAmount)}</span> },
-    { key: "outstandingAmount", header: translateMessage("sales.payment.balance"), alignment: "end", isSecondary: true, render: (row) => <span dir="ltr">{formatWholeRupees(row.outstandingAmount)}</span> },
     {
       key: "statusCode",
       header: translateMessage("sales.list.status"),
