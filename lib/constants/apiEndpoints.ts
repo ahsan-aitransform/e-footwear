@@ -261,6 +261,8 @@ export const ApiEndpoints = {
   },
   priceBands: {
     list: "/price-bands",
+    // Names and ranges for filters; open to every company user.
+    options: "/price-bands/options",
     byId: (priceBandId: string) => `/price-bands/${encodeURIComponent(priceBandId)}`,
   },
   staff: {

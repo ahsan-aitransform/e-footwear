@@ -7,7 +7,7 @@ import { useTranslation } from "@/lib/i18n/useTranslation";
 import type { CatalogueLookups } from "../hooks/useCatalogueLookups";
 import type { ProductListFilterValues } from "../types/catalogueTypes";
 
-export type CatalogueFilterFieldName = "storeId" | "departmentId" | "categoryId" | "brandId" | "genderId" | "seasonId" | "colorId";
+export type CatalogueFilterFieldName = "storeId" | "departmentId" | "categoryId" | "brandId" | "genderId" | "seasonId" | "colorId" | "priceBandId";
 
 const lookupByField = {
   storeId: "storeOptions",
@@ -17,6 +17,7 @@ const lookupByField = {
   genderId: "genderOptions",
   seasonId: "seasonOptions",
   colorId: "colorOptions",
+  priceBandId: "priceBandOptions",
 } as const satisfies Record<CatalogueFilterFieldName, keyof CatalogueLookups>;
 
 const labelByField = {
@@ -27,6 +28,7 @@ const labelByField = {
   genderId: "catalogue.filter.gender",
   seasonId: "catalogue.filter.season",
   colorId: "catalogue.filter.color",
+  priceBandId: "catalogue.filter.priceBand",
 } as const;
 
 // The dropdown filters of the product screens. Each is searchable and can be cleared ("all"). Choosing another department

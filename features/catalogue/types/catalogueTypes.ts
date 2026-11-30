@@ -34,6 +34,7 @@ export type ProductListFilterValues = {
   genderId?: string;
   seasonId?: string;
   colorId?: string;
+  priceBandId?: string;
   onlyActive?: boolean;
 };
 
@@ -62,6 +63,8 @@ export type ProductVariantListItemResponse = {
   genderName: string | null;
   seasonName: string | null;
   status: string;
+  // The band the size's list sale price falls in; null when no band covers it.
+  priceBandName?: string | null;
 };
 
 export type ProductVariantDetailResponse = {
@@ -235,6 +238,7 @@ export type ProductStockByStoreRowResponse = {
   sizeCode: string;
   barcode: string;
   stockQuantity: number;
+  priceBandName?: string | null;
 };
 
 export type ProductReportRowResponse = {
@@ -249,6 +253,8 @@ export type ProductReportRowResponse = {
   storeId: string;
   storeName: string;
   stockQuantity: number;
+  // The bands of the product's sizes (with a band filter, only that band).
+  priceBandName?: string | null;
 };
 
 // Bulk price changes.
@@ -276,6 +282,7 @@ export type OldToNewPriceChangeRequest = {
   departmentId: string | null;
   categoryId: string | null;
   brandId: string | null;
+  priceBandId: string | null;
   oldPrice: number;
   newPrice: number;
   clientTransactionId: string;
@@ -287,6 +294,7 @@ export type PercentagePriceChangeRequest = {
   // empty = all
   categoryIds: string[];
   brandIds: string[];
+  priceBandIds: string[];
   minimumStock: number | null;
   maximumStock: number | null;
   increasePercent: number | null;
@@ -297,6 +305,8 @@ export type PercentagePriceChangeRequest = {
 export type SetNewSalePriceRequest = {
   storeId: string | null;
   productIds: string[];
+  // Only the sizes of the products in this band; null = all sizes.
+  priceBandId: string | null;
   newSalePrice: number;
   clientTransactionId: string;
 };
@@ -332,6 +342,7 @@ export type StockRangeDiscountRequest = {
   // empty = all
   categoryIds: string[];
   brandIds: string[];
+  priceBandIds: string[];
   minimumStock: number | null;
   maximumStock: number | null;
   discountType: DiscountTypeCode;
@@ -455,6 +466,14 @@ export type BarcodeLabelResponse = {
 };
 
 // Price bands.
+// A price band as a choice in a filter.
+export type PriceBandOptionResponse = {
+  id: string;
+  name: string;
+  minimumPrice: number;
+  maximumPrice: number | null;
+};
+
 export type PriceBandResponse = {
   id: string;
   name: string;

@@ -50,6 +50,7 @@ export function ProductDiscountPanel() {
   const [filter, setFilter] = useState<ProductListFilterValues>({});
   const [categoryIds, setCategoryIds] = useState<string[]>([]);
   const [brandIds, setBrandIds] = useState<string[]>([]);
+  const [priceBandIds, setPriceBandIds] = useState<string[]>([]);
   const [minimumStock, setMinimumStock] = useState<number | null>(null);
   const [maximumStock, setMaximumStock] = useState<number | null>(null);
   const [discountType, setDiscountType] = useState<DiscountTypeCode>(DiscountTypeCodes.percent);
@@ -70,14 +71,14 @@ export function ProductDiscountPanel() {
   const canList = storeId !== null && stockRangeProblem === null;
 
   function buildRequest(clientTransactionId: string): StockRangeDiscountRequest {
-    return { storeId: storeId ?? "", departmentId: filter.departmentId ?? null, categoryIds, brandIds, minimumStock, maximumStock, discountType, discountValue, clientTransactionId };
+    return { storeId: storeId ?? "", departmentId: filter.departmentId ?? null, categoryIds, brandIds, priceBandIds, minimumStock, maximumStock, discountType, discountValue, clientTransactionId };
   }
 
   // The list does not depend on the discount: it shows the matching products as soon as a store is chosen.
   const previewBody = useMemo(
     () => (canList ? { ...buildRequest("00000000-0000-0000-0000-000000000000"), discountValue: null } : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [canList, storeId, filter.departmentId, categoryIds, brandIds, minimumStock, maximumStock],
+    [canList, storeId, filter.departmentId, categoryIds, brandIds, priceBandIds, minimumStock, maximumStock],
   );
 
   function change<TValue>(setter: (value: TValue) => void) {
@@ -136,7 +137,7 @@ export function ProductDiscountPanel() {
             <QuantityField label={translateMessage("catalogue.changeDiscounts.maximumStock")} name="catalogueMaximumStock" value={maximumStock} onValueChange={change(setMaximumStock)} />
           </div>
           <CatalogueFilterFields
-            fields={["departmentId", "categoryId", "brandId"]}
+            fields={["departmentId", "categoryId", "brandId", "priceBandId"]}
             values={filter}
             onChange={change((next: ProductListFilterValues) => {
               // categories belong to one department
@@ -147,6 +148,7 @@ export function ProductDiscountPanel() {
             multipleSelections={{
               categoryId: { values: categoryIds, onValuesChange: change(setCategoryIds) },
               brandId: { values: brandIds, onValuesChange: change(setBrandIds) },
+              priceBandId: { values: priceBandIds, onValuesChange: change(setPriceBandIds) },
             }}
           />
           <div className="flex flex-wrap items-end gap-6">

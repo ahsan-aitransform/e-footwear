@@ -20,6 +20,7 @@ import { ChangePricesPage } from "./ChangePricesPage";
 import { PriceBandsPage } from "./PriceBandsPage";
 import { PriceCheckPage } from "./PriceCheckPage";
 import { ProductFormPage } from "./ProductFormPage";
+import { ProductStockOnStoresPage } from "./ProductStockOnStoresPage";
 import { ProductVariantListPage } from "./ProductVariantListPage";
 import { ReplaceBarcodesPage } from "./ReplaceBarcodesPage";
 
@@ -308,6 +309,26 @@ describe("view products", () => {
     expect(await screen.findByText("Alpha Sandal")).toBeInTheDocument();
     expect(screen.getAllByText("1,000").length).toBeGreaterThan(0);
     expect(screen.getByText("40%")).toBeInTheDocument();
+  });
+
+  it("shows the price band of each size, with a filter for it", async () => {
+    const manager = buildCompanyUserSession({ roleCode: RoleCodes.storeManager, grantedPermissionCodes: [Products.VIEW_PRODUCTS.VIEW] });
+    const banded = (path: string) => (path.startsWith("/products/variants") ? { body: { items: [variantRow({ priceBandName: "Premium" })], pageNumber: 1, pageSize: 25, totalItemCount: 1 } } : undefined);
+    const requests = await openScreen(manager, server(banded), <ProductVariantListPage mode="view" />);
+
+    expect(await screen.findByText("Premium")).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: /Price band/ })).toBeInTheDocument();
+    expect(screen.getByLabelText("Price band")).toBeInTheDocument();
+    expect(requests.some((request) => request.url.includes("/price-bands/options"))).toBe(true);
+  });
+
+  it("shows the price band in the stock on several stores", async () => {
+    const row = { productId: "p1", productCode: "P-0001", productName: "Alpha Sandal", storeId: TEST_STORE_ID, storeName: "Main Store", sizeCode: "27", barcode: "B1", stockQuantity: 3, priceBandName: "Budget" };
+    const owner = buildCompanyUserSession({ roleCode: RoleCodes.companyOwner, grantedPermissionCodes: [Products.PRODUCTS_STOCK_WITH_SIZES_ON_MULTIPLE_STORES.VIEW] });
+    await openScreen(owner, server((path) => (path.startsWith("/products/stock-by-store") || path.includes("stock") ? { body: { items: [row], pageNumber: 1, pageSize: 25, totalItemCount: 1 } } : undefined)), <ProductStockOnStoresPage />);
+
+    expect(await screen.findByText("Budget")).toBeInTheDocument();
+    expect(screen.getByLabelText("Price band")).toBeInTheDocument();
   });
 
   it("hides margin and markup from a store manager", async () => {

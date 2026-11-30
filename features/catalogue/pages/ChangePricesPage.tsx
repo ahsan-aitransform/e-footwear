@@ -53,6 +53,7 @@ export function ChangePricesPage({ mode, isEmbedded = false }: Readonly<{ mode: 
   // Change Prices In % takes several categories and brands; none chosen means all of them.
   const [categoryIds, setCategoryIds] = useState<string[]>([]);
   const [brandIds, setBrandIds] = useState<string[]>([]);
+  const [priceBandIds, setPriceBandIds] = useState<string[]>([]);
   const [minimumStock, setMinimumStock] = useState<number | null>(null);
   const [maximumStock, setMaximumStock] = useState<number | null>(null);
   const lookups = useCatalogueLookups(filter.departmentId);
@@ -78,20 +79,20 @@ export function ChangePricesPage({ mode, isEmbedded = false }: Readonly<{ mode: 
   function buildRequest(clientTransactionId: string): OldToNewPriceChangeRequest | PercentagePriceChangeRequest {
     const common = { storeId: effectiveStoreId, departmentId: filter.departmentId ?? null, clientTransactionId };
     return isOldToNew
-      ? { ...common, categoryId: filter.categoryId ?? null, brandId: filter.brandId ?? null, priceType: priceType as OldToNewPriceChangeRequest["priceType"], oldPrice: oldPrice ?? 0, newPrice: newPrice ?? 0 }
-      : { ...common, categoryIds, brandIds, minimumStock, maximumStock, increasePercent, decreasePercent };
+      ? { ...common, categoryId: filter.categoryId ?? null, brandId: filter.brandId ?? null, priceBandId: filter.priceBandId ?? null, priceType: priceType as OldToNewPriceChangeRequest["priceType"], oldPrice: oldPrice ?? 0, newPrice: newPrice ?? 0 }
+      : { ...common, categoryIds, brandIds, priceBandIds, minimumStock, maximumStock, increasePercent, decreasePercent };
   }
 
   const hasPercentage = increasePercent !== null || decreasePercent !== null;
   // In % lists the matching sizes as soon as products are picked, before any percentage is typed.
-  const hasProductChoice = filter.departmentId !== undefined || categoryIds.length > 0 || brandIds.length > 0 || minimumStock !== null || maximumStock !== null;
+  const hasProductChoice = filter.departmentId !== undefined || categoryIds.length > 0 || brandIds.length > 0 || priceBandIds.length > 0 || minimumStock !== null || maximumStock !== null;
   const isListingMatches = !isOldToNew && !hasPercentage && stockRangeKey === null && hasProductChoice;
 
   // The preview needs a complete, valid entry (or only a product choice, above); the all-zero id marks "not an apply".
   const previewBody = useMemo(
     () => (validationKey === null || isListingMatches ? buildRequest("00000000-0000-0000-0000-000000000000") : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [validationKey, isListingMatches,isOldToNew, priceType, effectiveStoreId, filter.departmentId, filter.categoryId, filter.brandId, categoryIds, brandIds, minimumStock, maximumStock, oldPrice, newPrice, increasePercent, decreasePercent],
+    [validationKey, isListingMatches,isOldToNew, priceType, effectiveStoreId, filter.departmentId, filter.categoryId, filter.brandId, filter.priceBandId, categoryIds, brandIds, priceBandIds, minimumStock, maximumStock, oldPrice, newPrice, increasePercent, decreasePercent],
   );
 
   function resetTransaction() {
@@ -144,7 +145,7 @@ export function ChangePricesPage({ mode, isEmbedded = false }: Readonly<{ mode: 
       <SectionCard>
         <div className="space-y-4">
           <CatalogueFilterFields
-            fields={["departmentId", "categoryId", "brandId"]}
+            fields={["departmentId", "categoryId", "brandId", "priceBandId"]}
             values={filter}
             onChange={(next) => {
               resetTransaction();
@@ -159,6 +160,7 @@ export function ChangePricesPage({ mode, isEmbedded = false }: Readonly<{ mode: 
                 : {
                     categoryId: { values: categoryIds, onValuesChange: (next) => { resetTransaction(); setCategoryIds(next); } },
                     brandId: { values: brandIds, onValuesChange: (next) => { resetTransaction(); setBrandIds(next); } },
+                    priceBandId: { values: priceBandIds, onValuesChange: (next) => { resetTransaction(); setPriceBandIds(next); } },
                   }
             }
           />

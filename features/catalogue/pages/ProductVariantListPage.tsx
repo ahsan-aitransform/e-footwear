@@ -54,7 +54,7 @@ const modeSettings: Record<
   discountRemoval: { path: ApiEndpoints.products.variantsForDiscountRemoval, titleKey: "navigation.item.removeDiscountsAndReversePrice", subtitleKey: "catalogue.removeDiscounts.subtitle", cacheName: "catalogueRemoveDiscounts", hasSelection: true, needsStore: true },
 };
 
-const filterFields: readonly CatalogueFilterFieldName[] = ["storeId", "departmentId", "categoryId", "brandId", "genderId", "seasonId", "colorId"];
+const filterFields: readonly CatalogueFilterFieldName[] = ["storeId", "departmentId", "categoryId", "brandId", "genderId", "seasonId", "colorId", "priceBandId"];
 
 // The only product fields a cashier sees on View Products (so no purchase price, among others).
 const cashierColumnKeys: ReadonlySet<string> = new Set(["barcode", "productName", "sizeCode", "color", "stock", "salePrice", "discountAmount", "category", "brand"]);
@@ -75,6 +75,8 @@ export function ProductVariantListPage({ mode, isEmbedded = false }: Readonly<{ 
   const [filter, setFilter] = useState<ProductListFilterValues>({ storeId: workingStoreId ?? undefined });
   // The store of the list on screen. The actions below work on it, not on a store that was chosen but not searched yet.
   const [searchedStoreId, setSearchedStoreId] = useState(filter.storeId);
+  // The price band of the list on screen: a new sale price then changes only the sizes in it.
+  const [searchedPriceBandId, setSearchedPriceBandId] = useState(filter.priceBandId);
   const [onlyActive, setOnlyActive] = useState(false);
   const [refreshCounter, setRefreshCounter] = useState(0);
   const [selectedKeys, setSelectedKeys] = useState<ReadonlySet<string>>(new Set());
@@ -122,6 +124,7 @@ export function ProductVariantListPage({ mode, isEmbedded = false }: Readonly<{ 
       ...(canViewMargin ? marginColumns : []),
       { key: "category", header: translateMessage("catalogue.field.category"), isSortable: true, isSecondary: true, render: (row) => row.categoryName },
       { key: "brand", header: translateMessage("catalogue.field.brand"), isSortable: true, isSecondary: true, render: (row) => row.brandName ?? "" },
+      { key: "priceBand", header: translateMessage("catalogue.field.priceBand"), isSortable: true, isSecondary: true, render: (row) => row.priceBandName ?? "" },
       { key: "status", header: translateMessage("catalogue.field.status"), isSecondary: true, render: (row) => <ProductStatusBadge statusCode={row.status} /> },
     ];
     if (mode !== "view") return base;
@@ -164,6 +167,7 @@ export function ProductVariantListPage({ mode, isEmbedded = false }: Readonly<{ 
     const body: SetNewSalePriceRequest = {
       storeId: searchedStoreId ?? null,
       productIds: selectedProductIds,
+      priceBandId: searchedPriceBandId ?? null,
       newSalePrice,
       clientTransactionId: createClientTransactionId(),
     };
@@ -210,6 +214,7 @@ export function ProductVariantListPage({ mode, isEmbedded = false }: Readonly<{ 
     genderId: filter.genderId,
     seasonId: filter.seasonId,
     colorId: filter.colorId,
+    priceBandId: filter.priceBandId,
     onlyActive: onlyActive || undefined,
   };
 
@@ -278,7 +283,10 @@ export function ProductVariantListPage({ mode, isEmbedded = false }: Readonly<{ 
             emptyText={translateMessage("catalogue.empty.text")}
             filters={gridFilters}
             refreshKey={refreshCounter}
-            onSearch={() => setSearchedStoreId(filter.storeId)}
+            onSearch={() => {
+              setSearchedStoreId(filter.storeId);
+              setSearchedPriceBandId(filter.priceBandId);
+            }}
             isSearchDisabled={settings.needsStore && !filter.storeId}
             isSelectionEnabled={settings.hasSelection && mayApply}
             onSelectedRowKeysChange={setSelectedKeys}
@@ -303,7 +311,13 @@ export function ProductVariantListPage({ mode, isEmbedded = false }: Readonly<{ 
         isPending={isApplying}
         isDestructive={false}
         titleMessageKey={mode === "discounts" ? "catalogue.productDiscounts.confirmTitle" : "catalogue.removeDiscounts.confirmTitle"}
-        descriptionMessageKey={mode === "discounts" ? "catalogue.productDiscounts.confirmText" : "catalogue.removeDiscounts.confirmText"}
+        descriptionMessageKey={
+          mode === "discounts"
+            ? searchedPriceBandId
+              ? "catalogue.productDiscounts.confirmTextInBand"
+              : "catalogue.productDiscounts.confirmText"
+            : "catalogue.removeDiscounts.confirmText"
+        }
         confirmLabelMessageKey="catalogue.action.apply"
       />
     </div>

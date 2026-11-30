@@ -19,7 +19,7 @@ import { useCatalogueLookups } from "../hooks/useCatalogueLookups";
 import type { ProductListFilterValues, ProductReportRowResponse } from "../types/catalogueTypes";
 
 // Product Report (docx 4.15): one line per product and store with its prices, brand, season, colour and stock, filtered by brand,
-// season and colour. A product whose sizes have different prices shows the highest purchase and sale price (recorded in the status file).
+// season, colour and price band. A product whose sizes have different prices shows the highest purchase and sale price (recorded in the status file).
 export function ProductReportPage() {
   const { translateMessage } = useTranslation();
   const { hasPermission } = usePermissions();
@@ -27,7 +27,7 @@ export function ProductReportPage() {
   const [filter, setFilter] = useState<ProductListFilterValues>({});
   const mayPrint = hasPermission(PermissionCodes.PRODUCTS.PRODUCT_REPORT.PRINT);
   const mayExport = hasPermission(PermissionCodes.PRODUCTS.PRODUCT_REPORT.EXPORT);
-  const reportFilters = { brandId: filter.brandId, seasonId: filter.seasonId, colorId: filter.colorId };
+  const reportFilters = { brandId: filter.brandId, seasonId: filter.seasonId, colorId: filter.colorId, priceBandId: filter.priceBandId };
   const [searchedFilters, setSearchedFilters] = useState(reportFilters);
 
   const columns = useMemo<DataGridColumn<ProductReportRowResponse>[]>(
@@ -39,6 +39,7 @@ export function ProductReportPage() {
       { key: "brandName", header: translateMessage("catalogue.field.brand"), isSecondary: true, render: (row) => row.brandName ?? "" },
       { key: "seasonName", header: translateMessage("catalogue.field.season"), isSecondary: true, render: (row) => row.seasonName ?? "" },
       { key: "colorName", header: translateMessage("catalogue.field.color"), isSecondary: true, render: (row) => row.colorName ?? "" },
+      { key: "priceBandName", header: translateMessage("catalogue.field.priceBand"), isSecondary: true, render: (row) => row.priceBandName ?? "" },
       { key: "storeName", header: translateMessage("catalogue.filter.store"), render: (row) => row.storeName },
       { key: "stockQuantity", header: translateMessage("catalogue.field.stock"), alignment: "end", render: (row) => formatQuantity(row.stockQuantity) },
     ],
@@ -49,8 +50,8 @@ export function ProductReportPage() {
     const result = await fetchAllPagesOfList<ProductReportRowResponse>(ApiEndpoints.products.report, searchedFilters);
     if (!result.ok) return { errorMessage: result.problem.message };
     return {
-      headers: [translateMessage("catalogue.field.productCode"), translateMessage("catalogue.field.productName"), translateMessage("catalogue.field.purchasePrice"), translateMessage("catalogue.field.salePrice"), translateMessage("catalogue.field.brand"), translateMessage("catalogue.field.season"), translateMessage("catalogue.field.color"), translateMessage("catalogue.filter.store"), translateMessage("catalogue.field.stock")],
-      rows: result.rows.map((row) => [row.productCode, row.productName, row.purchasePrice, row.salePrice, row.brandName, row.seasonName, row.colorName, row.storeName, row.stockQuantity]),
+      headers: [translateMessage("catalogue.field.productCode"), translateMessage("catalogue.field.productName"), translateMessage("catalogue.field.purchasePrice"), translateMessage("catalogue.field.salePrice"), translateMessage("catalogue.field.brand"), translateMessage("catalogue.field.season"), translateMessage("catalogue.field.color"), translateMessage("catalogue.field.priceBand"), translateMessage("catalogue.filter.store"), translateMessage("catalogue.field.stock")],
+      rows: result.rows.map((row) => [row.productCode, row.productName, row.purchasePrice, row.salePrice, row.brandName, row.seasonName, row.colorName, row.priceBandName ?? "", row.storeName, row.stockQuantity]),
     };
   }
 
@@ -68,7 +69,7 @@ export function ProductReportPage() {
       />
       <SectionCard>
         <div className="print:hidden">
-          <CatalogueFilterFields fields={["brandId", "seasonId", "colorId"]} values={filter} onChange={setFilter} lookups={lookups} />
+          <CatalogueFilterFields fields={["brandId", "seasonId", "colorId", "priceBandId"]} values={filter} onChange={setFilter} lookups={lookups} />
         </div>
       </SectionCard>
       <PrintedReportHeading title={translateMessage("navigation.item.productReport")} />
