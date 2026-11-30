@@ -8,6 +8,7 @@ import type { CurrentSessionResponse } from "@/lib/types/session";
 import type { InventoryItemResponse, StockAuditResponse, StockTransferResponse, TransferLossCaseResponse } from "../types/inventoryTypes";
 import { StockAdjustmentPage } from "./StockAdjustmentPage";
 import { StockAuditPage } from "./StockAuditPage";
+import { StockTransferPage } from "./StockTransferPage";
 import { StockTransferReceivingPage } from "./StockTransferReceivingPage";
 import { TransferDiscrepanciesPage } from "./TransferDiscrepanciesPage";
 
@@ -224,6 +225,63 @@ describe("Stock Transfer Receiving screen", () => {
     expect(requests.some((request) => pathOf(request).endsWith("/complete"))).toBe(false);
     await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Complete receiving" }));
     await waitFor(() => expect(requests.some((request) => pathOf(request).endsWith("/complete"))).toBe(true));
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Close" })).not.toBeInTheDocument());
+  });
+});
+
+describe("Stock Transfer screen", () => {
+  const permissions = [
+    PermissionCodes.INVOICE.STOCK_TRANSFER.VIEW,
+    PermissionCodes.INVOICE.STOCK_TRANSFER.EDIT,
+    PermissionCodes.INVOICE.STOCK_TRANSFER.DELETE,
+    PermissionCodes.RESTRICTED_OPERATIONS.STOCK.TRANSFER_CREATE,
+  ];
+  const draft: StockTransferResponse = {
+    id: "t1",
+    transferNumber: 12,
+    fromStoreId: TEST_STORE_ID,
+    fromStoreName: "Main Store",
+    toStoreId: "other",
+    toStoreName: "Second Store",
+    statusCode: "DRAFT",
+    note: null,
+    createdByName: null,
+    createdAt: "2026-11-10T08:00:00Z",
+    shippedAt: null,
+    closedAt: null,
+    quantityScanned: 4,
+    quantityShipped: 0,
+    quantityReceived: 0,
+    quantityMissing: 0,
+    lines: [],
+    lossCases: [],
+  };
+  const listItem = { ...draft, lines: undefined, lossCases: undefined, note: undefined, createdByName: undefined };
+
+  it.each([
+    { button: "Send transfer", action: "dispatch", succeeds: true },
+    { button: "Cancel transfer", action: "cancel", succeeds: true },
+    { button: "Send transfer", action: "dispatch", succeeds: false },
+  ])("closes the transfer section after $action only when it succeeds ($succeeds)", async ({ button, action, succeeds }) => {
+    const user = userEvent.setup();
+    const handler = (request: RecordedRequest) => {
+      const path = pathOf(request);
+      if (path === "/stores" || path === "/inventory/stock-transfers/stores") return { body: [store] };
+      if (path === "/inventory/stock-transfers") return { body: { ...emptyPage, items: [listItem], totalCount: 1 } };
+      if (path === `/inventory/stock-transfers/t1/${action}`) return succeeds ? { body: draft } : { status: 409, body: {} };
+      if (path === "/inventory/stock-transfers/t1") return { body: draft };
+      return { status: 404, body: {} };
+    };
+    const requests = await openScreen(sessionWith(...permissions), handler, <StockTransferPage />);
+
+    await user.dblClick(await screen.findByText("Second Store"));
+    await user.click(await screen.findByRole("button", { name: button }));
+    await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: button }));
+    await waitFor(() => expect(requests.some((request) => pathOf(request) === `/inventory/stock-transfers/t1/${action}`)).toBe(true));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+
+    if (succeeds) expect(screen.queryByRole("button", { name: "Close" })).not.toBeInTheDocument();
+    else expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
   });
 });
 
