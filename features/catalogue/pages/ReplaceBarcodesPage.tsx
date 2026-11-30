@@ -8,6 +8,7 @@ import type { DataGridColumn } from "@/components/data/dataGridTypes";
 import { ConfirmDialog } from "@/components/feedback/ConfirmDialog";
 import { FormResultNotice, InlineNotice } from "@/components/feedback/InlineNotice";
 import { FormField } from "@/components/forms/FormField";
+import { ProductSizeChoices } from "@/components/forms/ProductSizeChoices";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionCard } from "@/components/layout/SectionCard";
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { apiRequest } from "@/lib/api/apiRequest";
 import { uploadApiFile } from "@/lib/api/fileTransfer";
+import { useSizesOfProductCode } from "@/lib/api/hooks/useSizesOfProductCode";
 import { createClientTransactionId } from "@/lib/api/sendApiRequest";
 import { ApiEndpoints } from "@/lib/constants/apiEndpoints";
 import { PermissionCodes } from "@/lib/contracts/permissionCodes";
@@ -58,6 +60,9 @@ export function ReplaceBarcodesPage() {
   const [errorMessage, setErrorMessage] = useState<string>();
   const [resultMessage, setResultMessage] = useState<string>();
   const [historyRefresh, setHistoryRefresh] = useState(0);
+  // The row whose old barcode box holds a product code, while its items are listed.
+  const [choosingRowKey, setChoosingRowKey] = useState<number | null>(null);
+  const { sizes, resolveBarcode, clearSizes } = useSizesOfProductCode();
 
   const filledPairs = pairs.filter((pair) => pair.oldBarcode.trim() !== "" || pair.newBarcode.trim() !== "");
   const canReplace = mayReplace && preview !== null && preview.invalidRowCount === 0 && preview.validRowCount > 0;
@@ -79,6 +84,19 @@ export function ReplaceBarcodesPage() {
   function changePair(rowKey: number, field: "oldBarcode" | "newBarcode", value: string) {
     edited();
     setPairs((current) => current.map((pair) => (pair.rowKey === rowKey ? { ...pair, [field]: value } : pair)));
+  }
+
+  // A product code typed as the old barcode lists its items; a product code with one item is replaced by that item's barcode.
+  async function resolveOldBarcode(rowKey: number, typed: string) {
+    if (typed === "") return;
+    setChoosingRowKey(rowKey);
+    const found = await resolveBarcode(typed);
+    if (found !== null && found !== typed) changePair(rowKey, "oldBarcode", found);
+  }
+
+  function chooseOldBarcode(rowKey: number, barcode: string) {
+    clearSizes();
+    changePair(rowKey, "oldBarcode", barcode);
   }
 
   function addRow() {
@@ -182,7 +200,7 @@ export function ReplaceBarcodesPage() {
               <div key={pair.rowKey} className="flex flex-wrap items-end gap-3">
                 <div className="min-w-48 flex-1">
                   <FormField label={translateMessage("catalogue.replaceBarcodes.oldBarcode")} name={`catalogueOldBarcode${pair.rowKey}`}>
-                    {(controlProps) => <Input {...controlProps} dir="ltr" autoComplete="off" value={pair.oldBarcode} maxLength={CatalogueLimits.barcodeMaximumLength} onChange={(event) => changePair(pair.rowKey, "oldBarcode", event.target.value)} />}
+                    {(controlProps) => <Input {...controlProps} dir="ltr" autoComplete="off" value={pair.oldBarcode} maxLength={CatalogueLimits.barcodeMaximumLength} onChange={(event) => changePair(pair.rowKey, "oldBarcode", event.target.value)} onBlur={() => void resolveOldBarcode(pair.rowKey, pair.oldBarcode.trim())} onKeyDown={(event) => { if (event.key === "Enter") void resolveOldBarcode(pair.rowKey, pair.oldBarcode.trim()); }} />}
                   </FormField>
                 </div>
                 <div className="min-w-48 flex-1">
@@ -198,6 +216,11 @@ export function ReplaceBarcodesPage() {
                     <Plus />
                     {translateMessage("catalogue.replaceBarcodes.addRow")}
                   </Button>
+                )}
+                {choosingRowKey === pair.rowKey && sizes.length > 0 && (
+                  <div className="w-full">
+                    <ProductSizeChoices sizes={sizes} onChosen={(barcode) => chooseOldBarcode(pair.rowKey, barcode)} />
+                  </div>
                 )}
               </div>
             ))}

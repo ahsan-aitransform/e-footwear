@@ -82,7 +82,6 @@ export const navigationUrduMessages: Record<keyof typeof navigationEnglishMessag
   "navigation.item.viewProducts": "پروڈکٹس دیکھیں",
   "navigation.item.productLedger": "پروڈکٹ لیجر",
   "navigation.item.generateBarcodes": "بار کوڈ بنائیں",
-  "navigation.item.priceCheck": "قیمت دیکھیں",
   "navigation.item.changeAttributes": "اوصاف بدلیں",
   "navigation.item.changePricesOldToNew": "قیمتیں پرانی سے نئی",
   "navigation.item.changeDiscounts": "رعایتیں بدلیں",

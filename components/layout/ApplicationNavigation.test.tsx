@@ -27,9 +27,10 @@ beforeEach(async () => {
 describe("menu search", () => {
   it("filters the screens by name and hides the groups without a match", async () => {
     await renderMenu();
-    await userEvent.type(screen.getByRole("searchbox", { name: "Search the menu" }), "check pri");
+    await userEvent.type(screen.getByRole("searchbox", { name: "Search the menu" }), "generate bar");
 
-    expect(screen.getByRole("link", { name: "Check Price" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Generate Bar Codes" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Check Price" })).not.toBeInTheDocument(); // it is a header button, not a menu screen
     expect(screen.queryByRole("link", { name: "Payment Voucher" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Voucher" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Products" })).toBeInTheDocument();

@@ -58,7 +58,7 @@ describe("Stock Adjustment screen", () => {
   const server = (request: RecordedRequest) => {
     const path = pathOf(request);
     if (path === "/stores") return { body: [store] };
-    if (path === "/inventory/stock-adjustments/items/by-barcode") return { body: sandal };
+    if (path === "/inventory/stock-adjustments/items/search") return { body: [sandal] };
     if (path === "/inventory/stock-adjustments" && request.method === "POST") {
       return { status: 201, body: { id: "adj1", storeId: TEST_STORE_ID, storeName: "Main Store", documentNumber: 7, adjustmentDate: "2026-11-10", statusCode: "POSTED", kindCode: "MANUAL", description: null, reversesDocumentId: null, createdByName: null, postedAt: null, addedQuantity: 0, removedQuantity: 2, netValueAmount: -800, lines: [] } };
     }

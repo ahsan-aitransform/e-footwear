@@ -33,8 +33,6 @@ export const catalogueRouteDefinitions: readonly ApplicationRouteDefinition[] = 
     { labelMessageKey: "navigation.item.productLedger", iconName: "chartOfAccounts", sortOrder: 40 }),
   catalogueScreenRoute("generateBarcodes", ApplicationRoutePatterns.generateBarcodes, Products.GENERATE_BARCODES.VIEW,
     { labelMessageKey: "navigation.item.generateBarcodes", iconName: "barcode", sortOrder: 50 }),
-  catalogueScreenRoute("priceCheck", ApplicationRoutePatterns.priceCheck, Products.PRICE_CHECK.VIEW,
-    { labelMessageKey: "navigation.item.priceCheck", iconName: "priceTag", sortOrder: 60 }),
   catalogueScreenRoute("changeAttributes", ApplicationRoutePatterns.changeAttributes, Products.CHANGE_ATTRIBUTES.VIEW,
     { labelMessageKey: "navigation.item.changeAttributes", iconName: "masterList", sortOrder: 70 }),
   catalogueScreenRoute("changePricesOldToNew", ApplicationRoutePatterns.changePricesOldToNew, Products.CHANGE_PRICES_OLD_TO_NEW.VIEW,

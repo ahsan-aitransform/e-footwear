@@ -10,6 +10,8 @@ export const PAGE_SIZE_OPTIONS: readonly number[] = [10, 25, 50, 100];
 
 // Wait this long after the last keystroke before a search is sent to the server.
 export const SEARCH_INPUT_DEBOUNCE_MILLISECONDS = 300;
+// A box that suggests answers while the person types asks the server only from this many characters on.
+export const SUGGESTION_MINIMUM_LENGTH = 3;
 
 export const QueryStringParameterNames = {
   page: "pageNumber",

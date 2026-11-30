@@ -4,6 +4,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { DataGridTable } from "@/components/data/DataGridTable";
 import type { DataGridColumn } from "@/components/data/dataGridTypes";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
+import { ProductSizeChoices } from "@/components/forms/ProductSizeChoices";
 import { DateField } from "@/components/forms/DateField";
 import { FormField } from "@/components/forms/FormField";
 import { SearchableSelect } from "@/components/forms/SearchableSelect";
@@ -17,6 +18,7 @@ import { PrintButton, PrintedReportHeading } from "@/features/accounting/compone
 import { firstDayOfCurrentMonthAsIsoDate, isIsoDateRangeOrdered, todayAsIsoDate } from "@/features/accounting/logic/reportDates";
 import { useWorkingStoreId } from "@/lib/session/useWorkingStoreId";
 import { apiRequest } from "@/lib/api/apiRequest";
+import { useSizesOfProductCode } from "@/lib/api/hooks/useSizesOfProductCode";
 import { ApiEndpoints } from "@/lib/constants/apiEndpoints";
 import { PermissionCodes } from "@/lib/contracts/permissionCodes";
 import { useTranslation } from "@/lib/i18n/useTranslation";
@@ -39,6 +41,7 @@ export function ProductLedgerPage() {
   const [storeId, setStoreId] = useState<string | null>(workingStoreId);
   const [product, setProduct] = useState<PickedProduct | null>(null);
   const [barcode, setBarcode] = useState("");
+  const { sizes, resolveBarcode, clearSizes } = useSizesOfProductCode();
   const [fromDate, setFromDate] = useState(firstDayOfCurrentMonthAsIsoDate);
   const [toDate, setToDate] = useState(todayAsIsoDate);
   const [isDetail, setIsDetail] = useState(true);
@@ -53,15 +56,27 @@ export function ProductLedgerPage() {
     return key ? translateMessage(key) : code;
   };
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    void showLedger(barcode.trim());
+  }
+
+  // A typed barcode or product code wins over the picked product.
+  async function showLedger(typedBarcode: string) {
     if (!storeId) return setErrorMessage(translateMessage("catalogue.ledger.storeRequired"));
-    if (!product && barcode.trim() === "") return setErrorMessage(translateMessage("catalogue.ledger.productRequired"));
+    if (!product && typedBarcode === "") return setErrorMessage(translateMessage("catalogue.ledger.productRequired"));
     if (!isIsoDateRangeOrdered(fromDate, toDate)) return setErrorMessage(translateMessage("catalogue.ledger.dateOrder"));
     setIsLoading(true);
     setErrorMessage(undefined);
+    clearSizes();
+    const ledgerBarcode = typedBarcode === "" ? undefined : await resolveBarcode(typedBarcode);
+    if (ledgerBarcode === null) {
+      setLedger(null);
+      setIsLoading(false);
+      return;
+    }
     const result = await apiRequest<ProductLedgerResponse>(ApiEndpoints.products.ledger, {
-      query: { storeId, productId: barcode.trim() === "" ? product?.productId : undefined, barcode: barcode.trim() || undefined, fromDate, toDate, detail: isDetail },
+      query: { storeId, productId: ledgerBarcode === undefined ? product?.productId : undefined, barcode: ledgerBarcode, fromDate, toDate, detail: isDetail },
     });
     setIsLoading(false);
     if (result.ok) setLedger(result.data);
@@ -137,6 +152,7 @@ export function ProductLedgerPage() {
           <Button type="submit" disabled={isLoading}>
             {translateMessage("catalogue.ledger.show")}
           </Button>
+          <ProductSizeChoices sizes={sizes} onChosen={(chosen) => void showLedger(chosen)} />
         </form>
       </SectionCard>
       <FormResultNotice errorMessage={errorMessage} />

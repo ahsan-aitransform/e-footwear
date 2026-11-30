@@ -96,6 +96,7 @@ export const promotionsEnglishMessages = {
   "promotions.offerDetails.noOffers": "There are no offers yet. Create one on Special Offers.",
   "promotions.offerDetails.period": "{from} to {to}",
   "promotions.offerDetails.barcode": "Barcode or product code",
+  "promotions.offerDetails.addAllItems": "Add all items of this code",
   "promotions.offerDetails.percentage": "Discount %",
   "promotions.offerDetails.addProduct": "Add product",
   "promotions.offerDetails.category": "Category",

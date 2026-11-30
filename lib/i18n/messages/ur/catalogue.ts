@@ -176,6 +176,7 @@ export const catalogueUrduMessages: Record<keyof typeof catalogueEnglishMessages
   "catalogue.documentType.transferIn": "منتقلی (وصولی)",
   "catalogue.documentType.transferFound": "منتقلی (برآمد)",
   "catalogue.priceCheck.subtitle": "ٹِل پر لگنے والی قیمت دیکھنے کے لیے بار کوڈ اسکین کریں یا پروڈکٹ کوڈ لکھیں۔",
+  "catalogue.priceCheck.title": "قیمت دیکھیں",
   "catalogue.priceCheck.scanHint": "بار کوڈ یا پروڈکٹ کوڈ",
   "catalogue.priceCheck.noStore": "کوئی اسٹور نہیں (فہرست قیمت)",
   "catalogue.priceCheck.check": "قیمت دیکھیں",

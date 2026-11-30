@@ -1,9 +1,10 @@
 // Words used on many screens. Keys: common.<meaning>. Role names: roles.<role>.
 export const commonEnglishMessages = {
-  "common.chooseSize": "choose a size",
+  "common.chooseItem": "choose an item",
   "common.applicationName": "E-Footwear",
   "common.applicationTagline": "Footwear and retail point of sale",
   "common.loading": "Loading",
+  "common.typeMoreToSearch": "Type at least {count} characters to search.",
   "common.pleaseWait": "Please wait...",
   "common.save": "Save",
   "common.cancel": "Cancel",

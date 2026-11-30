@@ -175,6 +175,7 @@ export const catalogueEnglishMessages = {
   "catalogue.documentType.transferIn": "Transfer in",
   "catalogue.documentType.transferFound": "Transfer found",
   "catalogue.priceCheck.subtitle": "Scan a barcode or type a product code to see the price the till charges.",
+  "catalogue.priceCheck.title": "Check Price",
   "catalogue.priceCheck.scanHint": "Barcode or product code",
   "catalogue.priceCheck.noStore": "No store (list price)",
   "catalogue.priceCheck.check": "Check price",

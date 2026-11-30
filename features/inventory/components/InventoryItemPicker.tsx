@@ -3,24 +3,24 @@
 import { Search } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { InlineNotice } from "@/components/feedback/InlineNotice";
+import { ProductSizeChoices } from "@/components/forms/ProductSizeChoices";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { apiRequest } from "@/lib/api/apiRequest";
+import { useSizesOfProductCode } from "@/lib/api/hooks/useSizesOfProductCode";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { formatQuantity } from "@/lib/money/quantityAndPercentage";
 import type { InventoryItemResponse } from "../types/inventoryTypes";
 
-// The "Bar Code / Product Name" box of the entry screens (docx 4.16, 5.7, 5.9): a scanned or typed barcode finds the size at once; anything else is searched by
-// product name or code and the person picks the size from the answer. The stock shown is the stock of the working store.
+// The "Bar Code / Product Name" box of the entry screens (docx 4.16, 5.7, 5.9): a scanned or typed barcode finds the size at once; a product code lists its items;
+// anything else is searched by product name and the person picks the item from the answer. The stock shown is the stock of the working store.
 export function InventoryItemPicker({
   storeId,
-  barcodePath,
   searchPath,
   onItemChosen,
   isDisabled = false,
 }: {
   storeId: string;
-  barcodePath: string;
   searchPath: string;
   onItemChosen: (item: InventoryItemResponse) => void;
   isDisabled?: boolean;
@@ -30,38 +30,40 @@ export function InventoryItemPicker({
   const [results, setResults] = useState<InventoryItemResponse[]>([]);
   const [message, setMessage] = useState<string>();
   const [isBusy, setIsBusy] = useState(false);
+  const { sizes, resolveBarcode, clearSizes } = useSizesOfProductCode();
 
   function chooseItem(item: InventoryItemResponse) {
     onItemChosen(item);
     setText("");
     setResults([]);
     setMessage(undefined);
+    clearSizes();
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const trimmedText = text.trim();
-    if (trimmedText === "") return;
+    if (text.trim() !== "") void findItem(text.trim());
+  }
+
+  async function findItem(typedText: string) {
     setIsBusy(true);
     setMessage(undefined);
     setResults([]);
-    const byBarcode = await apiRequest<InventoryItemResponse>(barcodePath, { query: { storeId, barcode: trimmedText } });
-    if (byBarcode.ok) {
-      chooseItem(byBarcode.data);
+    const barcode = await resolveBarcode(typedText);
+    if (barcode === null) {
       setIsBusy(false);
       return;
     }
-    if (byBarcode.kind !== "notFound") {
-      setMessage(byBarcode.problem.message);
-      setIsBusy(false);
-      return;
-    }
-    const bySearch = await apiRequest<InventoryItemResponse[]>(searchPath, { query: { storeId, searchText: trimmedText } });
+    // The search finds barcodes too, so one request answers a scan and a name, and a name is never a failed barcode lookup.
+    const found = await apiRequest<InventoryItemResponse[]>(searchPath, { query: { storeId, searchText: barcode } });
     setIsBusy(false);
-    if (!bySearch.ok) return setMessage(bySearch.problem.message);
-    if (bySearch.data.length === 0) return setMessage(translateMessage("inventory.picker.nothingFound"));
-    if (bySearch.data.length === 1) return chooseItem(bySearch.data[0]);
-    setResults(bySearch.data);
+    if (!found.ok) return setMessage(found.problem.message);
+    if (found.data.length === 0) return setMessage(translateMessage("inventory.picker.nothingFound"));
+    const sameLetters = found.data.filter((item) => item.barcode.toLowerCase() === barcode.toLowerCase());
+    const scanned = found.data.find((item) => item.barcode === barcode) ?? (sameLetters.length === 1 ? sameLetters[0] : undefined);
+    if (scanned) return chooseItem(scanned);
+    if (found.data.length === 1) return chooseItem(found.data[0]);
+    setResults(found.data);
   }
 
   return (
@@ -83,6 +85,7 @@ export function InventoryItemPicker({
         </Button>
       </form>
       {message && <InlineNotice>{message}</InlineNotice>}
+      <ProductSizeChoices sizes={sizes} onChosen={(barcode) => void findItem(barcode)} />
       {results.length > 0 && (
         <ul className="divide-y rounded-lg border" aria-label={translateMessage("inventory.picker.results")}>
           {results.map((item) => (

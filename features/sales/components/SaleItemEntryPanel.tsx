@@ -17,7 +17,8 @@ import { useSizesOfProductCode } from "@/lib/api/hooks/useSizesOfProductCode";
 import { useApiQuery } from "@/lib/api/hooks/useApiQuery";
 import { fetchApiImageObjectUrl } from "@/lib/api/fileTransfer";
 import type { RoundingMode } from "@/lib/constants/moneyFormat";
-import { SEARCH_INPUT_DEBOUNCE_MILLISECONDS } from "@/lib/constants/paginationDefaults";
+import { useSuggestionSearch } from "@/lib/api/hooks/useSuggestionSearch";
+import { SUGGESTION_MINIMUM_LENGTH } from "@/lib/constants/paginationDefaults";
 import { ToneNames } from "@/lib/design/semanticTones";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { formatQuantity } from "@/lib/money/quantityAndPercentage";
@@ -42,7 +43,6 @@ type PendingEntry = {
   discountAmount: number | null;
 };
 
-const MINIMUM_SEARCH_LENGTH = 2;
 
 function createPendingEntry(item: SaleItemResponse): PendingEntry {
   return { item, quantity: 1, unitPrice: item.suggestedUnitPrice, discountPercent: null, discountAmount: null };
@@ -72,21 +72,17 @@ export function SaleItemEntryPanel({
   const [barcodeText, setBarcodeText] = useState("");
   const [isManual, setIsManual] = useState(false);
   const [searchText, setSearchText] = useState("");
-  const [appliedSearchText, setAppliedSearchText] = useState("");
   const [pending, setPending] = useState<PendingEntry | null>(null);
   const [message, setMessage] = useState<string>();
-  const { sizes, findSizes, clearSizes } = useSizesOfProductCode();
+  const { sizes, resolveBarcode } = useSizesOfProductCode();
   const [pictureUrl, setPictureUrl] = useState<string | null>(null);
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => setAppliedSearchText(searchText.trim()), SEARCH_INPUT_DEBOUNCE_MILLISECONDS);
-    return () => window.clearTimeout(timer);
-  }, [searchText]);
-
+  const search = useSuggestionSearch(searchText);
   const suggestions = useApiQuery<SaleItemResponse[]>(screen.itemSearchPath, {
-    query: { storeId, searchText: appliedSearchText },
-    enabled: isManual && storeId !== "" && appliedSearchText.length >= MINIMUM_SEARCH_LENGTH && pending === null,
+    query: { storeId, searchText: search.searchText },
+    enabled: isManual && storeId !== "" && search.isReady && pending === null,
   });
+  const matches = search.isReady ? (suggestions.data ?? []) : [];
 
   const pendingProductId = pending?.item.hasPicture ? pending.item.productId : null;
   useEffect(() => {
@@ -127,7 +123,6 @@ export function SaleItemEntryPanel({
     setPictureUrl(null);
     setBarcodeText("");
     setSearchText("");
-    setAppliedSearchText("");
     setMessage(undefined);
     barcodeInputRef.current?.focus();
   }
@@ -135,10 +130,15 @@ export function SaleItemEntryPanel({
   async function lookUpBarcode(barcode = barcodeText.trim()) {
     if (barcode === "") return;
     setMessage(undefined);
-    clearSizes();
-    const result = await apiRequest<SaleItemResponse>(screen.itemByBarcodePath, { query: { storeId, barcode } });
+    const barcodeToAdd = await resolveBarcode(barcode);
+    if (barcodeToAdd === null) {
+      setBarcodeText("");
+      barcodeInputRef.current?.focus();
+      return;
+    }
+    const result = await apiRequest<SaleItemResponse>(screen.itemByBarcodePath, { query: { storeId, barcode: barcodeToAdd } });
     if (!result.ok) {
-      if (!(result.kind === "notFound" && (await findSizes(barcode)))) setMessage(result.problem.message);
+      setMessage(result.problem.message);
       setBarcodeText("");
       barcodeInputRef.current?.focus();
       return;
@@ -222,12 +222,12 @@ export function SaleItemEntryPanel({
 
       {isManual && pending === null && (
         <div className="space-y-2">
-          <FormField label={translateMessage("sales.entry.searchProduct")} name="sale-product-search">
+          <FormField label={translateMessage("sales.entry.searchProduct")} name="sale-product-search" hint={searchText.trim() !== "" && search.isTooShort ? translateMessage("common.typeMoreToSearch", { count: SUGGESTION_MINIMUM_LENGTH }) : undefined}>
             {(controlProps) => <Input {...controlProps} value={searchText} onChange={(event) => setSearchText(event.target.value)} autoComplete="off" />}
           </FormField>
-          {(suggestions.data ?? []).length > 0 && (
+          {matches.length > 0 && (
             <ul className="max-h-48 divide-y overflow-auto rounded-lg border" role="listbox" aria-label={translateMessage("sales.entry.searchResults")}>
-              {(suggestions.data ?? []).map((item) => (
+              {matches.map((item) => (
                 <li key={item.variantId}>
                   <button
                     type="button"

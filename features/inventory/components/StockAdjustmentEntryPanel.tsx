@@ -117,7 +117,6 @@ export function StockAdjustmentEntryPanel({ storeId, onPosted }: { storeId: stri
 
       <InventoryItemPicker
         storeId={storeId}
-        barcodePath={ApiEndpoints.inventory.stockAdjustments.itemByBarcode}
         searchPath={ApiEndpoints.inventory.stockAdjustments.itemSearch}
         onItemChosen={(item) => setLines((current) => addItemToLines(current, item, direction))}
         isDisabled={isSaving}

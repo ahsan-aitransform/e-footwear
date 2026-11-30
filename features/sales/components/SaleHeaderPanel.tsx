@@ -1,7 +1,7 @@
 "use client";
 
 import { History, Plus, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { DateField } from "@/components/forms/DateField";
 import { FormField } from "@/components/forms/FormField";
 import { NativeSelect } from "@/components/forms/NativeSelect";
@@ -9,7 +9,8 @@ import { TextInputField } from "@/components/forms/TextInputField";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useApiQuery } from "@/lib/api/hooks/useApiQuery";
-import { SEARCH_INPUT_DEBOUNCE_MILLISECONDS } from "@/lib/constants/paginationDefaults";
+import { useSuggestionSearch } from "@/lib/api/hooks/useSuggestionSearch";
+import { SUGGESTION_MINIMUM_LENGTH } from "@/lib/constants/paginationDefaults";
 import { PermissionCodes } from "@/lib/contracts/permissionCodes";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { formatWholeRupees } from "@/lib/money/wholeRupeeAmount";
@@ -19,8 +20,6 @@ import type { SaleHeaderState } from "../hooks/useSaleEntryWorkspace";
 import type { SaleScreenConfiguration } from "../logic/saleScreenEndpoints";
 import type { SaleCustomerLookupResponse, SaleEntryContextResponse, SalePosTerminalResponse, SaleSalesmanLookupResponse } from "../types/saleTypes";
 import { SaleCustomerHistoryDialog } from "./SaleCustomerHistoryDialog";
-
-const MINIMUM_SEARCH_LENGTH = 2;
 
 // Customer (docx 5.1): the default is a cash sale (no customer). Typing finds a customer; the balance is shown next to the name so the cashier sees
 // what the customer already owes before putting more on credit. The balance and the credit limit are SHOWN only: whether a limit blocks a sale is
@@ -40,19 +39,15 @@ function SaleCustomerPicker({
   const { translateMessage } = useTranslation();
   const { hasPermission } = usePermissions();
   const [text, setText] = useState("");
-  const [appliedText, setAppliedText] = useState("");
   const [isAddingCustomer, setIsAddingCustomer] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => setAppliedText(text.trim()), SEARCH_INPUT_DEBOUNCE_MILLISECONDS);
-    return () => window.clearTimeout(timer);
-  }, [text]);
-
+  const search = useSuggestionSearch(text);
   const suggestions = useApiQuery<SaleCustomerLookupResponse[]>(customersPath, {
-    query: { searchText: appliedText },
-    enabled: customer === null && appliedText.length >= MINIMUM_SEARCH_LENGTH,
+    query: { searchText: search.searchText },
+    enabled: customer === null && search.isReady,
   });
+  const matches = search.isReady ? (suggestions.data ?? []) : [];
 
   if (customer) {
     const balanceLabel =
@@ -120,9 +115,12 @@ function SaleCustomerPicker({
           }}
         />
       )}
-      {(suggestions.data ?? []).length > 0 && (
+      {text.trim() !== "" && search.isTooShort && (
+        <p className="text-xs text-muted-foreground">{translateMessage("common.typeMoreToSearch", { count: SUGGESTION_MINIMUM_LENGTH })}</p>
+      )}
+      {matches.length > 0 && (
         <ul className="max-h-40 divide-y overflow-auto rounded-lg border" role="listbox" aria-label={translateMessage("sales.header.customerResults")}>
-          {(suggestions.data ?? []).map((candidate) => (
+          {matches.map((candidate) => (
             <li key={candidate.customerId}>
               <button
                 type="button"

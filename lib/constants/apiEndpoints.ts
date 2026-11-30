@@ -333,7 +333,6 @@ export const ApiEndpoints = {
       list: "/inventory/stock-adjustments",
       byId: (adjustmentId: string) => `/inventory/stock-adjustments/${encodeURIComponent(adjustmentId)}`,
       voidAdjustment: (adjustmentId: string) => `/inventory/stock-adjustments/${encodeURIComponent(adjustmentId)}/void`,
-      itemByBarcode: "/inventory/stock-adjustments/items/by-barcode",
       itemSearch: "/inventory/stock-adjustments/items/search",
     },
     nonZeroStock: {
@@ -351,7 +350,6 @@ export const ApiEndpoints = {
     },
     productClaims: {
       list: "/inventory/product-claims",
-      itemByBarcode: "/inventory/product-claims/items/by-barcode",
       itemSearch: "/inventory/product-claims/items/search",
       report: "/inventory/reports/product-claims",
     },
@@ -368,7 +366,6 @@ export const ApiEndpoints = {
       cancel: (transferId: string) => `/inventory/stock-transfers/${encodeURIComponent(transferId)}/cancel`,
       multi: "/inventory/stock-transfers/multi",
       stores: "/inventory/stock-transfers/stores",
-      itemByBarcode: "/inventory/stock-transfers/items/by-barcode",
       itemSearch: "/inventory/stock-transfers/items/search",
     },
     stockTransferReceiving: {

@@ -91,7 +91,13 @@ async function openPaymentVoucher(handler: (request: RecordedRequest) => { statu
   return requests;
 }
 
+// The choices of a box are asked for once three characters are typed into its search field ("To" is the first box, "From" the second).
 async function chooseOption(user: ReturnType<typeof userEvent.setup>, boxName: RegExp, optionName: RegExp) {
+  const searchField = screen.getAllByLabelText("Search by name or code")[boxName.source.startsWith("To") ? 0 : 1];
+  await user.clear(searchField);
+  await user.type(searchField, "abc");
+  // the request leaves after the typing pause
+  await new Promise((resolve) => setTimeout(resolve, 400));
   await user.click(screen.getByRole("combobox", { name: boxName }));
   await user.click(await screen.findByRole("option", { name: optionName }));
 }

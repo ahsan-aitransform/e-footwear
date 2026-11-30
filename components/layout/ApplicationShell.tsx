@@ -3,6 +3,7 @@
 import { Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { PriceCheckButton } from "@/features/catalogue/components/PriceCheckDialog";
 import { QuickActionToolbar } from "@/features/security/components/QuickActionToolbar";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { setSidebarCollapsed } from "@/lib/layout/sidebarPreferenceStore";
@@ -17,7 +18,7 @@ import { SignOutButton } from "./SignOutButton";
 import { StoreSelector } from "./StoreSelector";
 import { ThemeSwitch } from "./ThemeSwitch";
 
-// The frame of every signed-in screen: sidebar menu (a slide-in drawer on small screens), header with the store selector,
+// The frame of every signed-in screen: sidebar menu (a slide-in drawer on small screens), header with Check Price, the store selector,
 // connection status, language, theme and sign-out, and the page content. Used by the (company) and (platform) layouts.
 export function ApplicationShell({ children }: { children: ReactNode }) {
   const { translateMessage } = useTranslation();
@@ -135,6 +136,7 @@ export function ApplicationShell({ children }: { children: ReactNode }) {
                 </p>
               )}
             </div>
+            {session?.audience === "COMPANY_USER" && <PriceCheckButton />}
             <StoreSelector />
             <ConnectivityBadge />
             <LanguageSwitch />

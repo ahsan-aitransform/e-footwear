@@ -53,7 +53,7 @@ export function DealDialog({ deal, onClose, onSaved }: { deal: DealResponse | nu
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState<string>();
   const [scanMessage, setScanMessage] = useState<string>();
-  const { sizes, findSizes, clearSizes } = useSizesOfProductCode();
+  const { sizes, resolveBarcode } = useSizesOfProductCode();
 
   function change(changes: Partial<DealFormValues>) {
     setValues((current) => ({ ...current, ...changes }));
@@ -62,11 +62,11 @@ export function DealDialog({ deal, onClose, onSaved }: { deal: DealResponse | nu
   async function handleScan(barcode = scanText.trim()) {
     if (barcode === "") return;
     setScanMessage(undefined);
-    clearSizes();
-    const result = await apiRequest<DealVariantLookupResponse>(ApiEndpoints.promotions.dealVariantByBarcode, { query: { barcode } });
+    const barcodeToAdd = await resolveBarcode(barcode);
+    if (barcodeToAdd === null) return;
+    const result = await apiRequest<DealVariantLookupResponse>(ApiEndpoints.promotions.dealVariantByBarcode, { query: { barcode: barcodeToAdd } });
     if (!result.ok) {
-      if (result.kind !== "notFound") setScanMessage(result.problem.message);
-      else if (!(await findSizes(barcode))) setScanMessage(translateMessage("promotions.dealForm.lookupFailed"));
+      setScanMessage(result.kind === "notFound" ? translateMessage("promotions.dealForm.lookupFailed") : result.problem.message);
       return;
     }
     const found = result.data;

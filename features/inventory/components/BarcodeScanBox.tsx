@@ -29,7 +29,7 @@ export function BarcodeScanBox({
   const [barcode, setBarcode] = useState("");
   const [quantityText, setQuantityText] = useState("1");
   const [isBusy, setIsBusy] = useState(false);
-  const { sizes, findSizes, clearSizes } = useSizesOfProductCode();
+  const { sizes, resolveBarcode } = useSizesOfProductCode();
   const quantity = Number(quantityText);
   const isQuantityValid = Number.isInteger(quantity) && quantity !== 0 && quantity >= minimumQuantity && quantity <= maximumQuantity;
 
@@ -41,9 +41,8 @@ export function BarcodeScanBox({
 
   async function count(code: string) {
     setIsBusy(true);
-    clearSizes();
-    const wasCounted = await onScan(code, quantity);
-    if (!wasCounted) await findSizes(code);
+    const barcodeToCount = await resolveBarcode(code);
+    const wasCounted = barcodeToCount !== null && (await onScan(barcodeToCount, quantity));
     setIsBusy(false);
     if (wasCounted) {
       setBarcode("");

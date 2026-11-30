@@ -98,7 +98,6 @@ export function ProductClaimPage() {
               <div className="space-y-4">
                 <InventoryItemPicker
                   storeId={storeId}
-                  barcodePath={ApiEndpoints.inventory.productClaims.itemByBarcode}
                   searchPath={ApiEndpoints.inventory.productClaims.itemSearch}
                   onItemChosen={setItem}
                   isDisabled={isSaving}

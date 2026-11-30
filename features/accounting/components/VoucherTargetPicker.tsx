@@ -5,13 +5,13 @@ import { FormField } from "@/components/forms/FormField";
 import { NativeSelect } from "@/components/forms/NativeSelect";
 import { SearchableSelect, type SearchableSelectOption } from "@/components/forms/SearchableSelect";
 import { Input } from "@/components/ui/input";
-import { SEARCH_INPUT_DEBOUNCE_MILLISECONDS } from "@/lib/constants/paginationDefaults";
+import { SUGGESTION_MINIMUM_LENGTH } from "@/lib/constants/paginationDefaults";
 import { useApiQuery } from "@/lib/api/hooks/useApiQuery";
+import { useSuggestionSearch } from "@/lib/api/hooks/useSuggestionSearch";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import type { MessageKey } from "@/lib/i18n/messageKeys";
 import { formatAmountWithSide } from "../logic/balanceFormatting";
 import { toTargetLookupQuery, type VoucherTargetChoice } from "../logic/voucherEntryLogic";
-import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import { VoucherTargetTypeCodes, type VoucherTargetOptionResponse, type VoucherTargetTypeCode } from "../types/voucherTypes";
 
 const TYPE_OPTIONS: readonly { typeCode: VoucherTargetTypeCode; messageKey: MessageKey }[] = [
@@ -26,7 +26,7 @@ function optionValue(option: VoucherTargetOptionResponse): string {
 }
 
 // One of the two boxes of a voucher ("To" / "From"): the Type dropdown (Account, Customer, Vendor, Staff), a search that asks the server
-// (so a company with thousands of customers still finds one), the choice itself, and the current balance of what was chosen, derived from the
+// once a few characters are typed (so a company with thousands of customers still finds one), the choice itself, and the current balance of what was chosen, derived from the
 // journal. Changing the type clears the choice, because an account is not a customer.
 export function VoucherTargetPicker({
   fieldName,
@@ -48,18 +48,19 @@ export function VoucherTargetPicker({
 }) {
   const { translateMessage } = useTranslation();
   const [searchText, setSearchText] = useState("");
-  const debouncedSearchText = useDebouncedValue(searchText, SEARCH_INPUT_DEBOUNCE_MILLISECONDS);
+  const search = useSuggestionSearch(searchText);
   const lookup = toTargetLookupQuery(choice.typeCode);
   const targets = useApiQuery<VoucherTargetOptionResponse[]>(targetsPath, {
-    query: { kindCode: lookup.kindCode, searchText: debouncedSearchText },
+    query: { kindCode: lookup.kindCode, searchText: search.searchText },
+    enabled: search.isReady,
   });
+  const found = useMemo(() => (search.isReady ? (targets.data ?? []) : []), [search.isReady, targets.data]);
 
   // The chosen option stays in the list even when a newer search no longer returns it.
   const selectOptions = useMemo<SearchableSelectOption<string>[]>(() => {
-    const found = targets.data ?? [];
     const merged = choice.option !== null && !found.some((option) => optionValue(option) === optionValue(choice.option!)) ? [choice.option, ...found] : found;
     return merged.map((option) => ({ value: optionValue(option), label: `${option.code} ${option.title}`, description: option.typeTitle }));
-  }, [targets.data, choice.option]);
+  }, [found, choice.option]);
 
   function handleTypeChange(typeCode: VoucherTargetTypeCode) {
     setSearchText("");
@@ -67,7 +68,7 @@ export function VoucherTargetPicker({
   }
 
   function handleOptionChange(value: string | null) {
-    const option = value === null ? null : (targets.data ?? []).concat(choice.option ? [choice.option] : []).find((candidate) => optionValue(candidate) === value) ?? null;
+    const option = value === null ? null : found.concat(choice.option ? [choice.option] : []).find((candidate) => optionValue(candidate) === value) ?? null;
     onChoiceChange({ typeCode: choice.typeCode, option });
   }
 
@@ -86,7 +87,7 @@ export function VoucherTargetPicker({
             </NativeSelect>
           )}
         </FormField>
-        <FormField label={translateMessage("accounting.voucher.target.search")} name={`${fieldName}-search`}>
+        <FormField label={translateMessage("accounting.voucher.target.search")} name={`${fieldName}-search`} hint={search.isTooShort ? translateMessage("common.typeMoreToSearch", { count: SUGGESTION_MINIMUM_LENGTH }) : undefined}>
           {(controlProps) => <Input {...controlProps} type="search" value={searchText} onChange={(event) => setSearchText(event.target.value)} />}
         </FormField>
       </div>
@@ -97,7 +98,7 @@ export function VoucherTargetPicker({
             options={selectOptions}
             value={choice.option === null ? null : optionValue(choice.option)}
             onValueChange={handleOptionChange}
-            placeholder={targets.status === "success" && selectOptions.length === 0 ? translateMessage("accounting.voucher.target.nothingFound") : translateMessage("accounting.voucher.target.choose")}
+            placeholder={search.isReady && targets.status === "success" && selectOptions.length === 0 ? translateMessage("accounting.voucher.target.nothingFound") : translateMessage("accounting.voucher.target.choose")}
             isClearable
           />
         )}

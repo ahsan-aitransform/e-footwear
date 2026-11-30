@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { FormField } from "@/components/forms/FormField";
 import { Input } from "@/components/ui/input";
 import { useApiQuery } from "@/lib/api/hooks/useApiQuery";
-import { QueryStringParameterNames, SEARCH_INPUT_DEBOUNCE_MILLISECONDS } from "@/lib/constants/paginationDefaults";
+import { useSuggestionSearch } from "@/lib/api/hooks/useSuggestionSearch";
+import { QueryStringParameterNames, SUGGESTION_MINIMUM_LENGTH } from "@/lib/constants/paginationDefaults";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import type { ApiPagedResponse } from "@/lib/api/normalisePagedResponse";
 import type { ProductLookupResponse } from "../types/catalogueTypes";
@@ -13,7 +14,6 @@ export type PickedProduct = { productId: string; productCode: string; productNam
 // A size picked by the size-level picker (barcode labels).
 export type PickedSize = PickedProduct & { variantId: string; barcode: string; sizeCode: string };
 
-const MINIMUM_SEARCH_LENGTH = 2;
 const SUGGESTION_COUNT = 8;
 
 // Finds a product by typing part of its name, code or barcode (the server searches). The person picks one suggestion.
@@ -33,18 +33,12 @@ export function ProductPicker({
 }) {
   const { translateMessage } = useTranslation();
   const [text, setText] = useState("");
-  const [appliedText, setAppliedText] = useState("");
   const [isOpen, setIsOpen] = useState(false);
+  const search = useSuggestionSearch(text);
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => setAppliedText(text.trim()), SEARCH_INPUT_DEBOUNCE_MILLISECONDS);
-    return () => window.clearTimeout(timer);
-  }, [text]);
-
-  const isSearching = appliedText.length >= MINIMUM_SEARCH_LENGTH;
   const suggestions = useApiQuery<ApiPagedResponse<ProductLookupResponse>>(path, {
-    query: { [QueryStringParameterNames.search]: appliedText, [QueryStringParameterNames.pageSize]: SUGGESTION_COUNT * 4 },
-    enabled: isSearching && isOpen,
+    query: { [QueryStringParameterNames.search]: search.searchText, [QueryStringParameterNames.pageSize]: SUGGESTION_COUNT * 4 },
+    enabled: search.isReady && isOpen,
   });
 
   const products = useMemo(() => {
@@ -56,7 +50,7 @@ export function ProductPicker({
   }, [suggestions.data]);
 
   return (
-    <FormField label={label} name={name}>
+    <FormField label={label} name={name} hint={isOpen && text.trim() !== "" && search.isTooShort ? translateMessage("common.typeMoreToSearch", { count: SUGGESTION_MINIMUM_LENGTH }) : undefined}>
       {(controlProps) => (
         <div className="relative">
           <Input
@@ -72,7 +66,7 @@ export function ProductPicker({
               if (picked) onPick(null);
             }}
           />
-          {isOpen && isSearching && (
+          {isOpen && search.isReady && (
             <ul role="listbox" className="absolute start-0 top-full z-50 mt-1 max-h-60 w-full overflow-auto rounded-lg border bg-popover py-1 text-sm text-popover-foreground shadow-md">
               {suggestions.status === "loading" && <li className="px-3 py-2 text-muted-foreground">{translateMessage("common.loading")}</li>}
               {suggestions.status === "error" && <li className="px-3 py-2 text-destructive">{suggestions.problem?.message}</li>}

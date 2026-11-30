@@ -114,7 +114,6 @@ export function StockTransferMultiPage() {
             <div className="space-y-4">
               <InventoryItemPicker
                 storeId={storeId}
-                barcodePath={ApiEndpoints.inventory.stockTransfers.itemByBarcode}
                 searchPath={ApiEndpoints.inventory.stockTransfers.itemSearch}
                 onItemChosen={addItem}
                 isDisabled={isSaving}

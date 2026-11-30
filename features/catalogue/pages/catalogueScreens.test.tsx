@@ -18,7 +18,7 @@ import type {
 import { GenerateBarcodesPage } from "./GenerateBarcodesPage";
 import { ChangePricesPage } from "./ChangePricesPage";
 import { PriceBandsPage } from "./PriceBandsPage";
-import { PriceCheckPage } from "./PriceCheckPage";
+import { PriceCheckButton } from "../components/PriceCheckDialog";
 import { ProductFormPage } from "./ProductFormPage";
 import { ProductStockOnStoresPage } from "./ProductStockOnStoresPage";
 import { ProductVariantListPage } from "./ProductVariantListPage";
@@ -82,9 +82,17 @@ function variantRow(overrides: Partial<ProductVariantListItemResponse> = {}): Pr
 }
 
 describe("check price", () => {
+  it("is offered in the header only to people with the permission", async () => {
+    await openScreen(sessionWith(Products.VIEW_PRODUCTS.VIEW), server(() => undefined), <PriceCheckButton />);
+    expect(screen.queryByRole("button", { name: "Check Price" })).not.toBeInTheDocument();
+  });
+
   it("shows the price the till charges for a scanned barcode", async () => {
     const user = userEvent.setup();
-    const requests = await openScreen(sessionWith(Products.PRICE_CHECK.VIEW), server((path) => (path.startsWith("/products/price-check") ? { body: lookup() } : undefined)), <PriceCheckPage />);
+    const requests = await openScreen(sessionWith(Products.PRICE_CHECK.VIEW), server((path) => (path.startsWith("/products/price-check") ? { body: lookup() } : undefined)), <PriceCheckButton />);
+    await user.click(screen.getByRole("button", { name: "Check Price" }));
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByLabelText("Barcode")).toHaveFocus());
 
     await user.type(screen.getByLabelText("Barcode"), "B1");
     await user.click(screen.getByRole("button", { name: "Check price" }));
@@ -95,6 +103,30 @@ describe("check price", () => {
     expect(requests.some((request) => request.url.includes("/products/price-check?barcode=B1"))).toBe(true);
   });
 
+  it("lists the items under a typed product code, and shows the price of the chosen one", async () => {
+    const user = userEvent.setup();
+    const item = (variantId: string, barcode: string, sizeCode: string) => ({ variantId, productCode: "P-0001", productName: "Alpha Sandal", barcode, sizeCode, colorName: "Black" });
+    const requests = await openScreen(
+      sessionWith(Products.PRICE_CHECK.VIEW),
+      server((path) => {
+        if (path.startsWith("/products/sizes-by-code")) return { body: path.includes("code=P-0001") ? [item("v1", "B1", "27"), item("v2", "B2", "28")] : [] };
+        return path.startsWith("/products/price-check") ? { body: lookup({ barcode: "B2", sizeCode: "28" }) } : undefined;
+      }),
+      <PriceCheckButton />,
+    );
+    await user.click(screen.getByRole("button", { name: "Check Price" }));
+
+    await user.type(await screen.findByLabelText("Barcode"), "P-0001{Enter}");
+    const chosen = await screen.findByRole("button", { name: /B2/ });
+    expect(screen.getByRole("button", { name: /B1/ })).toBeInTheDocument();
+    expect(requests.some((request) => request.url.includes("/products/price-check"))).toBe(false);
+
+    await user.click(chosen);
+
+    expect(await screen.findByText("Rs 900")).toBeInTheDocument();
+    expect(requests.filter((request) => request.url.includes("/products/price-check")).map((request) => request.url)).toEqual([expect.stringContaining("barcode=B2")]);
+  });
+
   it("warns when two discounts overlap, and shows the server's message for an unknown barcode", async () => {
     const user = userEvent.setup();
     await openScreen(
@@ -103,10 +135,11 @@ describe("check price", () => {
         if (!path.startsWith("/products/price-check")) return undefined;
         return path.includes("barcode=NOPE") ? { status: 404, body: { title: "No product has the barcode NOPE." } } : { body: lookup({ isPriceInConflict: true }) };
       }),
-      <PriceCheckPage />,
+      <PriceCheckButton />,
     );
+    await user.click(screen.getByRole("button", { name: "Check Price" }));
 
-    await user.type(screen.getByLabelText("Barcode"), "B1");
+    await user.type(await screen.findByLabelText("Barcode"), "B1");
     await user.click(screen.getByRole("button", { name: "Check price" }));
     expect(await screen.findByText(/Two discounts overlap on this size/)).toBeInTheDocument();
 

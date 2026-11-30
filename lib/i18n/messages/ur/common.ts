@@ -2,10 +2,11 @@ import type { commonEnglishMessages } from "../en/common";
 
 // Drafted by the assistant; a native Urdu speaker should review the wording before release.
 export const commonUrduMessages: Record<keyof typeof commonEnglishMessages, string> = {
-  "common.chooseSize": "سائز منتخب کریں",
+  "common.chooseItem": "آئٹم منتخب کریں",
   "common.applicationName": "E-Footwear",
   "common.applicationTagline": "جوتوں اور ریٹیل کا پوائنٹ آف سیل",
   "common.loading": "لوڈ ہو رہا ہے",
+  "common.typeMoreToSearch": "تلاش کے لیے کم از کم {count} حروف لکھیں۔",
   "common.pleaseWait": "براہ کرم انتظار کریں...",
   "common.save": "محفوظ کریں",
   "common.cancel": "منسوخ کریں",

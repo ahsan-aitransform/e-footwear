@@ -18,13 +18,13 @@ import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useApiQuery } from "@/lib/api/hooks/useApiQuery";
 import { ApiEndpoints } from "@/lib/constants/apiEndpoints";
-import { QueryStringParameterNames, SEARCH_INPUT_DEBOUNCE_MILLISECONDS } from "@/lib/constants/paginationDefaults";
+import { useSuggestionSearch } from "@/lib/api/hooks/useSuggestionSearch";
+import { QueryStringParameterNames, SUGGESTION_MINIMUM_LENGTH } from "@/lib/constants/paginationDefaults";
 import { PermissionCodes } from "@/lib/contracts/permissionCodes";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { requireAnyPermission } from "@/lib/permissions/permissionChecks";
 import { PrintButton, PrintedReportHeading } from "../components/PrintControls";
 import { ReportStoreSelect } from "../components/ReportStoreSelect";
-import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import { formatAmountWithSide, formatColumnAmount } from "../logic/balanceFormatting";
 import { firstDayOfCurrentMonthAsIsoDate, isIsoDateRangeOrdered, todayAsIsoDate } from "../logic/reportDates";
 import type { AccountLedgerResponse, AccountLookupItemResponse } from "../types/accountReportTypes";
@@ -46,7 +46,7 @@ type LedgerFilters = {
 export function AccountLedgerPage() {
   const { translateMessage } = useTranslation();
   const [accountSearchText, setAccountSearchText] = useState("");
-  const debouncedAccountSearchText = useDebouncedValue(accountSearchText, SEARCH_INPUT_DEBOUNCE_MILLISECONDS);
+  const accountSearch = useSuggestionSearch(accountSearchText);
   const [isAccountNumberMode, setIsAccountNumberMode] = useState(false);
   const [chosenAccount, setChosenAccount] = useState<AccountLookupItemResponse | null>(null);
   const [accountNumber, setAccountNumber] = useState("");
@@ -59,14 +59,14 @@ export function AccountLedgerPage() {
   const [message, setMessage] = useState<string>();
 
   const accountLookup = useApiQuery<AccountLookupItemResponse[]>(ApiEndpoints.accountReports.accounts, {
-    query: { searchText: debouncedAccountSearchText },
-    enabled: !isAccountNumberMode,
+    query: { searchText: accountSearch.searchText },
+    enabled: !isAccountNumberMode && accountSearch.isReady,
   });
+  const foundAccounts = useMemo(() => (accountSearch.isReady ? (accountLookup.data ?? []) : []), [accountSearch.isReady, accountLookup.data]);
   const accountOptions = useMemo<SearchableSelectOption<string>[]>(() => {
-    const found = accountLookup.data ?? [];
-    const merged = chosenAccount && !found.some((account) => account.accountId === chosenAccount.accountId) ? [chosenAccount, ...found] : found;
+    const merged = chosenAccount && !foundAccounts.some((account) => account.accountId === chosenAccount.accountId) ? [chosenAccount, ...foundAccounts] : foundAccounts;
     return merged.map((account) => ({ value: account.accountId, label: `${account.code} ${account.title}`, description: `${account.groupTitle} · ${account.storeName}` }));
-  }, [accountLookup.data, chosenAccount]);
+  }, [foundAccounts, chosenAccount]);
 
   const ledger = useApiQuery<AccountLedgerResponse>(ApiEndpoints.accountReports.ledger, {
     query: submitted
@@ -126,7 +126,7 @@ export function AccountLedgerPage() {
                 />
               ) : (
                 <>
-                  <FormField label={translateMessage("accounting.reports.ledger.findAccount")} name="ledger-account-search">
+                  <FormField label={translateMessage("accounting.reports.ledger.findAccount")} name="ledger-account-search" hint={accountSearch.isTooShort ? translateMessage("common.typeMoreToSearch", { count: SUGGESTION_MINIMUM_LENGTH }) : undefined}>
                     {(controlProps) => <Input {...controlProps} type="search" value={accountSearchText} onChange={(event) => setAccountSearchText(event.target.value)} />}
                   </FormField>
                   <FormField label={translateMessage("accounting.reports.ledger.account")} name="ledger-account" isRequired>
@@ -135,7 +135,7 @@ export function AccountLedgerPage() {
                         {...controlProps}
                         options={accountOptions}
                         value={chosenAccount?.accountId ?? null}
-                        onValueChange={(accountId) => setChosenAccount((accountLookup.data ?? []).concat(chosenAccount ? [chosenAccount] : []).find((account) => account.accountId === accountId) ?? null)}
+                        onValueChange={(accountId) => setChosenAccount(foundAccounts.concat(chosenAccount ? [chosenAccount] : []).find((account) => account.accountId === accountId) ?? null)}
                         isClearable
                       />
                     )}

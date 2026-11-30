@@ -94,6 +94,7 @@ export const promotionsUrduMessages: Record<keyof typeof promotionsEnglishMessag
   "promotions.offerDetails.noOffers": "ابھی کوئی آفر نہیں۔ خصوصی آفرز میں ایک بنائیں۔",
   "promotions.offerDetails.period": "{from} تا {to}",
   "promotions.offerDetails.barcode": "بار کوڈ یا پروڈکٹ کوڈ",
+  "promotions.offerDetails.addAllItems": "اس کوڈ کے تمام آئٹمز شامل کریں",
   "promotions.offerDetails.percentage": "رعایت %",
   "promotions.offerDetails.addProduct": "پروڈکٹ شامل کریں",
   "promotions.offerDetails.category": "کیٹیگری",

@@ -4,6 +4,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { DataGridTable } from "@/components/data/DataGridTable";
 import type { DataGridColumn } from "@/components/data/dataGridTypes";
 import { FormResultNotice, InlineNotice } from "@/components/feedback/InlineNotice";
+import { ProductSizeChoices } from "@/components/forms/ProductSizeChoices";
 import { FormField } from "@/components/forms/FormField";
 import { OptionSelect, type OptionSelectOption } from "@/components/forms/OptionSelect";
 import { PercentageField } from "@/components/forms/PercentageField";
@@ -17,6 +18,7 @@ import { apiRequest } from "@/lib/api/apiRequest";
 import { useApiQuery } from "@/lib/api/hooks/useApiQuery";
 import { ApiEndpoints } from "@/lib/constants/apiEndpoints";
 import { PermissionCodes } from "@/lib/contracts/permissionCodes";
+import { useSizesOfProductCode } from "@/lib/api/hooks/useSizesOfProductCode";
 import { ToneNames } from "@/lib/design/semanticTones";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { parsePercentageInput } from "@/lib/money/quantityAndPercentage";
@@ -44,6 +46,7 @@ export function SpecialOfferDetailsPage() {
   const [brandId, setBrandId] = useState("");
   const [message, setMessage] = useState<string>();
   const [isBusy, setIsBusy] = useState(false);
+  const { sizes, resolveBarcode, clearSizes } = useSizesOfProductCode();
 
   const offers = useApiQuery<PromotionRuleResponse[]>(ApiEndpoints.promotions.specialOffers, { offlineCacheName: "promotion-special-offers" });
   const categories = useApiQuery<MasterOptionResponse[]>(ApiEndpoints.masterData.optionsOfList(ApiEndpoints.masterData.categories));
@@ -81,7 +84,21 @@ export function SpecialOfferDetailsPage() {
   function handleAddBarcode(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (barcode.trim() === "") return setMessage(translateMessage("promotions.offerDetails.error.barcode"));
-    void addLines({ barcode: barcode.trim(), categoryId: null, brandId: null, discountPercent: percentage }).then((isAdded) => { if (isAdded) setBarcode(""); });
+    void addTyped(barcode.trim());
+  }
+
+  // A product code with several items lists them first, so one item (or all of them) can be added.
+  async function addTyped(typed: string) {
+    setMessage(undefined);
+    const found = await resolveBarcode(typed);
+    if (found !== null) await addBarcode(found);
+  }
+
+  async function addBarcode(value: string) {
+    if (await addLines({ barcode: value, categoryId: null, brandId: null, discountPercent: percentage })) {
+      setBarcode("");
+      clearSizes();
+    }
   }
 
   async function saveLine(line: SpecialOfferLineResponse, discountPercent: number | null) {
@@ -172,6 +189,14 @@ export function SpecialOfferDetailsPage() {
                   {translateMessage("promotions.offerDetails.addProduct")}
                 </Button>
               </form>
+              {sizes.length > 0 && (
+                <div className="mt-4 space-y-2">
+                  <ProductSizeChoices sizes={sizes} onChosen={(chosen) => void addBarcode(chosen)} />
+                  <Button type="button" variant="outline" size="sm" disabled={isBusy} onClick={() => void addBarcode(sizes[0].productCode)}>
+                    {translateMessage("promotions.offerDetails.addAllItems")}
+                  </Button>
+                </div>
+              )}
               <div className="mt-4 grid items-end gap-4 border-t pt-4 sm:grid-cols-2 lg:grid-cols-4">
                 <FormField label={translateMessage("promotions.offerDetails.category")} name="offerDetailsCategory">
                   {(controlProps) => <OptionSelect {...controlProps} options={categoryOptions} value={categoryId} onValueChange={setCategoryId} emptyOptionLabel="-" />}

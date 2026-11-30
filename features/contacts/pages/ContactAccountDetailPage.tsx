@@ -15,6 +15,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useApiQuery } from "@/lib/api/hooks/useApiQuery";
+import { useSuggestionSearch } from "@/lib/api/hooks/useSuggestionSearch";
+import { SUGGESTION_MINIMUM_LENGTH } from "@/lib/constants/paginationDefaults";
 import type { MessageKey } from "@/lib/i18n/messageKeys";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { formatWholeRupees } from "@/lib/money/wholeRupeeAmount";
@@ -36,13 +38,21 @@ export function ContactAccountDetailPage({ config }: { config: ContactScreenConf
   const text = (suffix: string) => translateMessage(`${prefix}.${suffix}` as MessageKey);
   const [contactId, setContactId] = useState(searchParameters.get(config.ledgerContactQueryName) ?? "");
   const [searchText, setSearchText] = useState("");
+  const search = useSuggestionSearch(searchText);
+  // The chosen contact stays in the list whatever is searched next; a link from the list screen brings the name with it.
+  const [chosenContact, setChosenContact] = useState<ContactLookupItemResponse | null>(() => {
+    const linkedId = searchParameters.get(config.ledgerContactQueryName);
+    return linkedId ? { id: linkedId, code: "", name: searchParameters.get("contactName") ?? text("ledger.contact"), phone: null } : null;
+  });
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [pageNumber, setPageNumber] = useState(1);
   // The ledger shows what was last searched; a link to one contact opens it straight away.
   const [searched, setSearched] = useState({ contactId, fromDate, toDate });
 
-  const candidates = useApiQuery<ContactLookupItemResponse[]>(config.endpoints.lookup, { query: { searchText: searchText || undefined } });
+  const candidates = useApiQuery<ContactLookupItemResponse[]>(config.endpoints.lookup, { query: { searchText: search.searchText }, enabled: search.isReady });
+  const found = search.isReady ? (candidates.data ?? []) : [];
+  const choices = chosenContact && !found.some((candidate) => candidate.id === chosenContact.id) ? [chosenContact, ...found] : found;
   const ledger = useApiQuery<ContactLedgerResponse>(config.endpoints.ledger, {
     query: { [config.ledgerContactQueryName]: searched.contactId, from: searched.fromDate || undefined, to: searched.toDate || undefined, pageNumber, pageSize: LEDGER_PAGE_SIZE },
     enabled: searched.contactId !== "",
@@ -74,14 +84,21 @@ export function ContactAccountDetailPage({ config }: { config: ContactScreenConf
             if (searched.contactId !== "") ledger.refetch();
           }}
         >
-          <FormField label={text("ledger.find")} name="ledgerContactSearch">
+          <FormField label={text("ledger.find")} name="ledgerContactSearch" hint={search.isTooShort ? translateMessage("common.typeMoreToSearch", { count: SUGGESTION_MINIMUM_LENGTH }) : undefined}>
             {(controlProps) => <Input {...controlProps} type="search" value={searchText} onChange={(event) => setSearchText(event.target.value)} />}
           </FormField>
           <FormField label={text("ledger.contact")} name="ledgerContact">
             {(controlProps) => (
-              <NativeSelect {...controlProps} value={contactId} onChange={(event) => setContactId(event.target.value)}>
+              <NativeSelect
+                {...controlProps}
+                value={contactId}
+                onChange={(event) => {
+                  setContactId(event.target.value);
+                  setChosenContact(choices.find((candidate) => candidate.id === event.target.value) ?? null);
+                }}
+              >
                 <option value="">{translateMessage("masterData.choose")}</option>
-                {(candidates.data ?? []).map((candidate) => (
+                {choices.map((candidate) => (
                   <option key={candidate.id} value={candidate.id}>{candidate.code} {candidate.name}</option>
                 ))}
               </NativeSelect>
