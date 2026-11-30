@@ -48,7 +48,7 @@ export function validateContactForm(values: ContactFormValues, kind: ContactKind
   if (values.phone.trim() === "") errors.phone = "validation.phoneRequired";
   else if (!phonePattern.test(values.phone.trim())) errors.phone = "validation.phoneFormat";
   if (values.email.trim() !== "" && !emailPattern.test(values.email.trim())) errors.email = "validation.emailFormat";
-  if (values.birthDate !== "" && values.birthDate > todayIsoDate) errors.birthDate = "validation.birthDateFuture";
+  if (kind !== "vendor" && values.birthDate !== "" && values.birthDate > todayIsoDate) errors.birthDate = "validation.birthDateFuture";
   if (kind === "vendor" && values.creditLimit !== null && values.creditLimit < 0) errors.creditLimit = "validation.creditLimitNegative";
   if (kind === "staff") {
     if (isCreating && values.storeId === "") errors.storeId = "validation.storeRequired";
@@ -69,13 +69,12 @@ function emptyToNull(text: string): string | null {
   return trimmed === "" ? null : trimmed;
 }
 
-// Fields of another kind are never sent: a customer request has no credit limit, a vendor request has no store.
+// Fields of another kind are never sent: a customer request has no credit limit, a vendor request has no store and no birth date.
 export function toSaveContactRequest(values: ContactFormValues, kind: ContactKind): SaveContactRequest {
   const request: SaveContactRequest = {
     name: values.name.trim(),
     phone: emptyToNull(values.phone),
     email: emptyToNull(values.email),
-    birthDate: emptyToNull(values.birthDate),
     cityId: values.cityId === "" ? null : values.cityId,
     statusCode: values.statusCode,
     openingBalance:
@@ -83,6 +82,7 @@ export function toSaveContactRequest(values: ContactFormValues, kind: ContactKin
         ? { sideCode: values.openingBalanceSideCode, amount: values.openingBalanceAmount, asOfDate: values.openingBalanceAsOfDate }
         : null,
   };
+  if (kind !== "vendor") request.birthDate = emptyToNull(values.birthDate);
   if (kind === "vendor") request.creditLimit = values.creditLimit;
   if (kind === "staff") {
     request.designation = emptyToNull(values.designation);

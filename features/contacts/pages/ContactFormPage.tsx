@@ -68,7 +68,7 @@ function valuesFromContact(contact: ContactDetailResponse, todayIsoDate: string)
 
 // New Vendor / New Staff and their edit pages share this form (customers use CustomerFormDialog); the config says which kind it is. The code is given by
 // the server. A new staff member needs a store (later changes go through a transfer). An opening balance can be entered here (it is
-// posted as a reversal-and-repost entry, the same as the Opening Balance screen).
+// posted as a reversal-and-repost entry, the same as the Opening Balance screen). A vendor has no birth date.
 export function ContactFormPage({ config, contactId }: { config: ContactScreenConfig; contactId?: string }) {
   const { translateMessage } = useTranslation();
   const { hasPermission } = usePermissions();
@@ -135,7 +135,9 @@ export function ContactFormPage({ config, contactId }: { config: ContactScreenCo
           <TextInputField label={text("field.name")} name={`${prefix}Name`} required value={values.name} onChange={(event) => change("name", event.target.value)} errorMessage={errorText("name")} maxLength={ContactFormLimits.nameMaximumLength} autoFocus />
           <TextInputField label={text("field.phone")} name={`${prefix}Phone`} required dir="ltr" value={values.phone} onChange={(event) => change("phone", event.target.value)} errorMessage={errorText("phone")} />
           <TextInputField label={text("field.email")} name={`${prefix}Email`} type="email" dir="ltr" value={values.email} onChange={(event) => change("email", event.target.value)} errorMessage={errorText("email")} />
-          <DateField label={text("field.birthDate")} name={`${prefix}BirthDate`} value={values.birthDate} onValueChange={(date) => change("birthDate", date)} errorMessage={errorText("birthDate")} />
+          {config.kind !== "vendor" && (
+            <DateField label={text("field.birthDate")} name={`${prefix}BirthDate`} value={values.birthDate} onValueChange={(date) => change("birthDate", date)} errorMessage={errorText("birthDate")} />
+          )}
           <FormField label={text("field.city")} name={`${prefix}City`}>
             {(controlProps) => (
               <NativeSelect {...controlProps} value={values.cityId} onChange={(event) => change("cityId", event.target.value)}>

@@ -17,7 +17,8 @@ export type ContactListItemResponse = {
   name: string;
   phone: string | null;
   email: string | null;
-  birthDate: string | null;
+  // Customers and staff only.
+  birthDate?: string | null;
   cityId: string | null;
   cityName: string | null;
   statusCode: string;
@@ -46,7 +47,7 @@ export type SaveContactRequest = {
   name: string;
   phone: string | null;
   email: string | null;
-  birthDate: string | null;
+  birthDate?: string | null;
   cityId: string | null;
   statusCode: string;
   openingBalance: ContactOpeningBalance | null;
