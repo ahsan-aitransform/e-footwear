@@ -39,7 +39,7 @@ export type TransferWorkMode = (typeof TransferWorkModes)[keyof typeof TransferW
 
 // One transfer being worked on. In "send" mode the sending store scans the pieces into the draft and dispatches it (they leave its stock and are in transit); in "receive"
 // mode the receiving store scans what arrives and completes the receiving: scanned pieces go into its stock, pieces not scanned are raised as missing and wait for a decision on
-// the Transfer Discrepancies screen. Nothing is assumed about missing pieces.
+// the Transfer Discrepancies screen. Nothing is assumed about missing pieces. The section closes by itself once the transfer is sent, cancelled or received.
 export function TransferWorkPanel({ transferId, mode, onChanged, onClosed }: { transferId: string; mode: TransferWorkMode; onChanged: () => void; onClosed: () => void }) {
   const { translateMessage } = useTranslation();
   const { hasPermission } = usePermissions();
@@ -121,8 +121,9 @@ export function TransferWorkPanel({ transferId, mode, onChanged, onClosed }: { t
       translateMessage(confirm === "dispatch" ? "inventory.transfer.dispatched" : confirm === "cancel" ? "inventory.transfer.cancelled" : "inventory.transfer.completed", { number: result.data.transferNumber }),
       ToneNames.success,
     );
-    transfer.refetch();
     onChanged();
+    // A sent, cancelled or received transfer needs no more work here, so its section closes.
+    onClosed();
   }
 
   return (
