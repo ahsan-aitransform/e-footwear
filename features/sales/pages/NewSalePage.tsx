@@ -25,6 +25,7 @@ import { SaleItemEntryPanel, type AddedItem } from "../components/SaleItemEntryP
 import { SaleLinesTable } from "../components/SaleLinesTable";
 import { SalePaymentPanel } from "../components/SalePaymentPanel";
 import { SaleTotalsPanel } from "../components/SaleTotalsPanel";
+import { ShoppingBagPanel } from "../components/ShoppingBagPanel";
 import { createRowKey, useSaleEntryWorkspace } from "../hooks/useSaleEntryWorkspace";
 import { useSalesScreenShortcuts } from "../hooks/useSalesScreenShortcuts";
 import { toSaleLineRequests } from "../logic/saleEntryLines";
@@ -53,6 +54,9 @@ export function NewSalePage() {
   const mayGiveDiscount = hasPermission(newSaleScreen.giveDiscountPermission) && hasPermission(PermissionCodes.RESTRICTED_OPERATIONS.SALES.DISCOUNT_MANUAL);
 
   const split = workspace.buildPaymentSplit(workspace.totals.netAmount);
+  const shoppingBagCount = workspace.header.shoppingBagCount ?? 0;
+  const bagStock = workspace.entryContext.data?.shoppingBagStock;
+  const availableBagCount = bagStock === undefined ? undefined : bagStock + (workspace.invoiceBeingCorrected?.shoppingBagCount ?? 0);
 
   function handleItemAdded(added: AddedItem) {
     workspace.dispatchLines({
@@ -73,8 +77,10 @@ export function NewSalePage() {
     const problems = workspace.findProblems(split.outstandingAmount).filter((problem) => problem.messageKey !== "sales.problem.stock");
     if (!split.isChangeCoveredByCash) problems.push({ messageKey: "sales.payment.changeNeedsCash" });
     if (workspace.invoiceBeingCorrected && workspace.voidReason.trim() === "") problems.push({ messageKey: "sales.correction.problem.reasonNeeded" });
-    if (problems.length > 0) {
-      setErrorMessages(problems.map((problem) => translateMessage(problem.messageKey as never, problem.params)));
+    const messages = problems.map((problem) => translateMessage(problem.messageKey as never, problem.params));
+    if (availableBagCount !== undefined && shoppingBagCount > availableBagCount) messages.push(translateMessage("sales.bags.notEnough", { count: availableBagCount }));
+    if (messages.length > 0) {
+      setErrorMessages(messages);
       return;
     }
 
@@ -91,6 +97,7 @@ export function NewSalePage() {
       lines: toSaleLineRequests(workspace.lines),
       payments: workspace.toPaymentRequests(split),
       cashReturnedAmount: split.changeAmount,
+      shoppingBagCount,
     };
 
     setIsSaving(true);
@@ -205,6 +212,9 @@ export function NewSalePage() {
             barcodeInputRef={barcodeInputRef}
             onItemAdded={handleItemAdded}
           />
+          <div className="mt-3">
+            <ShoppingBagPanel count={shoppingBagCount} availableCount={availableBagCount} onCountChange={(count) => workspace.updateHeader({ shoppingBagCount: count })} />
+          </div>
         </SectionCard>
 
         <SectionCard isPadded={false}>

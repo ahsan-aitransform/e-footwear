@@ -204,4 +204,10 @@ export const salesEnglishMessages = {
   "sales.void.explanation": "The stock, the accounts and the salesman commission are reversed. The invoice stays in the books and in View Deleted Invoices.",
   "sales.void.reasonNeeded": "Enter the reason for voiding the invoice.",
   "sales.void.title": "Void invoice {number}",
+  "sales.bags.label": "Shopping bags",
+  "sales.bags.inStock": "{count} in stock",
+  "sales.bags.more": "One more bag",
+  "sales.bags.fewer": "One bag fewer",
+  "sales.bags.notEnough": "Only {count} shopping bags are in stock. Lower the number of bags.",
+  "sales.detail.shoppingBags": "Shopping bags",
 };

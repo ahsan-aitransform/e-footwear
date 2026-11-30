@@ -49,6 +49,7 @@ export function SaleInvoiceDetailCard({ invoice, actions }: { invoice: SaleInvoi
           <Fact label={translateMessage("sales.detail.originalInvoice")} value={invoice.originalInvoiceNumber} />
           <Fact label={translateMessage("sales.detail.replacesInvoice")} value={invoice.replacesInvoiceNumber} />
           <Fact label={translateMessage("sales.bottom.description")} value={invoice.description} />
+          <Fact label={translateMessage("sales.detail.shoppingBags")} value={invoice.shoppingBagCount > 0 ? invoice.shoppingBagCount : null} />
         </dl>
 
         {isVoid && (

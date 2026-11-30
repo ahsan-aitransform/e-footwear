@@ -4070,6 +4070,28 @@
               "displayName": "Approve"
             }
           ]
+        },
+        {
+          "screenCode": "SHOPPING_BAGS",
+          "displayName": "Shopping Bags",
+          "subGroupCode": null,
+          "actions": [
+            {
+              "permissionCode": "INVENTORY.SHOPPING_BAGS.VIEW",
+              "actionCode": "VIEW",
+              "displayName": "View"
+            },
+            {
+              "permissionCode": "INVENTORY.SHOPPING_BAGS.ADD",
+              "actionCode": "ADD",
+              "displayName": "Add"
+            },
+            {
+              "permissionCode": "INVENTORY.SHOPPING_BAGS.EDIT",
+              "actionCode": "EDIT",
+              "displayName": "Edit"
+            }
+          ]
         }
       ]
     },

@@ -206,6 +206,7 @@ function SaleDocumentSheet({
       <table className={styles.totals}>
         <tbody>
           <TotalRow label={label("totalQuantity")} value={formatQuantity(totalQuantity)} />
+          {invoice.shoppingBagCount > 0 && <TotalRow label={label("shoppingBags")} value={formatQuantity(invoice.shoppingBagCount)} />}
           <TotalRow label={label("grossBill")} value={formatWholeRupees(invoice.grossAmount, { withSymbol: false })} />
           <TotalRow label={label("discount")} value={formatWholeRupees(invoice.discountAmount, { withSymbol: false })} />
           <tr className={styles.netBillRow}>

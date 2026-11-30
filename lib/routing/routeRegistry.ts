@@ -412,6 +412,7 @@ export const applicationRouteRegistry: readonly ApplicationRouteDefinition[] = [
       ["stockTransferReceiving", ApplicationRoutePatterns.stockTransferReceiving, PermissionCodes.INVENTORY.STOCK_TRANSFER_RECEIVING.VIEW, "navigation.item.stockTransferReceiving", "receiving", PermissionModuleCodes.INVENTORY, 10],
       ["transferDiscrepancies", ApplicationRoutePatterns.transferDiscrepancies, PermissionCodes.INVENTORY.TRANSFER_DISCREPANCIES.VIEW, "navigation.item.transferDiscrepancies", "discrepancy", PermissionModuleCodes.INVENTORY, 20],
       ["stockReconciliation", ApplicationRoutePatterns.stockReconciliation, PermissionCodes.INVENTORY.STOCK_RECONCILIATION.VIEW, "navigation.item.stockReconciliation", "stockAudit", PermissionModuleCodes.INVENTORY, 30],
+      ["shoppingBags", ApplicationRoutePatterns.shoppingBags, PermissionCodes.INVENTORY.SHOPPING_BAGS.VIEW, "navigation.item.shoppingBags", "product", PermissionModuleCodes.INVENTORY, 40],
       ["productClaim", ApplicationRoutePatterns.productClaim, PermissionCodes.PRODUCTS.PRODUCT_CLAIM.VIEW, "navigation.item.productClaim", "product", PermissionModuleCodes.PRODUCTS, 170],
       ["claimApproval", ApplicationRoutePatterns.claimApproval, PermissionCodes.PRODUCTS.CLAIM_APPROVAL.VIEW, "navigation.item.claimApproval", "product", PermissionModuleCodes.PRODUCTS, 180],
       ["stockAdjustmentReport", ApplicationRoutePatterns.stockAdjustmentReport, PermissionCodes.REPORTS.STOCK_ADJUSTMENT_REPORT.VIEW, "navigation.item.stockAdjustmentReport", "stockAdjustment", PermissionModuleCodes.REPORTS, 200],

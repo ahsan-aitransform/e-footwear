@@ -51,6 +51,8 @@ export type CreateSaleInvoiceRequest = {
   lines: SaleLineRequest[];
   payments: SalePaymentRequest[];
   cashReturnedAmount: number;
+  // The free shopping bags given with the sale; they come out of the store's bag stock.
+  shoppingBagCount: number;
 };
 
 export type ReturnedLineRequest = {
@@ -144,6 +146,7 @@ export type SaleInvoicePaymentResponse = {
 };
 
 export type SaleInvoiceResponse = {
+  shoppingBagCount: number;
   id: string;
   storeId: string;
   storeName: string;
@@ -303,6 +306,7 @@ export type SaleEntryContextResponse = {
   paymentMethods: SalePaymentMethodResponse[];
   businessHeader: SaleBusinessHeaderResponse;
   printDefaults: SalePrintDefaultsResponse;
+  shoppingBagStock: number;
 };
 
 export type SalePrintDocumentResponse = {

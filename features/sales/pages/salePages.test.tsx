@@ -32,6 +32,7 @@ const entryContext: SaleEntryContextResponse = {
   nextDailyBillNumber: 1,
   nextReturnInvoiceNumber: 3,
   todaySaleAmount: 0,
+  shoppingBagStock: 2,
   roundingModeCode: "FLOOR",
   maximumManualDiscountPercentage: null,
   paymentMethods: [{ code: "CASH", displayNameEnglish: "Cash", displayNameUrdu: null }],
@@ -94,6 +95,7 @@ const postedInvoice: SaleInvoiceResponse = {
   replacesInvoiceId: null,
   replacesInvoiceNumber: null,
   rowVersion: 1,
+  shoppingBagCount: 0,
   lines: [
     {
       lineId: "line-1",
@@ -293,6 +295,30 @@ describe("New Sale screen", () => {
     expect(post?.headers["idempotency-key"]).toBe(body.clientTransactionId);
     // the entry is cleared for the next customer
     expect(screen.getByTestId("sale-net-bill")).toHaveTextContent("Rs 0");
+  });
+
+  it("sends the chosen number of free bags, never more than the store holds, without changing the bill", async () => {
+    const user = userEvent.setup();
+    const requests = await openScreen(sellerPermissions, server, <NewSalePage />);
+    await screen.findByText("2 in stock");
+    await scanItem(user);
+    await screen.findByText("Gents Sandal");
+
+    await user.click(screen.getByRole("button", { name: "One more bag" }));
+    await user.click(screen.getByRole("button", { name: "One more bag" }));
+    expect(screen.getByRole("button", { name: "One more bag" })).toBeDisabled();
+    await user.type(screen.getByLabelText("Shopping bags"), "9");
+    expect(screen.getByLabelText("Shopping bags")).toHaveValue(2);
+    expect(screen.getByTestId("sale-net-bill")).toHaveTextContent("Rs 1,000");
+
+    await user.click(screen.getByRole("button", { name: "Add payment" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(await screen.findByText(/Invoice 5 saved/)).toBeInTheDocument();
+    const post = requests.find((request) => request.method === "POST" && pathOf(request) === "/sales/new-sale");
+    expect((post?.body as Record<string, unknown>).shoppingBagCount).toBe(2);
+    // the next customer starts with no bags
+    expect(screen.getByLabelText("Shopping bags")).toHaveValue(0);
   });
 
   it("adds a customer in a dialog, chooses them and shows their purchase history", async () => {

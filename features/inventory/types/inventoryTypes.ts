@@ -297,6 +297,21 @@ export type TransferScanResultResponse = { variantId: string; productName: strin
 export type CreateStockTransferRequest = { fromStoreId: string; toStoreId: string; clientTransactionId: string; note: string | null };
 
 export type RecordTransferScanRequest = { barcode: string; quantity: number; scanBatchId: string };
+export type ShoppingBagStockResponse = { storeId: string; storeName: string; quantityOnHand: number };
+export type ShoppingBagMovementTypeCode = "ADDED" | "REMOVED" | "SALE" | "SALE_VOID";
+export type ShoppingBagMovementResponse = {
+  id: string;
+  storeId: string;
+  storeName: string;
+  movementTypeCode: ShoppingBagMovementTypeCode;
+  quantity: number;
+  balanceAfter: number;
+  invoiceNumber: number | null;
+  note: string | null;
+  createdByName: string | null;
+  createdAt: string;
+};
+export type ChangeShoppingBagStockRequest = { storeId: string; quantity: number; note: string | null; clientTransactionId: string };
 
 export type CreateMultiStockTransferRequest = {
   fromStoreId: string;

@@ -112,6 +112,7 @@ export const navigationEnglishMessages = {
   "navigation.item.stockTransferReceiving": "Stock Transfer Receiving",
   "navigation.item.transferDiscrepancies": "Transfer Discrepancies",
   "navigation.item.stockReconciliation": "Stock Reconciliation",
+  "navigation.item.shoppingBags": "Shopping Bags",
   "navigation.item.productClaim": "Product Claim",
   "navigation.item.claimApproval": "Claim Approval",
   "navigation.item.stockAdjustmentReport": "Stock Adjustment Report",

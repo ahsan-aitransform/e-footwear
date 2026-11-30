@@ -112,6 +112,7 @@ export const navigationUrduMessages: Record<keyof typeof navigationEnglishMessag
   "navigation.item.stockTransferReceiving": "اسٹاک ٹرانسفر وصولی",
   "navigation.item.transferDiscrepancies": "ٹرانسفر میں فرق",
   "navigation.item.stockReconciliation": "اسٹاک میل ملاپ",
+  "navigation.item.shoppingBags": "شاپنگ بیگ",
   "navigation.item.productClaim": "پروڈکٹ کلیم",
   "navigation.item.claimApproval": "کلیم کی منظوری",
   "navigation.item.stockAdjustmentReport": "اسٹاک ایڈجسٹمنٹ رپورٹ",

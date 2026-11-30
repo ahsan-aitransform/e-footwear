@@ -379,6 +379,12 @@ export const ApiEndpoints = {
       decide: (lossCaseId: string) => `/inventory/transfer-discrepancies/${encodeURIComponent(lossCaseId)}/decide`,
     },
     stockReconciliation: "/inventory/stock-reconciliation",
+    shoppingBags: {
+      stock: "/inventory/shopping-bags/stock",
+      movements: "/inventory/shopping-bags/movements",
+      additions: "/inventory/shopping-bags/additions",
+      removals: "/inventory/shopping-bags/removals",
+    },
     reports: {
       stockAdjustments: "/inventory/reports/stock-adjustments",
       stockTransfers: "/inventory/reports/stock-transfers",

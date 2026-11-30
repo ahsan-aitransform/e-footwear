@@ -11,6 +11,8 @@ export type SaleHeaderState = {
   walkInCustomerMobile: string;
   posTerminalDeviceId: string | null;
   description: string;
+  // Free shopping bags to give with the sale (New Sale only). A browser draft saved before bags existed has none.
+  shoppingBagCount?: number;
 };
 
 export type PaymentRowState = {
@@ -28,7 +30,8 @@ export type SalePrintChoices = {
 };
 
 // Set while a posted sale is being corrected: saving then voids that invoice (with the reason) and posts this entry in one transaction.
-export type InvoiceBeingCorrected = { invoiceId: string; invoiceNumber: number };
+// `shoppingBagCount` are the bags the old invoice holds: voiding it puts them back, so the corrected sale may use them.
+export type InvoiceBeingCorrected = { invoiceId: string; invoiceNumber: number; shoppingBagCount?: number };
 
 export type SaleEntryDraft = {
   clientTransactionId: string;

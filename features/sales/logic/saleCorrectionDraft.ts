@@ -52,6 +52,7 @@ export function buildCorrectionDraft(invoice: SaleInvoiceResponse, clientTransac
       walkInCustomerMobile: invoice.walkInCustomerMobile ?? "",
       posTerminalDeviceId: null,
       description: invoice.description ?? "",
+      shoppingBagCount: invoice.shoppingBagCount,
     },
     lines,
     paymentRows: invoice.payments.map((payment) => ({
@@ -62,7 +63,7 @@ export function buildCorrectionDraft(invoice: SaleInvoiceResponse, clientTransac
       referenceNumber: payment.referenceNumber ?? "",
     })),
     printOverrides: {},
-    invoiceBeingCorrected: { invoiceId: invoice.id, invoiceNumber: invoice.invoiceNumber },
+    invoiceBeingCorrected: { invoiceId: invoice.id, invoiceNumber: invoice.invoiceNumber, shoppingBagCount: invoice.shoppingBagCount },
     voidReason: "",
   };
 }

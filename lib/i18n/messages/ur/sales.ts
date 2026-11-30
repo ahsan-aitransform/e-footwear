@@ -206,4 +206,10 @@ export const salesUrduMessages: Record<keyof typeof salesEnglishMessages, string
   "sales.void.explanation": "اسٹاک، کھاتے اور سیلز مین کا کمیشن الٹ دیے جاتے ہیں۔ انوائس کھاتوں اور حذف شدہ انوائسز میں برقرار رہتی ہے۔",
   "sales.void.reasonNeeded": "انوائس منسوخ کرنے کی وجہ لکھیں۔",
   "sales.void.title": "انوائس {number} منسوخ کریں",
+  "sales.bags.label": "شاپنگ بیگ)",
+  "sales.bags.inStock": "اسٹاک میں {count}",
+  "sales.bags.more": "ایک بیگ مزید",
+  "sales.bags.fewer": "ایک بیگ کم",
+  "sales.bags.notEnough": "اسٹاک میں صرف {count} شاپنگ بیگ ہیں۔ بیگ کی تعداد کم کریں۔",
+  "sales.detail.shoppingBags": "شاپنگ بیگ",
 };

@@ -35,7 +35,8 @@ export type SalePrintLabelKey =
   | "receivedBy"
   | "thankYou"
   | "phone"
-  | "reason";
+  | "reason"
+  | "shoppingBags";
 
 const englishLabels: Record<SalePrintLabelKey, string> = {
   saleInvoice: "Sale Invoice",
@@ -71,6 +72,7 @@ const englishLabels: Record<SalePrintLabelKey, string> = {
   thankYou: "Thank you for shopping with us",
   phone: "Phone",
   reason: "Reason",
+  shoppingBags: "Shopping bags",
 };
 
 const urduLabels: Record<SalePrintLabelKey, string> = {
@@ -107,6 +109,7 @@ const urduLabels: Record<SalePrintLabelKey, string> = {
   thankYou: "ہم سے خریداری کا شکریہ",
   phone: "فون",
   reason: "وجہ",
+  shoppingBags: "شاپنگ بیگ)",
 };
 
 export function getSalePrintLabel(languageCode: SalePrintLanguageCode, key: SalePrintLabelKey): string {
