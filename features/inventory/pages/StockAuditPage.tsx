@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { Printer } from "lucide-react";
 import { useRef, useState } from "react";
 import { ConfirmDialog } from "@/components/feedback/ConfirmDialog";
@@ -69,7 +70,7 @@ function StartOrContinueAudit({ storeId, mayStart, onAuditChosen }: { storeId: s
   const [auditDate, setAuditDate] = useState(todayAsIsoDate());
   const [note, setNote] = useState("");
   const [isStarting, setIsStarting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorMessage, setErrorMessage] = useErrorMessage();
   const openAudits = useApiQuery<PaginatedResponse<StockAuditListItemResponse>>(ApiEndpoints.inventory.stockAudits.list, {
     query: { storeId, statusCode: InventoryDocumentStatusCodes.draft },
   });
@@ -128,7 +129,7 @@ function OpenAudit({ auditId, onClosed }: { auditId: string; onClosed: () => voi
   const [isPostConfirmOpen, setIsPostConfirmOpen] = useState(false);
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
   const [isWorking, setIsWorking] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorMessage, setErrorMessage] = useErrorMessage();
   // A scan that failed on the way is sent again with the SAME id, so a lost answer can never count the pieces twice.
   const failedScanReference = useRef<{ key: string; deviceScanId: string }>(undefined);
   const audit = useApiQuery<StockAuditResponse>(ApiEndpoints.inventory.stockAudits.byId(auditId), { query: { includeUnscannedItems } });

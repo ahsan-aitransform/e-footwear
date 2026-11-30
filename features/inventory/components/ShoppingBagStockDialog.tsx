@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useState, type FormEvent } from "react";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
 import { TextInputField } from "@/components/forms/TextInputField";
@@ -23,7 +24,7 @@ export function ShoppingBagStockDialog({ store, isRemoval, onClose, onSaved }: {
   const [quantityText, setQuantityText] = useState("");
   const [note, setNote] = useState("");
   const [isSaving, setIsSaving] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorMessage, setErrorMessage] = useErrorMessage();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

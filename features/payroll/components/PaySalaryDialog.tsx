@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useState, type FormEvent } from "react";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
 import { DateField } from "@/components/forms/DateField";
@@ -45,7 +46,7 @@ export function PaySalaryDialog({
   const [values, setValues] = useState<PaymentFormValues>({ amount: line.outstandingAmount, methodCode: SalaryPaymentMethodCodes.cash, paidOn: todayAsIsoDate(), reference: "" });
   const [errors, setErrors] = useState<PaymentFormErrors>({});
   const [isSaving, setIsSaving] = useState(false);
-  const [message, setMessage] = useState<string>();
+  const [message, setMessage] = useErrorMessage();
 
   const methodOptions: OptionSelectOption[] = salaryPaymentMethodCodeList.map((code) => ({ value: code, label: translateMessage(`payroll.method.${code}`) }));
 

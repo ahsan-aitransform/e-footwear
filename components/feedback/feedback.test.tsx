@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LanguageCodes } from "@/lib/constants/languageCodes";
@@ -84,6 +84,7 @@ describe("ConfirmDialog", () => {
 describe("toasts", () => {
   it("shows a toast, lets the person dismiss it, and removes it by itself after a while", () => {
     vi.useFakeTimers();
+    cleanup(); // this test draws the toasts itself
     render(<ToastProvider><p>app</p></ToastProvider>);
 
     act(() => {

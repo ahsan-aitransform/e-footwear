@@ -172,7 +172,7 @@ describe("price bands", () => {
         if (path === "/price-bands" && request.method === "POST") {
           if (refuse) {
             refuse = false;
-            return { status: 409, body: { title: "A price band with this name already exists." } };
+            return { status: 409, body: { title: "Conflict", detail: "A price band with this name already exists." } };
           }
           return { status: 201, body: { id: "new" } };
         }
@@ -187,7 +187,7 @@ describe("price bands", () => {
     await user.type(within(dialog).getByLabelText(/From price/), "1,250");
     await user.click(within(dialog).getByRole("button", { name: "Save" }));
 
-    expect(await within(dialog).findByText("A price band with this name already exists.")).toBeInTheDocument();
+    expect(await screen.findByText("A price band with this name already exists.")).toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: "Save" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     const posts = requests.filter((request) => request.method === "POST");

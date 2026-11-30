@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { Printer } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { ConfirmDialog } from "@/components/feedback/ConfirmDialog";
@@ -49,7 +50,7 @@ export function TransferWorkPanel({ transferId, mode, onChanged, onClosed }: { t
   const current = transfer.data;
   const failedScanReference = useRef<{ key: string; scanBatchId: string }>(undefined);
   const [isWorking, setIsWorking] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorMessage, setErrorMessage] = useErrorMessage();
   const [confirm, setConfirm] = useState<"dispatch" | "cancel" | "complete">();
 
   const maySend = hasPermission(PermissionCodes.INVOICE.STOCK_TRANSFER.EDIT) && hasPermission(PermissionCodes.RESTRICTED_OPERATIONS.STOCK.TRANSFER_CREATE);

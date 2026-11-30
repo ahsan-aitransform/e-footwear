@@ -2,9 +2,13 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { getSessionSnapshot, initializeSession } from "@/lib/session/sessionStore";
+import { getLanguageSnapshot } from "@/lib/i18n/languageStore";
+import { translateMessageForLanguage } from "@/lib/i18n/translateMessage";
 import { readOfflineScreenData, writeOfflineScreenData } from "@/lib/storage/offlineScreenDataCache";
+import { showErrorToast } from "@/lib/toast/toastStore";
 import type { ApiProblem } from "@/lib/types/apiProblem";
 import { apiRequest } from "../apiRequest";
+import { rememberFailedLoad, retryFailedLoads } from "../loadFailureStore";
 import type { QueryStringParameters } from "../queryString";
 
 export type ApiQueryOptions = {
@@ -35,6 +39,8 @@ type QueryOutcome<TData> = {
   source?: "server" | "cache";
   savedAtIsoTimestamp?: string;
   isOffline: boolean;
+  // The server could not be reached or broke (not a refusal of this particular request).
+  isSystemFailure?: boolean;
 };
 
 type StoredQueryResult<TData> = { requestKey: string; reloadId: number; outcome: QueryOutcome<TData> };
@@ -67,7 +73,7 @@ async function executeQuery<TData>(
       return { data: cached.data, source: "cache", savedAtIsoTimestamp: cached.savedAtIsoTimestamp, isOffline: true };
     }
   }
-  return { problem: result.problem, isOffline: result.kind === "offline" };
+  return { problem: result.problem, isOffline: result.kind === "offline", isSystemFailure: result.kind === "offline" || result.kind === "serverError" };
 }
 
 // Loads data with a GET when the component mounts and whenever the path or query changes.
@@ -93,6 +99,20 @@ export function useApiQuery<TData>(path: string | null, options: ApiQueryOptions
   const hasAnswerForThisRequest = stored !== undefined && stored.requestKey === requestKey;
   const outcome = hasAnswerForThisRequest ? stored.outcome : undefined;
   const status: ApiQueryState<TData>["status"] = !enabled || !outcome ? "loading" : outcome.problem ? "error" : "success";
+
+  // Every failed answer is told to the person, also when the screen shows nothing for it (a dropdown that stays empty). Only a fault of the
+  // connection or the server is worth asking again.
+  const failedOutcome = enabled && outcome?.problem ? outcome : undefined;
+  useEffect(() => {
+    if (!failedOutcome?.problem) return;
+    if (!failedOutcome.isSystemFailure) {
+      showErrorToast(failedOutcome.problem.message);
+      return;
+    }
+    const forget = rememberFailedLoad(refetch);
+    showErrorToast(failedOutcome.problem.message, { label: translateMessageForLanguage(getLanguageSnapshot(), "errors.load.retry"), run: retryFailedLoads });
+    return forget;
+  }, [failedOutcome, refetch]);
 
   return {
     status,

@@ -8,7 +8,7 @@ import {
   JSON_MEDIA_TYPE,
 } from "@/lib/constants/httpHeaders";
 import type { ApiResult } from "./apiResult";
-import { failureKindForStatus, normaliseApiProblem } from "./normaliseApiProblem";
+import { failureKindForResponse, normaliseApiProblem } from "./normaliseApiProblem";
 import { buildQueryString, type QueryStringParameters } from "./queryString";
 
 export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -75,7 +75,7 @@ export async function sendApiRequest<TData = void>(
   return {
     ok: false,
     status: response.status,
-    kind: failureKindForStatus(response.status),
+    kind: failureKindForResponse(response.status, payload),
     problem: normaliseApiProblem(response.status, payload),
   };
 }

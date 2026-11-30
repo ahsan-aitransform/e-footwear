@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { Plus } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
 import { DataGridTable } from "@/components/data/DataGridTable";
@@ -43,9 +44,9 @@ export function PriceBandsPage() {
   const [values, setValues] = useState<PriceBandFormValues>(emptyForm);
   const [errors, setErrors] = useState<PriceBandFormErrors>({});
   const [isSaving, setIsSaving] = useState(false);
-  const [dialogMessage, setDialogMessage] = useState<string>();
+  const [dialogMessage, setDialogMessage] = useErrorMessage();
   const [toDelete, setToDelete] = useState<PriceBandResponse | null>(null);
-  const [pageMessage, setPageMessage] = useState<string>();
+  const [pageMessage, setPageMessage] = useErrorMessage();
 
   function openDialog(band: PriceBandResponse | "new") {
     setEditing(band);

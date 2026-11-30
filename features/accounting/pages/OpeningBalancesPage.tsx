@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useMemo, useState } from "react";
 import { FormResultNotice, InlineNotice } from "@/components/feedback/InlineNotice";
 import { LoadingIndicator } from "@/components/feedback/LoadingIndicator";
@@ -54,7 +55,7 @@ export function OpeningBalancesPage() {
   const [entryDate, setEntryDate] = useState(todayAsIsoDate);
   const [rows, setRows] = useState<OpeningBalanceEditableRow[]>([]);
   const [filterText, setFilterText] = useState("");
-  const [message, setMessage] = useState<string>();
+  const [message, setMessage] = useErrorMessage();
 
   const stores = useApiQuery<StoreSummaryResponse[]>(ApiEndpoints.stores.listAccessibleStores);
   const storeId = chosenStoreId || workingStoreId || stores.data?.[0]?.id || "";

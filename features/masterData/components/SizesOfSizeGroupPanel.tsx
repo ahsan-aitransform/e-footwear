@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
@@ -25,7 +26,7 @@ export function SizesOfSizeGroupPanel() {
   const { hasPermission } = usePermissions();
   const [sizeGroupId, setSizeGroupId] = useState("");
   const [sizeCode, setSizeCode] = useState("");
-  const [message, setMessage] = useState<string>();
+  const [message, setMessage] = useErrorMessage();
 
   const groups = useApiQuery<MasterListOptionResponse[]>(ApiEndpoints.masterData.optionsOfList(ApiEndpoints.masterData.sizeGroups));
   const sizes = useApiQuery<SizeResponse[]>(sizeGroupId ? ApiEndpoints.masterData.sizesOfSizeGroup(sizeGroupId) : "", {

@@ -2,7 +2,6 @@
 
 import { Building2, ChevronRight, Store as StoreIcon } from "lucide-react";
 import { useState } from "react";
-import { InlineNotice } from "@/components/feedback/InlineNotice";
 import { LoadingIndicator } from "@/components/feedback/LoadingIndicator";
 import { StatusBadge } from "@/components/feedback/StatusBadge";
 import { ToneBadge } from "@/components/feedback/ToneBadge";
@@ -24,11 +23,7 @@ export function CompanyDirectoryTree() {
   const companies = useApiQuery<CompanySummaryResponse[]>(ApiEndpoints.platformCompanies.list);
 
   if (companies.status === "error") {
-    return (
-      <InlineNotice>
-        {companies.isOffline ? translateMessage("platform.directory.needsConnection") : companies.problem?.message}
-      </InlineNotice>
-    );
+    return null;
   }
   if (companies.status === "loading") return <LoadingIndicator />;
   if (!companies.data || companies.data.length === 0) {
@@ -74,7 +69,6 @@ function CompanyNode({ company }: { company: CompanySummaryResponse }) {
 
       <CollapsibleContent>
         <div className="space-y-3 border-t bg-muted/30 px-4 py-4">
-          {failed && <InlineNotice>{failed.problem?.message ?? translateMessage("platform.directory.loadFailed")}</InlineNotice>}
           {!failed && !isLoaded && <LoadingIndicator />}
 
           {isLoaded && (

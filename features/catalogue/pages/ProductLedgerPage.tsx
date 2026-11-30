@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useMemo, useState, type FormEvent } from "react";
 import { DataGridTable } from "@/components/data/DataGridTable";
 import type { DataGridColumn } from "@/components/data/dataGridTypes";
@@ -46,7 +47,7 @@ export function ProductLedgerPage() {
   const [toDate, setToDate] = useState(todayAsIsoDate);
   const [isDetail, setIsDetail] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorMessage, setErrorMessage] = useErrorMessage();
   const [ledger, setLedger] = useState<ProductLedgerResponse | null>(null);
   const mayPrint = hasPermission(PermissionCodes.PRODUCTS.PRODUCT_LEDGER.PRINT);
   const mayExport = hasPermission(PermissionCodes.PRODUCTS.PRODUCT_LEDGER.EXPORT);

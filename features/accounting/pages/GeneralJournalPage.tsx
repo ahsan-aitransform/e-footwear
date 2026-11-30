@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useState, type FormEvent } from "react";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
@@ -40,7 +41,7 @@ export function GeneralJournalPage() {
   const [isDetailed, setIsDetailed] = useState(true);
   const [submitted, setSubmitted] = useState<JournalFilters | null>(null);
   const [pageNumber, setPageNumber] = useState(1);
-  const [message, setMessage] = useState<string>();
+  const [message, setMessage] = useErrorMessage();
 
   const journal = useApiQuery<GeneralJournalResponse>(ApiEndpoints.accountReports.generalJournal, {
     query: submitted

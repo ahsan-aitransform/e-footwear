@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useState, type FormEvent } from "react";
 import { FormResultNotice, InlineNotice } from "@/components/feedback/InlineNotice";
 import { FormField } from "@/components/forms/FormField";
@@ -31,7 +32,7 @@ export function CreateUserForm({
   onCreated: () => void;
 }) {
   const { translateMessage } = useTranslation();
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorMessage, setErrorMessage] = useErrorMessage();
   const [successMessage, setSuccessMessage] = useState<string>();
   const [fieldErrorMessages, setFieldErrorMessages] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);

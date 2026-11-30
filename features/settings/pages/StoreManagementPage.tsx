@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/feedback/ConfirmDialog";
 import { InlineNotice } from "@/components/feedback/InlineNotice";
@@ -36,7 +37,7 @@ export function StoreManagementPage() {
   const [editingStore, setEditingStore] = useState<StoreDetailResponse>();
   const [storeToDeactivate, setStoreToDeactivate] = useState<StoreDetailResponse>();
   const [isChanging, setIsChanging] = useState(false);
-  const [actionErrorMessage, setActionErrorMessage] = useState<string>();
+  const [actionErrorMessage, setActionErrorMessage] = useErrorMessage();
 
   function reload() {
     stores.refetch();

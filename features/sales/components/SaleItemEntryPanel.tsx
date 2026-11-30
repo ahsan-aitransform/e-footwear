@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { Plus } from "lucide-react";
 import { useEffect, useState, type KeyboardEvent, type RefObject } from "react";
 import { InlineNotice } from "@/components/feedback/InlineNotice";
@@ -73,7 +74,7 @@ export function SaleItemEntryPanel({
   const [isManual, setIsManual] = useState(false);
   const [searchText, setSearchText] = useState("");
   const [pending, setPending] = useState<PendingEntry | null>(null);
-  const [message, setMessage] = useState<string>();
+  const [message, setMessage] = useErrorMessage();
   const { sizes, resolveBarcode } = useSizesOfProductCode();
   const [pictureUrl, setPictureUrl] = useState<string | null>(null);
 

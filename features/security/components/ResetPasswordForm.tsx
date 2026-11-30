@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
@@ -23,7 +24,7 @@ export function ResetPasswordForm() {
   const [newPassword, setNewPassword] = useState("");
   const [repeatedPassword, setRepeatedPassword] = useState("");
   const [fieldErrorMessages, setFieldErrorMessages] = useState<Record<string, string>>({});
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorMessage, setErrorMessage] = useErrorMessage();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {

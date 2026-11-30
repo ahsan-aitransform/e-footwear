@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useMemo, useState } from "react";
 import { ServerPaginatedDataGrid } from "@/components/data/ServerPaginatedDataGrid";
 import type { DataGridColumn } from "@/components/data/dataGridTypes";
@@ -28,7 +29,7 @@ export function PromotionConflictsPage() {
   const { translateMessage } = useTranslation();
   const [storeId, setStoreId] = useState("");
   const [refreshCounter, setRefreshCounter] = useState(0);
-  const [message, setMessage] = useState<string>();
+  const [message, setMessage] = useErrorMessage();
   const filters = useMemo(() => ({ storeId }), [storeId]);
 
   async function choose(conflict: PromotionConflictResponse, ruleId: string) {

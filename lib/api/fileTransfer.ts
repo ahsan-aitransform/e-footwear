@@ -5,7 +5,7 @@ import { BEARER_AUTHENTICATION_SCHEME, HttpHeaderNames, JSON_MEDIA_TYPE } from "
 import { getSelectedStoreIdSnapshot } from "@/lib/session/selectedStoreStore";
 import { getSessionSnapshot, handleServerRefusedSession, initializeSession } from "@/lib/session/sessionStore";
 import type { ApiResult } from "./apiResult";
-import { failureKindForStatus, normaliseApiProblem } from "./normaliseApiProblem";
+import { failureKindForResponse, normaliseApiProblem } from "./normaliseApiProblem";
 
 const MULTIPART_FILE_FIELD_NAME = "file";
 
@@ -43,7 +43,7 @@ export async function uploadApiFile<TData = void>(path: string, file: File, meth
   }
   if (response.ok) return { ok: true, status: response.status, data: payload as TData };
 
-  const kind = failureKindForStatus(response.status);
+  const kind = failureKindForResponse(response.status, payload);
   if (kind === "unauthorized" && hasToken) await handleServerRefusedSession();
   return { ok: false, status: response.status, kind, problem: normaliseApiProblem(response.status, payload) };
 }

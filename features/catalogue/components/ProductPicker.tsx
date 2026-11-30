@@ -69,7 +69,6 @@ export function ProductPicker({
           {isOpen && search.isReady && (
             <ul role="listbox" className="absolute start-0 top-full z-50 mt-1 max-h-60 w-full overflow-auto rounded-lg border bg-popover py-1 text-sm text-popover-foreground shadow-md">
               {suggestions.status === "loading" && <li className="px-3 py-2 text-muted-foreground">{translateMessage("common.loading")}</li>}
-              {suggestions.status === "error" && <li className="px-3 py-2 text-destructive">{suggestions.problem?.message}</li>}
               {suggestions.status === "success" && products.length === 0 && <li className="px-3 py-2 text-muted-foreground">{translateMessage("searchableSelect.noResults")}</li>}
               {products.map((product) => (
                 <li

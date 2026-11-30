@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useState, type FormEvent } from "react";
 import { DataGridTable } from "@/components/data/DataGridTable";
 import type { DataGridColumn } from "@/components/data/dataGridTypes";
@@ -48,7 +49,7 @@ export function DevicesPage() {
   const [label, setLabel] = useState("");
   const [storeId, setStoreId] = useState("");
   const [fieldErrorMessages, setFieldErrorMessages] = useState<Record<string, string>>({});
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorMessage, setErrorMessage] = useErrorMessage();
   const [issuedToken, setIssuedToken] = useState<RegisteredDeviceResponse>();
   const [deviceToRevoke, setDeviceToRevoke] = useState<DeviceResponse>();
   const [revokeReason, setRevokeReason] = useState("");

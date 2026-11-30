@@ -1,16 +1,22 @@
-import type { ReactNode } from "react";
+import { isValidElement, type ReactNode } from "react";
+import { ErrorToast } from "./ErrorToast";
 import { toneNoticeClassNames, ToneNames, type ToneName } from "@/lib/design/semanticTones";
 import { cn } from "@/lib/utils";
 
 const iconCharacterByTone: Partial<Record<ToneName, string>> = {
-  danger: "!",
   warning: "!",
   success: "✓",
   info: "i",
 };
 
-// A message box inside a screen or form. Danger and warning notices are announced to screen readers at once
-// (role="alert"); the others politely (role="status").
+function textOfNode(node: ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(textOfNode).filter(Boolean).join(node.some((child) => isValidElement(child)) ? "\n" : "");
+  return isValidElement<{ children?: ReactNode }>(node) ? textOfNode(node.props.children) : "";
+}
+
+// A message of a screen or form. An error (the danger tone, which is the default) is shown as a toast. The other tones are a box inside the
+// screen: a warning is announced to screen readers at once (role="alert"), the others politely (role="status").
 export function InlineNotice({
   tone = ToneNames.danger,
   children,
@@ -20,7 +26,8 @@ export function InlineNotice({
   children: ReactNode;
   className?: string;
 }) {
-  const isUrgent = tone === ToneNames.danger || tone === ToneNames.warning;
+  if (tone === ToneNames.danger) return <ErrorToast message={textOfNode(children)} />;
+  const isUrgent = tone === ToneNames.warning;
   return (
     <p
       role={isUrgent ? "alert" : "status"}

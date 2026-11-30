@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { ServerPaginatedDataGrid } from "@/components/data/ServerPaginatedDataGrid";
@@ -85,7 +86,7 @@ export function ProductVariantListPage({ mode, isEmbedded = false }: Readonly<{ 
   const [alsoRestorePrice, setAlsoRestorePrice] = useState(false);
   const [isConfirmingApply, setIsConfirmingApply] = useState(false);
   const [isApplying, setIsApplying] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorMessage, setErrorMessage] = useErrorMessage();
   const [resultMessage, setResultMessage] = useState<string>();
 
   const lookups = useCatalogueLookups(filter.departmentId);

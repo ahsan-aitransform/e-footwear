@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useMemo, useRef, useState } from "react";
 import { ServerPaginatedDataGrid } from "@/components/data/ServerPaginatedDataGrid";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
@@ -41,7 +42,7 @@ export function ProductClaimPage() {
   const [note, setNote] = useState("");
   const [claimDate, setClaimDate] = useState(todayAsIsoDate());
   const [isSaving, setIsSaving] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorMessage, setErrorMessage] = useErrorMessage();
   const [gridVersion, setGridVersion] = useState(0);
   const mayAdd = hasPermission(PermissionCodes.PRODUCTS.PRODUCT_CLAIM.ADD) && hasPermission(PermissionCodes.RESTRICTED_OPERATIONS.STOCK.CLAIM_REQUEST);
 

@@ -2,7 +2,6 @@
 
 import { X } from "lucide-react";
 import { useMemo } from "react";
-import { InlineNotice } from "@/components/feedback/InlineNotice";
 import { FormField } from "@/components/forms/FormField";
 import { SearchableSelect, type SearchableSelectOption } from "@/components/forms/SearchableSelect";
 import { Button } from "@/components/ui/button";
@@ -51,7 +50,6 @@ export function CommissionPlanMembersField({
           />
         )}
       </FormField>
-      {staff.status === "error" && <InlineNotice>{translateMessage("commissions.planForm.membersLoadFailed")}</InlineNotice>}
       {memberStaffIds.length === 0 ? (
         <p className="text-sm text-muted-foreground">{translateMessage("commissions.planForm.noMembers")}</p>
       ) : (

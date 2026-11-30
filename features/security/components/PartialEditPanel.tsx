@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useState } from "react";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
 import { SectionCard } from "@/components/layout/SectionCard";
@@ -54,7 +55,7 @@ export function PartialEditPanel({
   const [isBlocked, setIsBlocked] = useState(user.status === "DISABLED");
   const [editedCodes, setEditedCodes] = useState<ReadonlySet<string> | undefined>();
   const [isSaving, setIsSaving] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorMessage, setErrorMessage] = useErrorMessage();
   const [successMessage, setSuccessMessage] = useState<string>();
 
   const catalog = catalogQuery.data;

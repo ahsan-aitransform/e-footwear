@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useState, type FormEvent } from "react";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { FormResultNotice, InlineNotice } from "@/components/feedback/InlineNotice";
@@ -35,7 +36,7 @@ export function StaffSalaryReportPage() {
   const [fromMonth, setFromMonth] = useState<SalaryMonth>(() => currentSalaryMonth());
   const [toMonth, setToMonth] = useState<SalaryMonth>(() => currentSalaryMonth());
   const [submitted, setSubmitted] = useState<SubmittedFilters | null>(null);
-  const [message, setMessage] = useState<string>();
+  const [message, setMessage] = useErrorMessage();
 
   const report = useApiQuery<StaffSalaryReportResponse>(ApiEndpoints.payroll.staffSalaryReport, { query: submitted ?? {}, enabled: submitted !== null });
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -39,7 +40,7 @@ export function UsersAccountPage() {
   const [partialEditUser, setPartialEditUser] = useState<UserListItemResponse>();
   const [userToDelete, setUserToDelete] = useState<UserListItemResponse>();
   const [isDeleting, setIsDeleting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorMessage, setErrorMessage] = useErrorMessage();
 
   const text = searchText.trim().toLowerCase();
   const visibleUsers = (usersQuery.data ?? []).filter(

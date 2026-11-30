@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { InlineNotice } from "@/components/feedback/InlineNotice";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -34,7 +33,6 @@ export function PromotionCategoryCheckboxes({
   return (
     <div className="space-y-2">
       <Input type="search" value={searchText} onChange={(event) => setSearchText(event.target.value)} placeholder={translateMessage("promotions.ruleForm.categoriesSearch")} aria-label={translateMessage("promotions.ruleForm.categoriesSearch")} />
-      {categories.status === "error" && <InlineNotice>{translateMessage("promotions.ruleForm.categoriesLoadFailed")}</InlineNotice>}
       <ul className="max-h-48 space-y-2 overflow-y-auto rounded-md border p-3">
         {visibleCategories.map((category) => {
           const id = `promotion-category-${category.categoryId}`;

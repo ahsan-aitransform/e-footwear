@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useState, type FormEvent } from "react";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
 import { FormField } from "@/components/forms/FormField";
@@ -33,7 +34,7 @@ export function SalaryTermsForm({
   const [values, setValues] = useState<SalaryTermsFormValues>({ baseSalary: detail.profile.baseSalary, payFrequencyCode: detail.profile.payFrequencyCode });
   const [errors, setErrors] = useState<SalaryTermsFormErrors>({});
   const [isSaving, setIsSaving] = useState(false);
-  const [message, setMessage] = useState<string>();
+  const [message, setMessage] = useErrorMessage();
 
   const frequencyOptions: OptionSelectOption[] = payFrequencyCodeList.map((code) => ({ value: code, label: translateMessage(`humanResources.payFrequency.${code}`) }));
 

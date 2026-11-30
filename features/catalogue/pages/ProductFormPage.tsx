@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type KeyboardEvent } from "react";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
@@ -68,7 +69,7 @@ export function ProductFormPage({ productId }: { productId?: string }) {
   const [values, setValues] = useState<ProductFormValues>(createEmptyProductForm);
   const [errors, setErrors] = useState<ProductFormErrors>({});
   const [rowErrors, setRowErrors] = useState<ProductVariantRowErrors>({});
-  const [message, setMessage] = useState<string>();
+  const [message, setMessage] = useErrorMessage();
   const [loadedProduct, setLoadedProduct] = useState<ProductDetailResponse | null>(null);
   const [activeTab, setActiveTab] = useState<string>(TAB_BASIC_INFORMATION);
 

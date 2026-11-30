@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { ServerPaginatedDataGrid } from "@/components/data/ServerPaginatedDataGrid";
@@ -71,7 +72,7 @@ export function ViewVoucherPage() {
   const [descriptionDraft, setDescriptionDraft] = useState<{ voucherId: string; text: string }>();
   const [voidReason, setVoidReason] = useState("");
   const [isVoidDialogOpen, setIsVoidDialogOpen] = useState(false);
-  const [message, setMessage] = useState<string>();
+  const [message, setMessage] = useErrorMessage();
 
   const voucherQuery = useApiQuery<VoucherResponse>(
     loadTarget?.kind === "id" ? ApiEndpoints.vouchers.byId(loadTarget.voucherId) : ApiEndpoints.vouchers.byNumber,

@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useState, type FormEvent } from "react";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
 import { DateField, isValidIsoDate } from "@/components/forms/DateField";
@@ -26,7 +27,7 @@ export function ApproveCommissionsDialog({ onClose, onApproved }: { onClose: () 
   const [fromDate, setFromDate] = useState(firstDayOfCurrentMonthAsIsoDate);
   const [toDate, setToDate] = useState(todayAsIsoDate);
   const [isSaving, setIsSaving] = useState(false);
-  const [message, setMessage] = useState<string>();
+  const [message, setMessage] = useErrorMessage();
   const [storeMessage, setStoreMessage] = useState<string>();
 
   const storeOptions: OptionSelectOption[] = stores.filter((store) => !store.isHeadOffice).map((store) => ({ value: store.id, label: store.name }));

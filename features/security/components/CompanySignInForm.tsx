@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { FormResultNotice, InlineNotice } from "@/components/feedback/InlineNotice";
@@ -20,7 +21,7 @@ export function CompanySignInForm() {
   const router = useRouter();
   const searchParameters = useSearchParams();
   const { translateMessage } = useTranslation();
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorMessage, setErrorMessage] = useErrorMessage();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {

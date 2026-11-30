@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { ConfirmDialog } from "@/components/feedback/ConfirmDialog";
@@ -37,7 +38,7 @@ export function UserAccountActionsPanel({
   const router = useRouter();
   const [temporaryPassword, setTemporaryPassword] = useState("");
   const [passwordErrorMessage, setPasswordErrorMessage] = useState<string>();
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorMessage, setErrorMessage] = useErrorMessage();
   const [successMessage, setSuccessMessage] = useState<string>();
   const [issuedToken, setIssuedToken] = useState<IssuedPasswordResetTokenResponse>();
   const [isBusy, setIsBusy] = useState(false);

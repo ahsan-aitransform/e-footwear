@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
@@ -78,7 +79,7 @@ export function VoucherEntryPage({ voucherTypeCode }: { voucherTypeCode: Voucher
 
   const [form, setForm] = useState<VoucherFormState>(() => createEmptyVoucherForm(voucherTypeCode, "", todayAsIsoDate()));
   const [errors, setErrors] = useState<VoucherFormErrors>({});
-  const [message, setMessage] = useState<string>();
+  const [message, setMessage] = useErrorMessage();
   const [clientTransactionId, setClientTransactionId] = useState(createClientTransactionId);
   const [savedVoucher, setSavedVoucher] = useState<VoucherResponse>();
   const [printAfterSaving, setPrintAfterSaving] = useState(false);

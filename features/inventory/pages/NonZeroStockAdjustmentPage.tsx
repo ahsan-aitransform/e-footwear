@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { Upload } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { ServerPaginatedDataGrid } from "@/components/data/ServerPaginatedDataGrid";
@@ -44,7 +45,7 @@ export function NonZeroStockAdjustmentPage() {
   const [description, setDescription] = useState("");
   const [gridVersion, setGridVersion] = useState(0);
   const [isWorking, setIsWorking] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorMessage, setErrorMessage] = useErrorMessage();
   const [problems, setProblems] = useState<StockCountFilePreviewResponse["problems"]>([]);
 
   const mayUpdate = hasPermission(PermissionCodes.INVOICE.STOCK_ADJUSTMENT_NON_ZERO_STOCK.EDIT) && hasPermission(PermissionCodes.RESTRICTED_OPERATIONS.STOCK.STOCK_ADJUST);

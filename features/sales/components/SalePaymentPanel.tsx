@@ -150,7 +150,7 @@ export function SalePaymentPanel({
         <Figure label={translateMessage("sales.payment.cashReturn")} amount={split.changeAmount} isStrong />
         <Figure label={translateMessage("sales.payment.balance")} amount={split.outstandingAmount} />
       </dl>
-      {!split.isChangeCoveredByCash && <InlineNotice tone={ToneNames.danger}>{translateMessage("sales.payment.changeNeedsCash")}</InlineNotice>}
+      {!split.isChangeCoveredByCash && <InlineNotice tone={ToneNames.warning}>{translateMessage("sales.payment.changeNeedsCash")}</InlineNotice>}
     </div>
   );
 }

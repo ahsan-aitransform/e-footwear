@@ -1,5 +1,6 @@
 "use client";
 
+import { ToneNames } from "@/lib/design/semanticTones";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { InlineNotice } from "@/components/feedback/InlineNotice";
@@ -58,12 +59,7 @@ export function PlatformCompanyDetailPage() {
       <PageHeader title={translateMessage("platform.companyDetail.title")} subtitle={translateMessage("platform.companyDetail.subtitle")} />
 
       {isValidCompanyId && <CompanySubscriptionPanel companyId={companyId} />}
-      {!isValidCompanyId && <InlineNotice>{translateMessage("platform.directory.loadFailed")}</InlineNotice>}
-      {failed && (
-        <InlineNotice>
-          {failed.isOffline ? translateMessage("errors.platformNeedsConnection") : failed.problem?.message}
-        </InlineNotice>
-      )}
+      {!isValidCompanyId && <InlineNotice tone={ToneNames.warning}>{translateMessage("platform.directory.loadFailed")}</InlineNotice>}
       {isWaiting && <LoadingIndicator />}
 
       {isLoaded && stores.data && users.data && creationOptions.data && (

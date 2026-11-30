@@ -101,10 +101,23 @@ describe("sendApiRequest", () => {
     expect(await sendApiRequest("/x")).toMatchObject({ ok: false, status, kind });
   });
 
-  it("falls back to a generic message when the error has no body", async () => {
+  it("treats a gateway answer with no problem details as the server not being reached", async () => {
     installFetchMock(() => ({ status: 500 }));
     const result = await sendApiRequest("/x");
-    expect(result).toMatchObject({ ok: false, problem: { message: "Something went wrong.", errorCode: null, fieldErrorMessages: {} } });
+    expect(result).toMatchObject({ ok: false, kind: "offline", problem: { message: "Cannot reach the server. Check your connection and try again.", errorCode: null, fieldErrorMessages: {} } });
+  });
+
+  it.each([
+    [500, {}, "Something went wrong on our side. Please try again."],
+    [500, { title: "Server error", errorCode: "INTERNAL_SERVER_ERROR", correlationId: "abcdef1234567890" }, "Something went wrong on our side. Please try again. If it happens again, share the reference number with support. (Reference: abcdef12)"],
+    [403, { title: "Forbidden" }, "You are not allowed to do this. Ask the company owner if you need access."],
+    [422, { detail: "the sale needs a date", errorCode: "DATABASE_RULE_VIOLATION" }, "The sale needs a date."],
+    [409, { errorCode: "DATABASE_UNIQUE_VIOLATION" }, "This already exists. Use a different name, code or number."],
+    [409, { detail: "The barcode B1 is already used by another product.", errorCode: "DATABASE_UNIQUE_VIOLATION" }, "The barcode B1 is already used by another product."],
+    [400, { title: "One or more validation errors occurred.", errors: { "Lines[0].UnitPrice": ["This value is not valid."] } }, "Some of the information is not valid. Unit price (1): This value is not valid."],
+  ])("words HTTP %i %j for a person", async (status, body, message) => {
+    installFetchMock(() => ({ status, body }));
+    expect(await sendApiRequest("/x")).toMatchObject({ ok: false, problem: { message } });
   });
 
   it("reports a request that never reached the server as offline (status 0)", async () => {
@@ -113,7 +126,7 @@ describe("sendApiRequest", () => {
       ok: false,
       status: 0,
       kind: "offline",
-      problem: { message: "No connection to the server." },
+      problem: { message: "Cannot reach the server. Check your connection and try again." },
     });
   });
 

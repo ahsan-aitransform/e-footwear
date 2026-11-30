@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
@@ -77,7 +78,7 @@ export function ContactFormPage({ config, contactId }: { config: ContactScreenCo
   const text = (suffix: string) => translateMessage(`${prefix}.${suffix}` as MessageKey);
   const [values, setValues] = useState<ContactFormValues>(() => createEmptyContactForm(todayAsIsoDate()));
   const [errors, setErrors] = useState<ContactFormErrors>({});
-  const [message, setMessage] = useState<string>();
+  const [message, setMessage] = useErrorMessage();
   const [loadedContact, setLoadedContact] = useState<ContactDetailResponse | null>(null);
 
   const isEditing = contactId !== undefined;

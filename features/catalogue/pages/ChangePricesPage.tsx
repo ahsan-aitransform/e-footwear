@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useMemo, useRef, useState } from "react";
 import type { DataGridColumn } from "@/components/data/dataGridTypes";
 import { ConfirmDialog } from "@/components/feedback/ConfirmDialog";
@@ -66,7 +67,7 @@ export function ChangePricesPage({ mode, isEmbedded = false }: Readonly<{ mode: 
   const [isConfirming, setIsConfirming] = useState(false);
   const [isApplying, setIsApplying] = useState(false);
   const [refreshCounter, setRefreshCounter] = useState(0);
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorMessage, setErrorMessage] = useErrorMessage();
   const [resultMessage, setResultMessage] = useState<string>();
   // The same id is sent again when an apply is retried, so a lost answer cannot change prices twice.
   const transactionIdReference = useRef<string | null>(null);

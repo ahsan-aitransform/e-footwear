@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { Search } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { InlineNotice } from "@/components/feedback/InlineNotice";
@@ -28,7 +29,7 @@ export function InventoryItemPicker({
   const { translateMessage } = useTranslation();
   const [text, setText] = useState("");
   const [results, setResults] = useState<InventoryItemResponse[]>([]);
-  const [message, setMessage] = useState<string>();
+  const [message, setMessage] = useErrorMessage();
   const [isBusy, setIsBusy] = useState(false);
   const { sizes, resolveBarcode, clearSizes } = useSizesOfProductCode();
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useState, type FormEvent } from "react";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
 import { DateField } from "@/components/forms/DateField";
@@ -89,7 +90,7 @@ export function CommissionPlanDialog({
   const [values, setValues] = useState<CommissionPlanFormValues>(() => valuesOfPlan(plan));
   const [errors, setErrors] = useState<CommissionPlanFormErrors>({});
   const [isSaving, setIsSaving] = useState(false);
-  const [message, setMessage] = useState<string>();
+  const [message, setMessage] = useErrorMessage();
 
   const isPercentage = values.calculationTypeCode === CommissionCalculationTypeCodes.percent;
   const isManagerPlan = values.appliesToCode === CommissionPlanAppliesToCodes.manager;

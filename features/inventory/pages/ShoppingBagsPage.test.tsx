@@ -68,7 +68,7 @@ describe("Shopping Bags screen", () => {
     await user.type(within(dialog).getByLabelText(/Number of bags/), "2");
     await user.click(within(dialog).getByRole("button", { name: "Remove bags" }));
 
-    expect(await within(dialog).findByText("Say why the bags are removed.")).toBeInTheDocument();
+    expect(await screen.findByText("Say why the bags are removed.")).toBeInTheDocument();
     expect(requests.some((request) => request.method === "POST")).toBe(false);
   });
 });

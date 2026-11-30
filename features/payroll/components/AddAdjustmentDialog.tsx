@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useState, type FormEvent } from "react";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
 import { FormField } from "@/components/forms/FormField";
@@ -42,7 +43,7 @@ export function AddAdjustmentDialog({
   const [values, setValues] = useState<AdjustmentFormValues>({ adjustmentTypeCode: PayrollAdjustmentTypeCodes.incentive, amount: null, reason: "" });
   const [errors, setErrors] = useState<AdjustmentFormErrors>({});
   const [isSaving, setIsSaving] = useState(false);
-  const [message, setMessage] = useState<string>();
+  const [message, setMessage] = useErrorMessage();
 
   const typeOptions: OptionSelectOption[] = payrollAdjustmentTypeCodeList.map((code) => ({ value: code, label: translateMessage(`payroll.adjustmentType.${code}`) }));
 

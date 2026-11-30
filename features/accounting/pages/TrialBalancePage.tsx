@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useState, type FormEvent } from "react";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { FormResultNotice, InlineNotice } from "@/components/feedback/InlineNotice";
@@ -36,7 +37,7 @@ export function TrialBalancePage({ isDetailed }: { isDetailed: boolean }) {
   const [storeId, setStoreId] = useState("");
   const [includeZeroBalances, setIncludeZeroBalances] = useState(false);
   const [submitted, setSubmitted] = useState<TrialBalanceFilters | null>(null);
-  const [message, setMessage] = useState<string>();
+  const [message, setMessage] = useErrorMessage();
 
   const report = useApiQuery<TrialBalanceResponse>(
     isDetailed ? ApiEndpoints.accountReports.detailTrialBalance : ApiEndpoints.accountReports.trialBalance,
@@ -82,7 +83,7 @@ export function TrialBalancePage({ isDetailed }: { isDetailed: boolean }) {
             </PermissionGate>
           </div>
           <PrintedReportHeading title={translateMessage("accounting.reports.trial.printTitle", { date: report.data.asOfDate })} />
-          <InlineNotice tone={report.data.isBalanced ? ToneNames.success : ToneNames.danger}>
+          <InlineNotice tone={report.data.isBalanced ? ToneNames.success : ToneNames.warning}>
             {translateMessage(report.data.isBalanced ? "accounting.reports.trial.balanced" : "accounting.reports.trial.notBalanced")}
           </InlineNotice>
           {report.data.rows.length === 0 ? (

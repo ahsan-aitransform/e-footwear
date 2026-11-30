@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
@@ -21,7 +22,7 @@ const STORE_CODE_MAXIMUM_LENGTH = 20;
 export function CreateCompanyForm() {
   const router = useRouter();
   const { translateMessage } = useTranslation();
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorMessage, setErrorMessage] = useErrorMessage();
   const [fieldErrorMessages, setFieldErrorMessages] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 

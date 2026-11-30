@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { FormResultNotice, InlineNotice } from "@/components/feedback/InlineNotice";
@@ -76,7 +77,7 @@ export function UserEditorForm({
   const [selectedPermissionCodes, setSelectedPermissionCodes] = useState<ReadonlySet<string>>(new Set(currentPermissionCodes));
   const [hasChosenPermissions, setHasChosenPermissions] = useState(false);
   const [quickActionCodes, setQuickActionCodes] = useState<string[]>([...currentQuickActionCodes]);
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorMessage, setErrorMessage] = useErrorMessage();
   const [successMessage, setSuccessMessage] = useState<string>();
   const [fieldErrorMessages, setFieldErrorMessages] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);

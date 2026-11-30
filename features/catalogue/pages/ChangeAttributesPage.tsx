@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useMemo, useRef, useState } from "react";
 import { ServerPaginatedDataGrid } from "@/components/data/ServerPaginatedDataGrid";
 import type { DataGridColumn } from "@/components/data/dataGridTypes";
@@ -51,7 +52,7 @@ export function ChangeAttributesPage() {
   const [isConfirming, setIsConfirming] = useState(false);
   const [isApplying, setIsApplying] = useState(false);
   const [refreshCounter, setRefreshCounter] = useState(0);
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorMessage, setErrorMessage] = useErrorMessage();
   const [resultMessage, setResultMessage] = useState<string>();
   const transactionIdReference = useRef<string | null>(null);
 

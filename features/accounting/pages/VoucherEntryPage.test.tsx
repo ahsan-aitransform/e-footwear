@@ -179,7 +179,7 @@ describe("payment voucher entry screen", () => {
     await fillValidPayment(user);
 
     await user.click(screen.getByRole("button", { name: "Save" }));
-    expect(await screen.findByText(/accounting period containing 2026-11-20 is closed/)).toBeInTheDocument();
+    expect(await screen.findByText(/Accounting period containing 2026-11-20 is closed/)).toBeInTheDocument();
     expect(screen.getByDisplayValue("60,000")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Save" }));

@@ -3,7 +3,7 @@
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { EmptyState } from "@/components/feedback/EmptyState";
-import { InlineNotice } from "@/components/feedback/InlineNotice";
+import { ErrorToast } from "@/components/feedback/ErrorToast";
 import { TableSkeleton } from "@/components/feedback/Skeletons";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -124,7 +124,14 @@ export function DataGridTable<TRow>({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rows, columns, clientSort, isClientSorted]);
 
-  if (errorMessage) return <div className="p-5"><InlineNotice>{errorMessage}</InlineNotice></div>;
+  if (errorMessage) {
+    return (
+      <>
+        <ErrorToast message={errorMessage} />
+        <EmptyState title={translateMessage("dataGrid.loadFailed")} />
+      </>
+    );
+  }
   if (isLoading) return <TableSkeleton rowCount={skeletonRowCount} columnCount={Math.max(columns.length, 2)} />;
   if (rows.length === 0) return <EmptyState title={emptyTitle} text={emptyText} />;
 

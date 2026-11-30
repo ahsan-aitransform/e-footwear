@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useMemo, useState } from "react";
 import { ServerPaginatedDataGrid } from "@/components/data/ServerPaginatedDataGrid";
 import type { DataGridColumn } from "@/components/data/dataGridTypes";
@@ -45,7 +46,7 @@ export function TransferDiscrepanciesPage() {
   const [decision, setDecision] = useState<TransferLossDecisionCode>(TransferLossDecisionCodes.found);
   const [bearerCode, setBearerCode] = useState<TransferLossBearerCode | "">("");
   const [isWorking, setIsWorking] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorMessage, setErrorMessage] = useErrorMessage();
   const mayDecide = hasPermission(PermissionCodes.INVENTORY.TRANSFER_DISCREPANCIES.APPROVE) && hasPermission(PermissionCodes.RESTRICTED_OPERATIONS.STOCK.TRANSFER_LOSS_DECIDE);
 
   const bearerOptions = useMemo(

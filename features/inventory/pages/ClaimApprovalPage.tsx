@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useMemo, useState } from "react";
 import { ServerPaginatedDataGrid } from "@/components/data/ServerPaginatedDataGrid";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
@@ -34,7 +35,7 @@ export function ClaimApprovalPage() {
   const [selectedKeys, setSelectedKeys] = useState<ReadonlySet<string>>(new Set());
   const [gridVersion, setGridVersion] = useState(0);
   const [isWorking, setIsWorking] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorMessage, setErrorMessage] = useErrorMessage();
   const [isRejectOpen, setIsRejectOpen] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
   const mayDecide = hasPermission(PermissionCodes.PRODUCTS.CLAIM_APPROVAL.APPROVE) && hasPermission(PermissionCodes.RESTRICTED_OPERATIONS.STOCK.CLAIM_APPROVE);

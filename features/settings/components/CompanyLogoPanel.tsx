@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useEffect, useState, type ChangeEvent } from "react";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
 import { SectionCard } from "@/components/layout/SectionCard";
@@ -20,7 +21,7 @@ export function CompanyLogoPanel({ canEdit }: { canEdit: boolean }) {
   const attachmentId = logo.data?.attachmentId;
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorMessage, setErrorMessage] = useErrorMessage();
   const [successMessage, setSuccessMessage] = useState<string>();
 
   useEffect(() => {

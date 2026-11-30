@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useMemo, useState, type FormEvent } from "react";
 import { FormResultNotice, InlineNotice } from "@/components/feedback/InlineNotice";
 import { DateField, isValidIsoDate } from "@/components/forms/DateField";
@@ -54,7 +55,7 @@ export function CashCalculatorPage() {
   const [creditReceivedAmount, setCreditReceivedAmount] = useState<number | null>(null);
   const [note, setNote] = useState("");
   const [existingCount, setExistingCount] = useState<CashCountResponse | null>(null);
-  const [message, setMessage] = useState<string>();
+  const [message, setMessage] = useErrorMessage();
 
   const context = useApiQuery<CashCountContextResponse>(ApiEndpoints.cashCounts.context, {
     query: { storeId: storeId ?? undefined, countDate, refreshKey: existingCount?.rowVersion },

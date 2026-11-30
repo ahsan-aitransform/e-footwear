@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { Printer } from "lucide-react";
 import { useMemo, useState } from "react";
 import { ServerPaginatedDataGrid } from "@/components/data/ServerPaginatedDataGrid";
@@ -83,7 +84,7 @@ function AdjustmentDetailDialog({ adjustmentId, onClose, onVoided }: { adjustmen
   const detail = useApiQuery<StockAdjustmentResponse>(adjustmentId ? ApiEndpoints.inventory.stockAdjustments.byId(adjustmentId) : "", { enabled: adjustmentId !== undefined });
   const [reason, setReason] = useState("");
   const [isVoiding, setIsVoiding] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorMessage, setErrorMessage] = useErrorMessage();
   const { hasPermission } = usePermissions();
   const mayVoid = hasPermission(PermissionCodes.INVOICE.STOCK_ADJUSTMENT.DELETE);
   const mayPrint = hasPermission(PermissionCodes.INVOICE.STOCK_ADJUSTMENT.PRINT);

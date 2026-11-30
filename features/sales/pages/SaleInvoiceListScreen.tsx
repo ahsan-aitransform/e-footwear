@@ -30,7 +30,7 @@ import { useTranslation } from "@/lib/i18n/useTranslation";
 import { formatWholeRupees } from "@/lib/money/wholeRupeeAmount";
 import { usePermissions } from "@/lib/permissions/usePermissions";
 import { useCurrentSession } from "@/lib/session/useSessionState";
-import { showToast } from "@/lib/toast/toastStore";
+import { showErrorToast, showToast } from "@/lib/toast/toastStore";
 import { useAccessibleStores } from "@/features/accounting/hooks/useAccessibleStores";
 import { SaleDocumentPrint } from "../components/SaleDocumentPrint";
 import { SaleInvoiceDetailCard } from "../components/SaleInvoiceDetailCard";
@@ -101,6 +101,11 @@ export function SaleInvoiceListScreen({ mode }: { mode: SaleInvoiceListMode }) {
   const [voidReason, setVoidReason] = useState("");
   const [isVoiding, setIsVoiding] = useState(false);
   const [message, setMessage] = useState<{ tone: "danger" | "success"; text: string }>();
+  // An error is toasted each time it happens, also when the words are the same as the last time.
+  function showFailure(text: string) {
+    setMessage({ tone: "danger", text });
+    showErrorToast(text);
+  }
 
   const mayPrint = hasPermission(permissions.PRINT);
   const mayVoid = !isDeletedMode && hasPermission(PermissionCodes.INVOICE.VIEW_INVOICES.DELETE);
@@ -183,7 +188,7 @@ export function SaleInvoiceListScreen({ mode }: { mode: SaleInvoiceListMode }) {
     const path = isDeletedMode ? ApiEndpoints.sales.deletedInvoices.printDocument(selectedInvoiceId) : ApiEndpoints.sales.invoices.printDocument(selectedInvoiceId);
     const result = await apiRequest<SalePrintDocumentResponse>(path);
     if (!result.ok) {
-      setMessage({ tone: "danger", text: result.problem.message });
+      showFailure(result.problem.message);
       return;
     }
     setPrintDocument(result.data);
@@ -193,7 +198,7 @@ export function SaleInvoiceListScreen({ mode }: { mode: SaleInvoiceListMode }) {
   async function voidInvoice() {
     if (!selectedInvoiceId) return;
     if (voidReason.trim() === "") {
-      setMessage({ tone: "danger", text: translateMessage("sales.void.reasonNeeded") });
+      showFailure(translateMessage("sales.void.reasonNeeded"));
       return;
     }
     setIsVoiding(true);
@@ -204,7 +209,7 @@ export function SaleInvoiceListScreen({ mode }: { mode: SaleInvoiceListMode }) {
     });
     setIsVoiding(false);
     if (!result.ok) {
-      setMessage({ tone: "danger", text: result.problem.message });
+      showFailure(result.problem.message);
       setIsVoidDialogOpen(false);
       return;
     }

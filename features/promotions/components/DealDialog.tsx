@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useState, type FormEvent } from "react";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
 import { FormField } from "@/components/forms/FormField";
@@ -51,7 +52,7 @@ export function DealDialog({ deal, onClose, onSaved }: { deal: DealResponse | nu
   const [errors, setErrors] = useState<DealFormErrors>({});
   const [scanText, setScanText] = useState("");
   const [isSaving, setIsSaving] = useState(false);
-  const [message, setMessage] = useState<string>();
+  const [message, setMessage] = useErrorMessage();
   const [scanMessage, setScanMessage] = useState<string>();
   const { sizes, resolveBarcode } = useSizesOfProductCode();
 

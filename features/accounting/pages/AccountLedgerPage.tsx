@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useMemo, useState, type FormEvent } from "react";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
@@ -56,7 +57,7 @@ export function AccountLedgerPage() {
   const [includeDescriptions, setIncludeDescriptions] = useState(true);
   const [submitted, setSubmitted] = useState<LedgerFilters | null>(null);
   const [pageNumber, setPageNumber] = useState(1);
-  const [message, setMessage] = useState<string>();
+  const [message, setMessage] = useErrorMessage();
 
   const accountLookup = useApiQuery<AccountLookupItemResponse[]>(ApiEndpoints.accountReports.accounts, {
     query: { searchText: accountSearch.searchText },

@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useState, type FormEvent } from "react";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
 import { DateField, isValidIsoDate } from "@/components/forms/DateField";
@@ -34,7 +35,7 @@ export function CommissionReportFilters({
   const [fromDate, setFromDate] = useState(firstDayOfCurrentMonthAsIsoDate);
   const [toDate, setToDate] = useState(todayAsIsoDate);
   const [form, setForm] = useState<CommissionReportForm>(CommissionReportForms.summary);
-  const [message, setMessage] = useState<string>();
+  const [message, setMessage] = useErrorMessage();
 
   const formOptions: OptionSelectOption[] = [
     { value: CommissionReportForms.summary, label: translateMessage("commissions.report.form.summary") },

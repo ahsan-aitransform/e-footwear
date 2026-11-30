@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useState, type FormEvent } from "react";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
 import { SubmitButton } from "@/components/forms/SubmitButton";
@@ -16,7 +17,7 @@ const NAME_MAXIMUM_LENGTH = 120;
 // Adds a store to a company (platform administrators only). onCreated reloads the store list.
 export function CreateStoreForm({ companyId, onCreated }: { companyId: string; onCreated: () => void }) {
   const { translateMessage } = useTranslation();
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorMessage, setErrorMessage] = useErrorMessage();
   const [successMessage, setSuccessMessage] = useState<string>();
   const [fieldErrorMessages, setFieldErrorMessages] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);

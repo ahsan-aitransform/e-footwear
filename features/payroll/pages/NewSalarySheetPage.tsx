@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { FilePlus2, RefreshCw, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { EmptyState } from "@/components/feedback/EmptyState";
@@ -50,7 +51,7 @@ export function NewSalarySheetPage() {
   const adjustments = useApiQuery<PayrollAdjustmentResponse[]>(ApiEndpoints.payroll.adjustments, { query: { storeId, month: monthIsoDate }, enabled: isStoreChosen });
 
   const [isWorking, setIsWorking] = useState(false);
-  const [message, setMessage] = useState<string>();
+  const [message, setMessage] = useErrorMessage();
   const [adjustingLine, setAdjustingLine] = useState<PayrollSheetLineResponse | null>(null);
   const [isApproveDialogOpen, setIsApproveDialogOpen] = useState(false);
 

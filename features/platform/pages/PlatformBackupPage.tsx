@@ -2,7 +2,6 @@
 
 import { DataGridTable } from "@/components/data/DataGridTable";
 import type { DataGridColumn } from "@/components/data/dataGridTypes";
-import { InlineNotice } from "@/components/feedback/InlineNotice";
 import { LoadingIndicator } from "@/components/feedback/LoadingIndicator";
 import { ToneBadge } from "@/components/feedback/ToneBadge";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -44,7 +43,6 @@ export function PlatformBackupPage() {
     <>
       <PageHeader title={translateMessage("platform.backup.title")} subtitle={translateMessage("platform.backup.subtitle")} />
       {overview.status === "loading" && <LoadingIndicator />}
-      {overview.status === "error" && <InlineNotice>{overview.isOffline ? translateMessage("errors.platformNeedsConnection") : overview.problem?.message}</InlineNotice>}
       {overview.status === "success" && overview.data && (
         <>
           <BackupHealthPanel health={overview.data.health} />

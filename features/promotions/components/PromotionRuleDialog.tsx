@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useState, type FormEvent } from "react";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
 import { FormField } from "@/components/forms/FormField";
@@ -63,7 +64,7 @@ export function PromotionRuleDialog({
   const [values, setValues] = useState<PromotionRuleFormValues>(() => valuesOfRule(rule));
   const [errors, setErrors] = useState<PromotionRuleFormErrors>({});
   const [isSaving, setIsSaving] = useState(false);
-  const [message, setMessage] = useState<string>();
+  const [message, setMessage] = useErrorMessage();
 
   const isOffer = kindCode === PromotionKindCodes.specialOffer;
   const isCategorySale = kindCode === PromotionKindCodes.saleOnCategories;

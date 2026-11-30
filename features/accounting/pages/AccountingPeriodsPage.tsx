@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/feedback/ConfirmDialog";
 import { EmptyState } from "@/components/feedback/EmptyState";
@@ -33,7 +34,7 @@ export function AccountingPeriodsPage() {
   const closeMonth = useApiMutation<ChangeAccountingPeriodRequest, AccountingPeriodResponse>(ApiEndpoints.accountingPeriods.close);
   const reopenMonth = useApiMutation<ChangeAccountingPeriodRequest, AccountingPeriodResponse>(ApiEndpoints.accountingPeriods.reopen);
   const [pendingChange, setPendingChange] = useState<PendingChange>();
-  const [message, setMessage] = useState<string>();
+  const [message, setMessage] = useErrorMessage();
 
   async function handleConfirm() {
     if (!pendingChange) return;

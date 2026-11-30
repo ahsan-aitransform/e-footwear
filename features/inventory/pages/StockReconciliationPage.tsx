@@ -72,7 +72,7 @@ export function StockReconciliationPage() {
       {reconciliation.status === "error" && <InlineNotice>{reconciliation.problem?.message ?? translateMessage("inventory.reconciliation.failed")}</InlineNotice>}
       {result && (
         <>
-          <InlineNotice tone={result.isClean ? ToneNames.success : ToneNames.danger}>
+          <InlineNotice tone={result.isClean ? ToneNames.success : ToneNames.warning}>
             {result.isClean ? translateMessage("inventory.reconciliation.clean", { count: result.checkedSizeCount }) : translateMessage("inventory.reconciliation.notClean", { count: result.mismatches.length })}
           </InlineNotice>
           <dl className="grid grid-cols-2 gap-3 rounded-lg border bg-card p-4 text-sm sm:grid-cols-4">

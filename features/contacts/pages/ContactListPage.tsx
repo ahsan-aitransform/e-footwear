@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { Pencil, ReceiptText, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState, type ReactNode } from "react";
@@ -55,7 +56,7 @@ export function ContactListPage({
   const [statusCode, setStatusCode] = useState("");
   const [refreshCounter, setRefreshCounter] = useState(0);
   const [toDelete, setToDelete] = useState<ContactListItemResponse | null>(null);
-  const [message, setMessage] = useState<string>();
+  const [message, setMessage] = useErrorMessage();
 
   const isStaff = config.kind === "staff";
   const cities = useApiQuery<MasterListOptionResponse[]>(ApiEndpoints.masterData.optionsOfList(ApiEndpoints.masterData.cities));

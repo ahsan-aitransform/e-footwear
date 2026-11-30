@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/feedback/ConfirmDialog";
@@ -32,7 +33,7 @@ export function ViewSecondLevelAccountGroupsPage() {
   const [searchedMainTypeCode, setSearchedMainTypeCode] = useState("");
   const [editingGroup, setEditingGroup] = useState<AccountGroupResponse | null>(null);
   const [editedName, setEditedName] = useState("");
-  const [message, setMessage] = useState<string>();
+  const [message, setMessage] = useErrorMessage();
   const [toDelete, setToDelete] = useState<AccountGroupResponse | null>(null);
 
   const mainTypes = useApiQuery<AccountMainTypeResponse[]>(ApiEndpoints.chartOfAccounts.mainTypes);

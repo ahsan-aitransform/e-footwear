@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { Plus, Trash2, Upload } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { DataGridTable } from "@/components/data/DataGridTable";
@@ -57,7 +58,7 @@ export function ReplaceBarcodesPage() {
   const [preview, setPreview] = useState<BarcodeReplacementPreviewResponse | null>(null);
   const [isWorking, setIsWorking] = useState(false);
   const [isConfirming, setIsConfirming] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorMessage, setErrorMessage] = useErrorMessage();
   const [resultMessage, setResultMessage] = useState<string>();
   const [historyRefresh, setHistoryRefresh] = useState(0);
   // The row whose old barcode box holds a product code, while its items are listed.

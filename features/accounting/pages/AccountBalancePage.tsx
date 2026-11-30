@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useState, type FormEvent } from "react";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
@@ -36,7 +37,7 @@ export function AccountBalancePage() {
   const [chosenTypeFilter, setChosenTypeFilter] = useState("");
   const [amountTypeFilter, setAmountTypeFilter] = useState<string>(BalanceSideCodes.all);
   const [submitted, setSubmitted] = useState<BalanceFilters | null>(null);
-  const [message, setMessage] = useState<string>();
+  const [message, setMessage] = useErrorMessage();
 
   const accountTypeFilter = chosenTypeFilter || typeOptions.data?.[0]?.filterCode || "";
   const report = useApiQuery<AccountBalanceReportResponse>(ApiEndpoints.accountReports.balances, {

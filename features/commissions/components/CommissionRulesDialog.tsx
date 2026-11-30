@@ -1,7 +1,8 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useState, type FormEvent } from "react";
-import { FormResultNotice, InlineNotice } from "@/components/feedback/InlineNotice";
+import { FormResultNotice } from "@/components/feedback/InlineNotice";
 import { DateField } from "@/components/forms/DateField";
 import { FormField } from "@/components/forms/FormField";
 import { OptionSelect, type OptionSelectOption } from "@/components/forms/OptionSelect";
@@ -73,7 +74,7 @@ export function CommissionRulesDialog({
   const [values, setValues] = useState<CommissionRuleFormValues>(emptyRuleValues);
   const [errors, setErrors] = useState<CommissionRuleFormErrors>({});
   const [isSaving, setIsSaving] = useState(false);
-  const [message, setMessage] = useState<string>();
+  const [message, setMessage] = useErrorMessage();
   const [endingRuleId, setEndingRuleId] = useState<string | null>(null);
   const [endDate, setEndDate] = useState(todayAsIsoDate);
   const [endDateMessage, setEndDateMessage] = useState<string>();
@@ -178,7 +179,6 @@ export function CommissionRulesDialog({
           <form onSubmit={handleAdd} className="space-y-4 border-t pt-4" noValidate>
             <h3 className="font-medium">{translateMessage("commissions.rules.add.title")}</h3>
             <FormResultNotice errorMessage={message} />
-            {(categories.status === "error" || priceBands.status === "error") && <InlineNotice>{translateMessage("commissions.rules.loadFailed")}</InlineNotice>}
             <div className="grid gap-4 sm:grid-cols-2">
               <FormField label={translateMessage("commissions.rules.field.scope")} name="commissionRuleScope" isRequired>
                 {(controlProps) => <OptionSelect {...controlProps} options={scopeOptions} value={values.scopeCode} onValueChange={(scopeCode) => change({ scopeCode })} />}

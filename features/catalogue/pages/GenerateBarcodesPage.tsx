@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { Plus, Printer, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { DataGridTable } from "@/components/data/DataGridTable";
@@ -60,7 +61,7 @@ export function GenerateBarcodesPage() {
   const [showName, setShowName] = useState(true);
   const [showPrice, setShowPrice] = useState(true);
   const [isBuilding, setIsBuilding] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorMessage, setErrorMessage] = useErrorMessage();
   const [labels, setLabels] = useState<BarcodeLabelResponse[] | null>(null);
 
   const layout = findBarcodeLabelLayout(layoutCode);

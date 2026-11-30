@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useMemo, useRef, useState } from "react";
 import { ServerPaginatedDataGrid } from "@/components/data/ServerPaginatedDataGrid";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
@@ -34,7 +35,7 @@ export function StockTransferPage() {
   const [toStoreId, setToStoreId] = useState("");
   const [note, setNote] = useState("");
   const [isCreating, setIsCreating] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorMessage, setErrorMessage] = useErrorMessage();
   const [selectedTransferId, setSelectedTransferId] = useState<string>();
   const [gridVersion, setGridVersion] = useState(0);
   const stores = useApiQuery<InventoryStoreResponse[]>(ApiEndpoints.inventory.stockTransfers.stores);

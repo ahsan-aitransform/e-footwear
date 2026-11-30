@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
 import { DateField, isValidIsoDate } from "@/components/forms/DateField";
@@ -25,7 +26,7 @@ export function InventoryReportFilterBar({
 }) {
   const { translateMessage } = useTranslation();
   const [filters, setFilters] = useState<InventoryReportFilters>({ storeId: "", fromDate: firstDayOfCurrentMonthAsIsoDate(), toDate: todayAsIsoDate() });
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorMessage, setErrorMessage] = useErrorMessage();
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

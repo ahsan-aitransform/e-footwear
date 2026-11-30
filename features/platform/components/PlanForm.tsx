@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useState, type FormEvent } from "react";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
 import { SubmitButton } from "@/components/forms/SubmitButton";
@@ -25,7 +26,7 @@ export function PlanForm({ plan, onSaved, onCancel }: { plan?: PlanResponse; onS
   const [maximumUsers, setMaximumUsers] = useState(String(plan?.maximumUsers ?? ""));
   const [isActive, setIsActive] = useState(plan?.isActive ?? true);
   const [wasSaved, setWasSaved] = useState(false);
-  const [numberErrorMessage, setNumberErrorMessage] = useState<string>();
+  const [numberErrorMessage, setNumberErrorMessage] = useErrorMessage();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

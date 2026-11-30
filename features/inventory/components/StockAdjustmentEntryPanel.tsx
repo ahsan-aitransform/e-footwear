@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { Trash2 } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
@@ -44,7 +45,7 @@ export function StockAdjustmentEntryPanel({ storeId, onPosted }: { storeId: stri
   const [adjustmentDate, setAdjustmentDate] = useState(todayAsIsoDate());
   const [description, setDescription] = useState("");
   const [isSaving, setIsSaving] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorMessage, setErrorMessage] = useErrorMessage();
 
   const summary = useMemo(() => summariseAdjustment(lines), [lines]);
 

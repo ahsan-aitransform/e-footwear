@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useMemo, useState, type FormEvent } from "react";
 import { DataGridTable } from "@/components/data/DataGridTable";
 import type { DataGridColumn } from "@/components/data/dataGridTypes";
@@ -44,7 +45,7 @@ export function SpecialOfferDetailsPage() {
   const [percentage, setPercentage] = useState<number | null>(null);
   const [categoryId, setCategoryId] = useState("");
   const [brandId, setBrandId] = useState("");
-  const [message, setMessage] = useState<string>();
+  const [message, setMessage] = useErrorMessage();
   const [isBusy, setIsBusy] = useState(false);
   const { sizes, resolveBarcode, clearSizes } = useSizesOfProductCode();
 
@@ -174,7 +175,7 @@ export function SpecialOfferDetailsPage() {
             </p>
           )}
         </div>
-        {offers.status === "success" && (offers.data ?? []).length === 0 && <InlineNotice>{translateMessage("promotions.offerDetails.noOffers")}</InlineNotice>}
+        {offers.status === "success" && (offers.data ?? []).length === 0 && <InlineNotice tone={ToneNames.info}>{translateMessage("promotions.offerDetails.noOffers")}</InlineNotice>}
       </SectionCard>
 
       {offerId !== "" && (

@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useState, type FormEvent } from "react";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
 import { DateField } from "@/components/forms/DateField";
@@ -42,7 +43,7 @@ export function StaffTransferDialog({
   const [values, setValues] = useState<TransferFormValues>({ staffId: fixedStaff?.staffId ?? "", toStoreId: "", effectiveOn: todayAsIsoDate() });
   const [errors, setErrors] = useState<TransferFormErrors>({});
   const [isSaving, setIsSaving] = useState(false);
-  const [message, setMessage] = useState<string>();
+  const [message, setMessage] = useErrorMessage();
 
   const staffOptions: OptionSelectOption[] = (staffList.data?.items ?? []).map((staff) => ({ value: staff.staffId, label: `${staff.name} (${staff.code}), ${staff.currentStoreName}` }));
   const storeOptions: OptionSelectOption[] = stores.filter((store) => !store.isHeadOffice).map((store) => ({ value: store.id, label: store.name }));

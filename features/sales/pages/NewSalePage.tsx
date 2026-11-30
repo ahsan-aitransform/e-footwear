@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessages } from "@/lib/toast/useErrorMessage";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { InlineNotice } from "@/components/feedback/InlineNotice";
@@ -44,7 +45,7 @@ export function NewSalePage() {
   const barcodeInputRef = useRef<HTMLInputElement | null>(null);
 
   const [isSaving, setIsSaving] = useState(false);
-  const [errorMessages, setErrorMessages] = useState<string[]>([]);
+  const [errorMessages, setErrorMessages] = useErrorMessages();
   const [notSavedMessage, setNotSavedMessage] = useState<string>();
   const [savedInvoice, setSavedInvoice] = useState<SaleInvoiceResponse>();
 

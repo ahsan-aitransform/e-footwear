@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
@@ -41,7 +42,7 @@ export function StockTransferMultiPage() {
   const [note, setNote] = useState("");
   const [shouldDispatch, setShouldDispatch] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorMessage, setErrorMessage] = useErrorMessage();
   const stores = useApiQuery<InventoryStoreResponse[]>(ApiEndpoints.inventory.stockTransfers.stores);
   const mayCreate = hasPermission(PermissionCodes.INVOICE.STOCK_TRANSFER_MULTI.ADD) && hasPermission(PermissionCodes.RESTRICTED_OPERATIONS.STOCK.TRANSFER_CREATE);
   const destinationStores = (stores.data ?? []).filter((store) => store.id !== storeId);

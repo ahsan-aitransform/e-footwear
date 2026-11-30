@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { Pencil, Trash2 } from "lucide-react";
 import { useCallback, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ServerPaginatedDataGrid } from "@/components/data/ServerPaginatedDataGrid";
@@ -79,13 +80,13 @@ export function MasterListScreen({
   const [formValues, setFormValues] = useState<MasterListFormValues>(emptyMasterListFormValues);
   const [editingItem, setEditingItem] = useState<MasterListItemResponse | null>(null);
   const [fieldErrors, setFieldErrors] = useState<MasterListFormErrors>({});
-  const [serverMessage, setServerMessage] = useState<string>();
+  const [serverMessage, setServerMessage] = useErrorMessage();
   const [serverFieldErrors, setServerFieldErrors] = useState<Record<string, string>>({});
   const [nearDuplicateNames, setNearDuplicateNames] = useState<string[]>([]);
   const [refreshCounter, setRefreshCounter] = useState(0);
   const [itemToDelete, setItemToDelete] = useState<MasterListItemResponse | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [deleteMessage, setDeleteMessage] = useState<string>();
+  const [deleteMessage, setDeleteMessage] = useErrorMessage();
 
   const createItem = useApiMutation<SaveMasterListItemRequest, MasterListItemSavedResponse>(listPath);
   const updateItem = useApiMutation<UpdateMasterListItemRequest, MasterListItemSavedResponse>(listPath, { method: "PUT" });
@@ -102,16 +103,16 @@ export function MasterListScreen({
     setFieldErrors({});
     setServerMessage(undefined);
     setServerFieldErrors({});
-  }, []);
+  }, [setServerMessage]);
 
-  function startEditing(item: MasterListItemResponse) {
+  const startEditing = useCallback((item: MasterListItemResponse) => {
     setEditingItem(item);
     setFormValues(masterListFormValuesFromItem(item));
     setFieldErrors({});
     setServerMessage(undefined);
     setServerFieldErrors({});
     setNearDuplicateNames([]);
-  }
+  }, [setServerMessage]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -188,7 +189,7 @@ export function MasterListScreen({
         ),
       },
     ],
-    [translateMessage, mayEdit, mayDelete, renderExtraRowActions],
+    [translateMessage, mayEdit, mayDelete, renderExtraRowActions, startEditing],
   );
 
   return (

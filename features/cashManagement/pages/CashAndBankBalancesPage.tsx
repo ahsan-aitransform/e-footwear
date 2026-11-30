@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useState, type FormEvent } from "react";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
@@ -34,7 +35,7 @@ export function CashAndBankBalancesPage() {
   const [asOfDate, setAsOfDate] = useState(todayAsIsoDate);
   const [storeId, setStoreId] = useState("");
   const [submitted, setSubmitted] = useState<BalanceFilters | null>({ asOfDate: todayAsIsoDate(), storeId: "" });
-  const [message, setMessage] = useState<string>();
+  const [message, setMessage] = useErrorMessage();
 
   const balances = useApiQuery<CashAndBankBalancesResponse>(ApiEndpoints.cashAndBankBalances.balances, {
     query: submitted ?? {},

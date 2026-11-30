@@ -284,7 +284,7 @@ describe("New Sale screen", () => {
     await user.type(screen.getByLabelText(/Cash Received/), "2500");
     await user.click(screen.getByRole("button", { name: "Save" }));
 
-    expect(await screen.findByText(/Invoice 5 saved/)).toBeInTheDocument();
+    expect(await screen.findAllByText(/Invoice 5 saved/)).not.toHaveLength(0);
     const post = requests.find((request) => request.method === "POST" && pathOf(request) === "/sales/new-sale");
     expect(post).toBeDefined();
     const body = post?.body as Record<string, unknown>;
@@ -314,7 +314,7 @@ describe("New Sale screen", () => {
     await user.click(screen.getByRole("button", { name: "Add payment" }));
     await user.click(screen.getByRole("button", { name: "Save" }));
 
-    expect(await screen.findByText(/Invoice 5 saved/)).toBeInTheDocument();
+    expect(await screen.findAllByText(/Invoice 5 saved/)).not.toHaveLength(0);
     const post = requests.find((request) => request.method === "POST" && pathOf(request) === "/sales/new-sale");
     expect((post?.body as Record<string, unknown>).shoppingBagCount).toBe(2);
     // the next customer starts with no bags
@@ -403,7 +403,7 @@ describe("New Sale screen", () => {
     expect(screen.getByTestId("sale-net-bill")).toHaveTextContent("Rs 1,000");
 
     await user.click(screen.getByRole("button", { name: "Save" }));
-    expect(await screen.findByText(/Invoice 5 saved/)).toBeInTheDocument();
+    expect(await screen.findAllByText(/Invoice 5 saved/)).not.toHaveLength(0);
     const posts = requests.filter((request) => request.method === "POST" && pathOf(request) === "/sales/new-sale");
     expect(posts).toHaveLength(2);
     expect((posts[0].body as { clientTransactionId: string }).clientTransactionId).toBe((posts[1].body as { clientTransactionId: string }).clientTransactionId);

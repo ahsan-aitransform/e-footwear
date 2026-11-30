@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useState } from "react";
 import { InlineNotice } from "@/components/feedback/InlineNotice";
 import { NativeSelect } from "@/components/forms/NativeSelect";
@@ -23,7 +24,7 @@ export function RoleTemplatePicker({
   const templatesQuery = useApiQuery<RoleTemplateSummaryResponse[]>(ApiEndpoints.roleTemplates.list);
   const [selectedKey, setSelectedKey] = useState("");
   const [isApplying, setIsApplying] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorMessage, setErrorMessage] = useErrorMessage();
 
   async function handleApply() {
     if (!selectedKey) return;

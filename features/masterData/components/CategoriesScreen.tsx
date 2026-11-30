@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { Pencil, Trash2 } from "lucide-react";
 import { useMemo, useRef, useState, type FormEvent } from "react";
 import { ServerPaginatedDataGrid } from "@/components/data/ServerPaginatedDataGrid";
@@ -59,10 +60,10 @@ export function CategoriesScreen() {
   const [editing, setEditing] = useState<CategoryResponse | null>(null);
   const [fieldErrors, setFieldErrors] = useState<ReturnType<typeof validateMasterListForm>>({});
   const [isDepartmentMissing, setIsDepartmentMissing] = useState(false);
-  const [serverMessage, setServerMessage] = useState<string>();
+  const [serverMessage, setServerMessage] = useErrorMessage();
   const [refreshCounter, setRefreshCounter] = useState(0);
   const [toDelete, setToDelete] = useState<CategoryResponse | null>(null);
-  const [deleteMessage, setDeleteMessage] = useState<string>();
+  const [deleteMessage, setDeleteMessage] = useErrorMessage();
 
   const departments = useApiQuery<MasterListOptionResponse[]>(
     ApiEndpoints.masterData.optionsOfList(ApiEndpoints.masterData.departments),

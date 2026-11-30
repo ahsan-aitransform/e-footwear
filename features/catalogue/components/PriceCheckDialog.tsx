@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { Tag } from "lucide-react";
 import { useRef, useState, type FormEvent, type RefObject } from "react";
 import { FormResultNotice, InlineNotice } from "@/components/feedback/InlineNotice";
@@ -41,7 +42,7 @@ function PriceCheckForm({ barcodeReference }: Readonly<{ barcodeReference: RefOb
   const [barcode, setBarcode] = useState("");
   const [storeId, setStoreId] = useState<string | null>(workingStoreId);
   const [isLooking, setIsLooking] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorMessage, setErrorMessage] = useErrorMessage();
   const { sizes, resolveBarcode } = useSizesOfProductCode();
   const [lookup, setLookup] = useState<VariantPriceLookupResponse | null>(null);
 

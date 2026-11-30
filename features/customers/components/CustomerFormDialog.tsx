@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useState, type FormEvent } from "react";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
 import { LoadingIndicator } from "@/components/feedback/LoadingIndicator";
@@ -58,7 +59,7 @@ export function CustomerFormDialog({
   const text = (suffix: string) => translateMessage(`customers.${suffix}` as MessageKey);
   const [values, setValues] = useState<CustomerFormValues>(emptyCustomerForm);
   const [errors, setErrors] = useState<CustomerFormErrors>({});
-  const [message, setMessage] = useState<string>();
+  const [message, setMessage] = useErrorMessage();
   const [loadedCustomer, setLoadedCustomer] = useState<ContactDetailResponse | null>(null);
 
   const isEditing = customerId !== undefined;

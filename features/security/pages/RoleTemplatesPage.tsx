@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useState, type FormEvent } from "react";
 import { DataGridTable } from "@/components/data/DataGridTable";
 import type { DataGridColumn } from "@/components/data/dataGridTypes";
@@ -36,7 +37,7 @@ export function RoleTemplatesPage() {
   const catalogQuery = useApiQuery<PermissionCatalogResponse>(ApiEndpoints.permissions.catalog, { offlineCacheName: "permission-catalog" });
   const [editor, setEditor] = useState<EditorState>();
   const [templateToDelete, setTemplateToDelete] = useState<RoleTemplateSummaryResponse>();
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorMessage, setErrorMessage] = useErrorMessage();
   const [isDeleting, setIsDeleting] = useState(false);
 
   const canEdit = hasPermission(PermissionCodes.USER_ACCOUNT.ROLES_AND_PERMISSIONS.EDIT);
@@ -163,7 +164,7 @@ function RoleTemplateEditor({
   const [name, setName] = useState(details?.name ?? "");
   const [description, setDescription] = useState(details?.description ?? "");
   const [selectedCodes, setSelectedCodes] = useState<ReadonlySet<string>>(new Set(details?.permissionCodes ?? []));
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorMessage, setErrorMessage] = useErrorMessage();
   const [fieldErrorMessages, setFieldErrorMessages] = useState<Record<string, string>>({});
   const [isSaving, setIsSaving] = useState(false);
 

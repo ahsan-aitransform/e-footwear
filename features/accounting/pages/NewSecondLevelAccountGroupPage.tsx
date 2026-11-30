@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useState, type FormEvent } from "react";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
 import { FormField } from "@/components/forms/FormField";
@@ -27,7 +28,7 @@ export function NewSecondLevelAccountGroupPage() {
   const [mainTypeCode, setMainTypeCode] = useState("");
   const [name, setName] = useState("");
   const [nameError, setNameError] = useState<string>();
-  const [message, setMessage] = useState<string>();
+  const [message, setMessage] = useErrorMessage();
   const [savedCounter, setSavedCounter] = useState(0);
 
   const mainTypes = useApiQuery<AccountMainTypeResponse[]>(ApiEndpoints.chartOfAccounts.mainTypes);

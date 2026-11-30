@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { Pencil, Trash2 } from "lucide-react";
 import { useMemo, useRef, useState, type FormEvent } from "react";
 import { ServerPaginatedDataGrid } from "@/components/data/ServerPaginatedDataGrid";
@@ -45,7 +46,7 @@ export function GlAccountsPage() {
   const [name, setName] = useState("");
   const [isActive, setIsActive] = useState(true);
   const [editing, setEditing] = useState<AccountResponse | null>(null);
-  const [message, setMessage] = useState<string>();
+  const [message, setMessage] = useErrorMessage();
   const [nameError, setNameError] = useState<string>();
   const [refreshCounter, setRefreshCounter] = useState(0);
   const [toDelete, setToDelete] = useState<AccountResponse | null>(null);

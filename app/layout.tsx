@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/components/feedback/ToastProvider";
+import { UnexpectedErrorNotifier } from "@/components/feedback/UnexpectedErrorNotifier";
 import { AccessNoticeAnnouncer } from "@/components/permissions/AccessNoticeAnnouncer";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { DEFAULT_LANGUAGE_CODE, textDirectionByLanguageCode } from "@/lib/constants/languageCodes";
@@ -43,6 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <AccessNoticeAnnouncer />
           </Suspense>
           <ServiceWorkerRegister />
+          <UnexpectedErrorNotifier />
           {children}
         </ToastProvider>
       </body>

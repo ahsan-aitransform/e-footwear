@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { Search } from "lucide-react";
 import { useState } from "react";
 import { InlineNotice } from "@/components/feedback/InlineNotice";
@@ -42,7 +43,7 @@ export function ReturnedItemsSection({
   const { translateMessage } = useTranslation();
   const [invoiceNumberText, setInvoiceNumberText] = useState("");
   const [isFinding, setIsFinding] = useState(false);
-  const [message, setMessage] = useState<string>();
+  const [message, setMessage] = useErrorMessage();
   const lines = allReturnableLines(invoices);
 
   async function findInvoice() {

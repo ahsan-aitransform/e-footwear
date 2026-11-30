@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useMemo, useRef, useState } from "react";
 import { DataGridTable } from "@/components/data/DataGridTable";
 import type { DataGridColumn } from "@/components/data/dataGridTypes";
@@ -34,7 +35,7 @@ export function ProductDiscountsOnStoresPage() {
   const [discountPercent, setDiscountPercent] = useState<number | null>(null);
   const [isConfirming, setIsConfirming] = useState(false);
   const [isApplying, setIsApplying] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorMessage, setErrorMessage] = useErrorMessage();
   const [resultMessage, setResultMessage] = useState<string>();
   const transactionIdReference = useRef<string | null>(null);
 

@@ -42,7 +42,7 @@ export function CompanySubscriptionPanel({ companyId }: { companyId: string }) {
 
   if (detail.status === "loading" || plans.status === "loading") return <LoadingIndicator />;
   if (detail.status === "error" || !detail.data) {
-    return <InlineNotice>{detail.isOffline ? translateMessage("errors.platformNeedsConnection") : detail.problem?.message}</InlineNotice>;
+    return null;
   }
 
   const { profile, usage } = detail.data;

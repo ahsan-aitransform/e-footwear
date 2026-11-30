@@ -1,5 +1,6 @@
 "use client";
 
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { Download, FileSpreadsheet } from "lucide-react";
 import { useState } from "react";
 import { FormResultNotice, InlineNotice } from "@/components/feedback/InlineNotice";
@@ -25,7 +26,7 @@ export function ProductImportDialog({ onImported }: Readonly<{ onImported: () =>
   const [file, setFile] = useState<File | null>(null);
   const [result, setResult] = useState<ProductImportResponse>();
   const [isWorking, setIsWorking] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string>();
+  const [errorMessage, setErrorMessage] = useErrorMessage();
   const [successMessage, setSuccessMessage] = useState<string>();
 
   function forget() {

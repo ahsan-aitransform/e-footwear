@@ -33,7 +33,7 @@ function formatTimestamp(isoTimestamp: string): string {
 export function StaffDetailPage({ staffId }: { staffId: string }) {
   const { translateMessage } = useTranslation();
   // A route parameter that is not a UUID is refused before any request is made (decision D-006).
-  if (!isUuid(staffId)) return <InlineNotice tone={ToneNames.danger}>{translateMessage("humanResources.detail.notFound")}</InlineNotice>;
+  if (!isUuid(staffId)) return <InlineNotice tone={ToneNames.warning}>{translateMessage("humanResources.detail.notFound")}</InlineNotice>;
   return <StaffDetailContent staffId={staffId} />;
 }
 
@@ -75,7 +75,7 @@ function StaffDetailContent({ staffId }: { staffId: string }) {
     return (
       <div className="space-y-4">
         <PageHeader title={translateMessage("humanResources.staff.title")} actions={backLink} />
-        <InlineNotice tone={ToneNames.danger}>{translateMessage("humanResources.detail.notFound")}</InlineNotice>
+        <InlineNotice tone={ToneNames.warning}>{translateMessage("humanResources.detail.notFound")}</InlineNotice>
       </div>
     );
   }
