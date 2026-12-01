@@ -7,7 +7,8 @@ import snapshot from "./permissionCatalog.snapshot.json";
 
 describe("permission contract", () => {
   it("lib/contracts/permissionCodes.ts is generated from the snapshot and not stale (run: npm run contracts:generate)", () => {
-    const checkedIn = readFileSync(join(process.cwd(), "lib", "contracts", "permissionCodes.ts"), "utf8");
+    // A Windows checkout may give the file CRLF line endings, which does not make it stale.
+    const checkedIn = readFileSync(join(process.cwd(), "lib", "contracts", "permissionCodes.ts"), "utf8").replace(/\r\n/g, "\n");
     expect(checkedIn).toBe(generatePermissionCodesSource(snapshot));
   });
 

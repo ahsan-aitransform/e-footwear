@@ -46,7 +46,8 @@ async function main() {
   const source = generatePermissionCodesSource(catalog);
 
   if (process.argv.includes("--check")) {
-    const current = readFileSync(generatedPath, "utf8");
+    // A Windows checkout may give the file CRLF line endings, which does not make it stale.
+    const current = readFileSync(generatedPath, "utf8").replace(/\r\n/g, "\n");
     if (current !== source) {
       console.error("lib/contracts/permissionCodes.ts is stale. Run: npm run contracts:generate");
       process.exit(1);
