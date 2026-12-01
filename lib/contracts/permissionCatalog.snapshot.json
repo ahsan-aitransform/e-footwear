@@ -710,81 +710,6 @@
       ]
     },
     {
-      "moduleCode": "CASH_MANAGEMENT",
-      "displayName": "Cash Management",
-      "screens": [
-        {
-          "screenCode": "CASH_CALCULATOR",
-          "displayName": "Cash Calculator",
-          "subGroupCode": null,
-          "actions": [
-            {
-              "permissionCode": "CASH_MANAGEMENT.CASH_CALCULATOR.VIEW",
-              "actionCode": "VIEW",
-              "displayName": "View"
-            },
-            {
-              "permissionCode": "CASH_MANAGEMENT.CASH_CALCULATOR.ADD",
-              "actionCode": "ADD",
-              "displayName": "Add"
-            },
-            {
-              "permissionCode": "CASH_MANAGEMENT.CASH_CALCULATOR.EDIT",
-              "actionCode": "EDIT",
-              "displayName": "Edit"
-            },
-            {
-              "permissionCode": "CASH_MANAGEMENT.CASH_CALCULATOR.DELETE",
-              "actionCode": "DELETE",
-              "displayName": "Delete"
-            },
-            {
-              "permissionCode": "CASH_MANAGEMENT.CASH_CALCULATOR.PRINT",
-              "actionCode": "PRINT",
-              "displayName": "Print"
-            },
-            {
-              "permissionCode": "CASH_MANAGEMENT.CASH_CALCULATOR.EXPORT",
-              "actionCode": "EXPORT",
-              "displayName": "Export"
-            }
-          ]
-        },
-        {
-          "screenCode": "VIEW_CASH_DETAIL",
-          "displayName": "View Cash Detail",
-          "subGroupCode": null,
-          "actions": [
-            {
-              "permissionCode": "CASH_MANAGEMENT.VIEW_CASH_DETAIL.VIEW",
-              "actionCode": "VIEW",
-              "displayName": "View"
-            },
-            {
-              "permissionCode": "CASH_MANAGEMENT.VIEW_CASH_DETAIL.EDIT",
-              "actionCode": "EDIT",
-              "displayName": "Edit"
-            },
-            {
-              "permissionCode": "CASH_MANAGEMENT.VIEW_CASH_DETAIL.DELETE",
-              "actionCode": "DELETE",
-              "displayName": "Delete"
-            },
-            {
-              "permissionCode": "CASH_MANAGEMENT.VIEW_CASH_DETAIL.PRINT",
-              "actionCode": "PRINT",
-              "displayName": "Print"
-            },
-            {
-              "permissionCode": "CASH_MANAGEMENT.VIEW_CASH_DETAIL.EXPORT",
-              "actionCode": "EXPORT",
-              "displayName": "Export"
-            }
-          ]
-        }
-      ]
-    },
-    {
       "moduleCode": "INVOICE",
       "displayName": "Invoice",
       "screens": [
@@ -5272,11 +5197,6 @@
               "permissionCode": "OPENING_BALANCE",
               "actionCode": "OPENING_BALANCE",
               "displayName": "Enter opening balances"
-            },
-            {
-              "permissionCode": "CASH_COUNT",
-              "actionCode": "CASH_COUNT",
-              "displayName": "End-of-day cash count"
             }
           ]
         },

@@ -54,7 +54,7 @@ export const ApplicationRoutes = {
   newSecondLevelAccountGroup: "/settings/new-second-level",
   viewSecondLevelAccountGroups: "/settings/view-second-level",
   openingBalances: "/settings/opening-balance",
-  // Customers, vendors, staff and the cash screens (docx chapter 3)
+  // Customers, vendors and staff (docx chapter 3)
   viewCustomers: "/customers/view",
   newVendor: "/vendors/new",
   editVendor: (vendorId: string) => `/vendors/edit/${encodeURIComponent(vendorId)}`,
@@ -64,8 +64,6 @@ export const ApplicationRoutes = {
   editStaffMember: (staffId: string) => `/staff/edit/${encodeURIComponent(staffId)}`,
   viewStaffMembers: "/staff/view",
   staffAccountDetail: "/staff/account-detail",
-  cashCalculator: "/cash/cash-calculator",
-  viewCashDetails: "/cash/view-cash-detail",
   paymentVoucher: "/voucher/payment",
   receiptVoucher: "/voucher/receipt",
   expenseVoucher: "/voucher/expense",
@@ -193,8 +191,6 @@ export const ApplicationRoutePatterns = {
   editStaffMember: "/staff/edit/[staffId]",
   viewStaffMembers: "/staff/view",
   staffAccountDetail: "/staff/account-detail",
-  cashCalculator: "/cash/cash-calculator",
-  viewCashDetails: "/cash/view-cash-detail",
   paymentVoucher: "/voucher/payment",
   receiptVoucher: "/voucher/receipt",
   expenseVoucher: "/voucher/expense",

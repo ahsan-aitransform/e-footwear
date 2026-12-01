@@ -176,10 +176,6 @@ export const ApiEndpoints = {
   staffLedger: {
     ledger: "/staff-ledger",
   },
-  cashCounts: {
-    list: "/cash-counts",
-    context: "/cash-counts/context",
-  },
   vouchers: {
     list: "/vouchers",
     byId: (voucherId: string) => `/vouchers/${encodeURIComponent(voucherId)}`,
