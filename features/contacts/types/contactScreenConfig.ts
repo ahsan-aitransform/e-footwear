@@ -38,4 +38,6 @@ export type ContactScreenConfig = {
   offlineCacheName: string;
   // The code column and the balance column of the list. Customers show neither (they get no credit).
   areCodeAndBalanceShown: boolean;
+  // The city column of the list and the city filter. Customers show neither.
+  isCityShown: boolean;
 };

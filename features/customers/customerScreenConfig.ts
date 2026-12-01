@@ -27,4 +27,5 @@ export const customerScreenConfig: ContactScreenConfig = {
   titleMessageKeys: { viewContacts: "navigation.item.viewCustomers" },
   offlineCacheName: "customersView",
   areCodeAndBalanceShown: false,
+  isCityShown: false,
 };

@@ -17,7 +17,6 @@ export const customersEnglishMessages = {
   "customers.field.nameHint": "If left empty, the mobile number is used as the name.",
   "customers.field.phone": "Mobile",
   "customers.field.status": "Status",
-  "customers.filter.allCities": "All cities",
   "customers.filter.anyStatus": "Any status",
   "customers.form.addTitle": "Add customer",
   "customers.form.editTitle": "Edit customer",

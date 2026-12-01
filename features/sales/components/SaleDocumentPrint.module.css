@@ -9,6 +9,8 @@
   line-height: 1.35;
   break-after: page;
   box-sizing: border-box;
+  /* A sheet narrower than the paper in the printer (a receipt sent to an A4 or Letter printer) stands in the middle of it. */
+  margin-inline: auto;
 }
 
 .sheet:last-child {
@@ -37,7 +39,19 @@
 .thermal {
   width: 72mm;
   font-size: 11px;
-  padding: 2mm 0;
+  /* the page of a receipt has no margin (PrintPageRule): the 80 mm roll leaves 4 mm on each side */
+  padding: 3mm 0;
+}
+
+/* On paper much wider than a receipt roll (an office printer, a PDF) the receipt stands in the middle of the page. On a roll it starts at the
+   top, so that no paper is wasted. */
+@media print and (min-width: 100mm) {
+  .thermal {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 99vh;
+  }
 }
 
 .a4 {
@@ -160,6 +174,11 @@
   display: flex;
   justify-content: space-between;
   gap: 6px;
+}
+
+.sectionTitle {
+  font-weight: 700;
+  margin: 8px 0 2px;
 }
 
 /* ----- totals ----- */

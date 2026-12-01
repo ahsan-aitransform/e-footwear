@@ -19,7 +19,6 @@ export const customersUrduMessages: Record<keyof typeof customersEnglishMessages
   "customers.field.nameHint": "خالی چھوڑنے پر موبائل نمبر ہی نام ہوگا۔",
   "customers.field.phone": "موبائل",
   "customers.field.status": "حالت",
-  "customers.filter.allCities": "تمام شہر",
   "customers.filter.anyStatus": "کوئی بھی حالت",
   "customers.form.addTitle": "گاہک شامل کریں",
   "customers.form.editTitle": "گاہک میں ترمیم",

@@ -1,8 +1,9 @@
 import { render, screen, within } from "@testing-library/react";
+import { Activity } from "react";
 import { describe, expect, it } from "vitest";
 import { getInvoiceTitleLabelKey, getSalePrintLabel } from "../logic/salePrintLabels";
 import type { SaleBusinessHeaderResponse, SaleInvoiceResponse } from "../types/saleTypes";
-import { SaleDocumentPrint } from "./SaleDocumentPrint";
+import { ExchangeDocumentPrint, SaleDocumentPrint } from "./SaleDocumentPrint";
 
 const header: SaleBusinessHeaderResponse = {
   businessName: "Demo Footwear",
@@ -93,11 +94,11 @@ function renderPrint(options: Partial<{ formatCode: "THERMAL" | "A4" | "A5"; lan
 }
 
 describe("printed sale document", () => {
-  it("prints a thermal receipt in 80 mm paper with the business header, lines and totals", () => {
+  it("prints a thermal receipt with the business header, lines and totals", () => {
     renderPrint({ formatCode: "THERMAL" });
     const root = screen.getByTestId("sale-document-print");
     expect(root).toHaveAttribute("data-print-format", "THERMAL");
-    expect(root.querySelector("style")?.textContent).toContain("80mm");
+    expect(root.querySelector("style")?.textContent).toBe("@page { margin: 0; }");
     const sheet = screen.getByTestId("sale-document-sheet");
     expect(sheet).toHaveTextContent("Demo Footwear");
     expect(sheet).toHaveTextContent("Sale Invoice");
@@ -175,5 +176,73 @@ describe("printed sale document", () => {
     expect(sheet).toHaveTextContent("Sale Return");
     expect(sheet).toHaveTextContent("Original invoice");
     expect(sheet).not.toHaveTextContent("Paid");
+  });
+});
+
+describe("printed exchange receipt", () => {
+  const sandalLine = invoice.lines[0];
+  const returnInvoice: SaleInvoiceResponse = {
+    ...invoice, id: "return-1", documentTypeCode: "RETURN", invoiceNumber: 4, originalInvoiceNumber: 7, netAmount: -1800, paidAmount: 0, cashReturnedAmount: 0, relatedInvoiceId: "sale-1",
+    lines: [{ ...sandalLine, lineId: "returned-line", quantity: -2, netAmount: -1800, originalInvoiceNumber: 7 }],
+  };
+  const saleInvoice: SaleInvoiceResponse = {
+    ...invoice, id: "sale-1", invoiceNumber: 13, netAmount: 2500, discountAmount: 0, paidAmount: 1000, cashReturnedAmount: 300, relatedInvoiceId: "return-1",
+    lines: [{ ...sandalLine, lineId: "new-line", productName: "Gents Loafer", quantity: 1, unitPrice: 2500, netAmount: 2500 }],
+  };
+  const renderExchange = (formatCode: "THERMAL" | "A4") =>
+    render(<ExchangeDocumentPrint businessHeader={header} returnInvoice={returnInvoice} saleInvoice={saleInvoice} options={{ formatCode, languageCode: "en", includeGatePass: false }} />);
+  const row = (label: string) => within(screen.getByTestId("sale-document-sheet")).getByText(label).closest("tr");
+
+  it("is one receipt with both numbers, the returned and the new items, and the difference to pay", () => {
+    renderExchange("THERMAL");
+
+    expect(screen.getAllByTestId("sale-document-sheet")).toHaveLength(1);
+    const sheet = screen.getByTestId("sale-document-sheet");
+    expect(sheet).toHaveTextContent("Exchange Invoice");
+    expect(row("Invoice #")).toHaveTextContent("13");
+    expect(row("Return #")).toHaveTextContent("4");
+    expect(row("Original invoice")).toHaveTextContent("7");
+    expect(sheet).toHaveTextContent("Returned items");
+    expect(sheet).toHaveTextContent("Gents Sandal (42)");
+    expect(sheet).toHaveTextContent("2 × 900");
+    expect(sheet).toHaveTextContent("New items");
+    expect(sheet).toHaveTextContent("Gents Loafer (42)");
+    expect(row("New Items Amount")).toHaveTextContent("2,500");
+    expect(row("Return Amount")).toHaveTextContent("1,800");
+    expect(row("Difference")).toHaveTextContent("700");
+    expect(row("Paid")).toHaveTextContent("1,000");
+    expect(row("Cash Return")).toHaveTextContent("300");
+    expect(sheet).not.toHaveTextContent("-1,800");
+  });
+
+  it("prints A4 with a table of the returned items and one of the new items", () => {
+    renderExchange("A4");
+
+    expect(within(screen.getByTestId("sale-document-sheet")).getAllByRole("columnheader", { name: "Product", hidden: true })).toHaveLength(2);
+  });
+});
+
+describe("the paper of a receipt", () => {
+  const options = { formatCode: "THERMAL", languageCode: "en", includeGatePass: false } as const;
+  const pageRule = () => screen.getByTestId("sale-document-print").querySelector("style")?.textContent;
+
+  it("asks for no page size, so the printer's paper is used, and for no margin, so the browser prints no header or footer", () => {
+    render(<SaleDocumentPrint businessHeader={header} invoice={invoice} options={options} />);
+
+    expect(pageRule()).toBe("@page { margin: 0; }");
+  });
+
+  it("is withdrawn while its page is hidden, so it cannot size the paper of another page", () => {
+    const page = (mode: "visible" | "hidden") => (
+      <Activity mode={mode}>
+        <SaleDocumentPrint businessHeader={header} invoice={invoice} options={options} />
+      </Activity>
+    );
+    const view = render(page("visible"));
+
+    view.rerender(page("hidden"));
+    expect(pageRule()).toBe("");
+    view.rerender(page("visible"));
+    expect(pageRule()).toBe("@page { margin: 0; }");
   });
 });

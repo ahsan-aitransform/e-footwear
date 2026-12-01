@@ -34,4 +34,5 @@ export const vendorScreenConfig: ContactScreenConfig = {
   },
   offlineCacheName: "vendorsView",
   areCodeAndBalanceShown: true,
+  isCityShown: true,
 };

@@ -35,7 +35,14 @@ export type SalePrintLabelKey =
   | "thankYou"
   | "phone"
   | "reason"
-  | "shoppingBags";
+  | "shoppingBags"
+  | "exchangeInvoice"
+  | "returnNumber"
+  | "returnedItems"
+  | "newItems"
+  | "newItemsAmount"
+  | "returnAmount"
+  | "difference";
 
 const englishLabels: Record<SalePrintLabelKey, string> = {
   saleInvoice: "Sale Invoice",
@@ -71,6 +78,13 @@ const englishLabels: Record<SalePrintLabelKey, string> = {
   phone: "Phone",
   reason: "Reason",
   shoppingBags: "Shopping bags",
+  exchangeInvoice: "Exchange Invoice",
+  returnNumber: "Return #",
+  returnedItems: "Returned items",
+  newItems: "New items",
+  newItemsAmount: "New Items Amount",
+  returnAmount: "Return Amount",
+  difference: "Difference",
 };
 
 const urduLabels: Record<SalePrintLabelKey, string> = {
@@ -107,6 +121,13 @@ const urduLabels: Record<SalePrintLabelKey, string> = {
   phone: "فون",
   reason: "وجہ",
   shoppingBags: "شاپنگ بیگ)",
+  exchangeInvoice: "تبادلہ انوائس",
+  returnNumber: "واپسی نمبر",
+  returnedItems: "واپس کی گئی اشیاء",
+  newItems: "نئی اشیاء",
+  newItemsAmount: "نئی اشیاء کی رقم",
+  returnAmount: "واپسی کی رقم",
+  difference: "فرق",
 };
 
 export function getSalePrintLabel(languageCode: SalePrintLanguageCode, key: SalePrintLabelKey): string {

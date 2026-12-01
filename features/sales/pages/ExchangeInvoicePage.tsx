@@ -16,7 +16,7 @@ import { usePermissions } from "@/lib/permissions/usePermissions";
 import { showToast } from "@/lib/toast/toastStore";
 import { ReturnedItemsSection } from "../components/ReturnedItemsSection";
 import { SaleActionBar } from "../components/SaleActionBar";
-import { SaleDocumentPrint } from "../components/SaleDocumentPrint";
+import { ExchangeDocumentPrint } from "../components/SaleDocumentPrint";
 import { SaleHeaderPanel } from "../components/SaleHeaderPanel";
 import { SaleItemEntryPanel, type AddedItem } from "../components/SaleItemEntryPanel";
 import { SaleLinesTable } from "../components/SaleLinesTable";
@@ -142,7 +142,7 @@ export function ExchangeInvoicePage() {
 
   return (
     <div>
-      {/* Only the slips below are printed: everything of the screen is hidden on paper. */}
+      {/* Only the receipt below is printed: everything of the screen is hidden on paper. */}
       <div className="space-y-4 print:hidden">
         <PageHeader title={translateMessage("sales.exchange.title")} subtitle={translateMessage("sales.exchange.subtitle")} />
         {hasEntry && <InlineNotice tone={ToneNames.info}>{translateMessage("sales.notSaved.inProgress")}</InlineNotice>}
@@ -254,16 +254,12 @@ export function ExchangeInvoicePage() {
       </div>
 
       {savedExchange && entryContext && (
-        <>
-          {[savedExchange.returnInvoice, savedExchange.saleInvoice].map((invoice) => (
-            <SaleDocumentPrint
-              key={invoice.id}
-              businessHeader={entryContext.businessHeader}
-              invoice={invoice}
-              options={{ formatCode: entryContext.printDefaults.printFormatCode, languageCode: entryContext.printDefaults.printLanguageCode, includeGatePass: false }}
-            />
-          ))}
-        </>
+        <ExchangeDocumentPrint
+          businessHeader={entryContext.businessHeader}
+          returnInvoice={savedExchange.returnInvoice}
+          saleInvoice={savedExchange.saleInvoice}
+          options={{ formatCode: entryContext.printDefaults.printFormatCode, languageCode: entryContext.printDefaults.printLanguageCode, includeGatePass: false }}
+        />
       )}
     </div>
   );

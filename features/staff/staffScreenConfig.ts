@@ -34,4 +34,5 @@ export const staffScreenConfig: ContactScreenConfig = {
   },
   offlineCacheName: "staffView",
   areCodeAndBalanceShown: true,
+  isCityShown: true,
 };

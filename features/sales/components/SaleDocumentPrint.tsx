@@ -14,19 +14,13 @@ import {
   type SalePrintFormatCode,
   type SalePrintLanguageCode,
 } from "../types/saleTypes";
+import { PrintPageRule } from "./PrintPageRule";
 import styles from "./SaleDocumentPrint.module.css";
 
 export type SalePrintOptions = {
   formatCode: SalePrintFormatCode;
   languageCode: SalePrintLanguageCode;
   includeGatePass: boolean;
-};
-
-// The paper size of each format, given to the browser through a page rule. Thermal paper is a roll: its height is whatever the receipt needs.
-const pageRuleByFormat: Record<SalePrintFormatCode, string> = {
-  [SalePrintFormatCodes.thermal]: "@page { size: 80mm auto; margin: 4mm; }",
-  [SalePrintFormatCodes.a4]: "@page { size: A4; margin: 10mm; }",
-  [SalePrintFormatCodes.a5]: "@page { size: A5; margin: 8mm; }",
 };
 
 const formatClassNameByCode: Record<SalePrintFormatCode, string> = {
@@ -57,11 +51,81 @@ export function SaleDocumentPrint({
   const copies = Math.max(1, Math.min(copyCount, 5));
   return (
     <div data-testid="sale-document-print" data-print-format={options.formatCode} data-print-language={options.languageCode}>
-      <style>{pageRuleByFormat[options.formatCode]}</style>
+      <PrintPageRule formatCode={options.formatCode} />
       {Array.from({ length: copies }, (_, copyIndex) => (
         <SaleDocumentSheet key={copyIndex} businessHeader={businessHeader} invoice={invoice} options={options} logoObjectUrl={logoObjectUrl} />
       ))}
       {options.includeGatePass && <GatePassSheet businessHeader={businessHeader} invoice={invoice} options={options} />}
+    </div>
+  );
+}
+
+// The one receipt of an exchange: the items brought back, the items taken, and the difference the customer pays. The two documents behind it (the
+// return and the sale) are printed together, under one header and one set of totals.
+export function ExchangeDocumentPrint({
+  businessHeader,
+  returnInvoice,
+  saleInvoice,
+  options,
+  logoObjectUrl = null,
+}: {
+  businessHeader: SaleBusinessHeaderResponse;
+  returnInvoice: SaleInvoiceResponse;
+  saleInvoice: SaleInvoiceResponse;
+  options: SalePrintOptions;
+  logoObjectUrl?: string | null;
+}) {
+  const languageCode = options.languageCode;
+  const label = (key: SalePrintLabelKey) => getSalePrintLabel(languageCode, key);
+  const amount = (value: number) => formatWholeRupees(value, { withSymbol: false });
+  // A return is booked with negative figures; on paper they stand under "Returned items" as ordinary amounts.
+  const returnedLines = returnInvoice.lines.map((line) => ({ ...line, quantity: Math.abs(line.quantity), netAmount: Math.abs(line.netAmount) }));
+  const returnAmount = Math.abs(returnInvoice.netAmount);
+  const originalInvoiceNumbers = [...new Set([returnInvoice.originalInvoiceNumber, ...returnInvoice.lines.map((line) => line.originalInvoiceNumber)])]
+    .filter((invoiceNumber) => invoiceNumber !== null);
+
+  return (
+    <div data-testid="sale-document-print" data-print-format={options.formatCode} data-print-language={languageCode}>
+      <PrintPageRule formatCode={options.formatCode} />
+      <section className={sheetClassName(options)} data-testid="sale-document-sheet">
+        <BusinessHeader businessHeader={businessHeader} options={options} logoObjectUrl={logoObjectUrl} />
+        <div className={styles.documentTitle}>{label("exchangeInvoice")}</div>
+
+        <table className={styles.facts}>
+          <tbody>
+            <Fact languageCode={languageCode} labelKey="invoiceNumber" value={String(saleInvoice.invoiceNumber)} />
+            <Fact languageCode={languageCode} labelKey="returnNumber" value={String(returnInvoice.invoiceNumber)} />
+            <Fact languageCode={languageCode} labelKey="dailyBillNumber" value={saleInvoice.dailyBillNumber ? String(saleInvoice.dailyBillNumber) : null} />
+            <Fact languageCode={languageCode} labelKey="date" value={saleInvoice.saleDate} />
+            <Fact languageCode={languageCode} labelKey="customer" value={customerDisplayName(saleInvoice)} />
+            <Fact languageCode={languageCode} labelKey="salesman" value={saleInvoice.salesmanName} />
+            <Fact languageCode={languageCode} labelKey="originalInvoice" value={originalInvoiceNumbers.join(", ")} />
+          </tbody>
+        </table>
+
+        <p className={styles.sectionTitle}>{label("returnedItems")}</p>
+        <InvoiceLines lines={returnedLines} options={options} />
+        <p className={styles.sectionTitle}>{label("newItems")}</p>
+        <InvoiceLines lines={saleInvoice.lines} options={options} />
+
+        <table className={styles.totals}>
+          <tbody>
+            {saleInvoice.shoppingBagCount > 0 && <TotalRow label={label("shoppingBags")} value={formatQuantity(saleInvoice.shoppingBagCount)} />}
+            {saleInvoice.discountAmount > 0 && <TotalRow label={label("discount")} value={amount(saleInvoice.discountAmount)} />}
+            <TotalRow label={label("newItemsAmount")} value={amount(saleInvoice.netAmount)} />
+            <TotalRow label={label("returnAmount")} value={amount(returnAmount)} />
+            <tr className={styles.netBillRow}>
+              <td>{label("difference")}</td>
+              <td className={styles.totalAmount}>{amount(saleInvoice.netAmount - returnAmount)}</td>
+            </tr>
+            <TotalRow label={label("paid")} value={amount(saleInvoice.paidAmount)} />
+            {saleInvoice.cashReturnedAmount > 0 && <TotalRow label={label("cashReturned")} value={amount(saleInvoice.cashReturnedAmount)} />}
+          </tbody>
+        </table>
+
+        {saleInvoice.description && <p className={styles.footerNote}>{saleInvoice.description}</p>}
+        <p className={styles.footerNote}>{businessHeader.invoiceText ?? label("thankYou")}</p>
+      </section>
     </div>
   );
 }
@@ -134,7 +198,6 @@ function SaleDocumentSheet({
 }) {
   const languageCode = options.languageCode;
   const label = (key: SalePrintLabelKey) => getSalePrintLabel(languageCode, key);
-  const isThermal = options.formatCode === SalePrintFormatCodes.thermal;
   const isPartOfExchange = invoice.relatedInvoiceId !== null;
   const totalQuantity = invoice.lines.reduce((sum, line) => sum + line.quantity, 0);
   const isVoid = invoice.statusCode === SaleInvoiceStatusCodes.void;
@@ -156,52 +219,7 @@ function SaleDocumentSheet({
         </tbody>
       </table>
 
-      {isThermal ? (
-        <div>
-          {invoice.lines.map((line) => (
-            <div key={line.lineId} className={styles.thermalLine}>
-              <div className={styles.thermalLineName}>
-                {productNameFor(line, languageCode)} ({line.sizeCode})
-              </div>
-              <div className={styles.thermalLineAmounts}>
-                <span dir="ltr">
-                  {formatQuantity(line.quantity)} × {formatWholeRupees(line.unitPrice, { withSymbol: false })}
-                </span>
-                <span dir="ltr">{formatWholeRupees(line.netAmount, { withSymbol: false })}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <table className={styles.linesTable}>
-          <thead>
-            <tr>
-              <th>{label("code")}</th>
-              <th>{label("product")}</th>
-              <th>{label("size")}</th>
-              <th className={styles.numberCell}>{label("quantity")}</th>
-              <th className={styles.numberCell}>{label("price")}</th>
-              <th className={styles.numberCell}>{label("discountPercent")}</th>
-              <th className={styles.numberCell}>{label("discountPerUnit")}</th>
-              <th className={styles.numberCell}>{label("lineTotal")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {invoice.lines.map((line) => (
-              <tr key={line.lineId}>
-                <td>{line.productCode}</td>
-                <td>{productNameFor(line, languageCode)}</td>
-                <td>{line.sizeCode}</td>
-                <td className={styles.numberCell}>{formatQuantity(line.quantity)}</td>
-                <td className={styles.numberCell}>{formatWholeRupees(line.listPrice, { withSymbol: false })}</td>
-                <td className={styles.numberCell}>{formatQuantity(line.discountPercent)}</td>
-                <td className={styles.numberCell}>{formatWholeRupees(line.discountPerUnit, { withSymbol: false })}</td>
-                <td className={styles.numberCell}>{formatWholeRupees(line.netAmount, { withSymbol: false })}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+      <InvoiceLines lines={invoice.lines} options={options} />
 
       <table className={styles.totals}>
         <tbody>
@@ -225,6 +243,61 @@ function SaleDocumentSheet({
       {invoice.description && <p className={styles.footerNote}>{invoice.description}</p>}
       <p className={styles.footerNote}>{businessHeader.invoiceText ?? label("thankYou")}</p>
     </section>
+  );
+}
+
+// The items of a sheet: two rows each on the narrow thermal roll, a table on A4 and A5.
+function InvoiceLines({ lines, options }: { lines: readonly SaleInvoiceLineResponse[]; options: SalePrintOptions }) {
+  const languageCode = options.languageCode;
+  const label = (key: SalePrintLabelKey) => getSalePrintLabel(languageCode, key);
+  if (options.formatCode === SalePrintFormatCodes.thermal) {
+    return (
+      <div>
+        {lines.map((line) => (
+          <div key={line.lineId} className={styles.thermalLine}>
+            <div className={styles.thermalLineName}>
+              {productNameFor(line, languageCode)} ({line.sizeCode})
+            </div>
+            <div className={styles.thermalLineAmounts}>
+              <span dir="ltr">
+                {formatQuantity(line.quantity)} × {formatWholeRupees(line.unitPrice, { withSymbol: false })}
+              </span>
+              <span dir="ltr">{formatWholeRupees(line.netAmount, { withSymbol: false })}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+  return (
+    <table className={styles.linesTable}>
+      <thead>
+        <tr>
+          <th>{label("code")}</th>
+          <th>{label("product")}</th>
+          <th>{label("size")}</th>
+          <th className={styles.numberCell}>{label("quantity")}</th>
+          <th className={styles.numberCell}>{label("price")}</th>
+          <th className={styles.numberCell}>{label("discountPercent")}</th>
+          <th className={styles.numberCell}>{label("discountPerUnit")}</th>
+          <th className={styles.numberCell}>{label("lineTotal")}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {lines.map((line) => (
+          <tr key={line.lineId}>
+            <td>{line.productCode}</td>
+            <td>{productNameFor(line, languageCode)}</td>
+            <td>{line.sizeCode}</td>
+            <td className={styles.numberCell}>{formatQuantity(line.quantity)}</td>
+            <td className={styles.numberCell}>{formatWholeRupees(line.listPrice, { withSymbol: false })}</td>
+            <td className={styles.numberCell}>{formatQuantity(line.discountPercent)}</td>
+            <td className={styles.numberCell}>{formatWholeRupees(line.discountPerUnit, { withSymbol: false })}</td>
+            <td className={styles.numberCell}>{formatWholeRupees(line.netAmount, { withSymbol: false })}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 
