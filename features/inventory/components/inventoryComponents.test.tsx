@@ -21,6 +21,9 @@ const line = (expected: number, counted: number, price = 400) => ({
 
 const audit: StockAuditResponse = {
   id: "a1", storeId: TEST_STORE_ID, storeName: "Main Store", documentNumber: 5, auditDate: "2026-11-10", statusCode: "POSTED", note: null, includesUnscannedItems: false, postedAt: null,
+  approvalRequestedByName: null,
+  approvalRequestedAt: null,
+  sentBackReason: null,
   summary: { countedItemCount: 2, moreItemCount: 1, lessItemCount: 1, matchedItemCount: 0, differenceAmount: -400 },
   lines: [line(10, 7), line(2, 3)],
 };

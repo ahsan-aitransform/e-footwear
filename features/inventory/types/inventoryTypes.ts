@@ -1,7 +1,7 @@
 // The shapes of the Inventory API (backend: EFootwear.BLL/Inventory/Contracts). Money is whole rupees (an integer number); a quantity has at most 3 decimals and
 // travels as a number. Codes are the strings the backend uses (EFootwear.Domain/Inventory/*Codes.cs).
 
-export const InventoryDocumentStatusCodes = { draft: "DRAFT", posted: "POSTED", cancelled: "CANCELLED" } as const;
+export const InventoryDocumentStatusCodes = { draft: "DRAFT", pendingApproval: "PENDING_APPROVAL", posted: "POSTED", cancelled: "CANCELLED" } as const;
 export type InventoryDocumentStatusCode = (typeof InventoryDocumentStatusCodes)[keyof typeof InventoryDocumentStatusCodes];
 
 export const StockAdjustmentKindCodes = { manual: "MANUAL", countUpdate: "COUNT_UPDATE", reversal: "REVERSAL", auditAdjustment: "AUDIT_ADJUSTMENT" } as const;
@@ -180,6 +180,11 @@ export type StockAuditResponse = {
   postedAt: string | null;
   summary: StockAuditSummaryResponse;
   lines: StockAuditLineResponse[];
+  // Who asked for the owner's approval, while the audit waits for it.
+  approvalRequestedByName: string | null;
+  approvalRequestedAt: string | null;
+  // Why the owner returned the audit, while it is counted again.
+  sentBackReason: string | null;
 };
 
 export type StockAuditListItemResponse = {

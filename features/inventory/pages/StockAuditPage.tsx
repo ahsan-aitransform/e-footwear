@@ -28,6 +28,8 @@ import { PrintedReportHeading } from "@/features/accounting/components/PrintCont
 import { todayAsIsoDate } from "@/features/accounting/logic/reportDates";
 import { BarcodeScanBox } from "../components/BarcodeScanBox";
 import { ChooseStoreNotice } from "../components/ChooseStoreNotice";
+import { SendBackStockAuditDialog } from "../components/SendBackStockAuditDialog";
+import { StockAuditsAwaitingApproval } from "../components/StockAuditsAwaitingApproval";
 import { StockAuditComparisonTable } from "../components/StockAuditComparisonTable";
 import { useInventoryWorkingStore } from "../hooks/useInventoryWorkingStore";
 import {
@@ -40,25 +42,29 @@ import {
 
 const MAXIMUM_PIECES_PER_AUDIT_SCAN = 1000;
 
-// Stock Audit (docx 5.12, Part 10): start a count, scan every piece on the shelves, see the comparison with the books, and press "Adjust Stock" to post the
-// differences. Scanning never moves stock: the count is kept apart until it is posted. "Add Non-Scanned Items" shows (and, when posted, books at zero) the sizes with stock
-// that were not scanned. A posted audit is history; "Delete" is only for an audit that is still being counted.
+// Stock Audit (docx 5.12, Part 10): start a count, scan every piece on the shelves, see the comparison with the books, and ask for approval. Only the company
+// owner approves ("Approve and adjust stock", which posts the differences) or sends the audit back with a reason; an audit the owner counted can be adjusted
+// at once. Scanning never moves stock. "Add Non-Scanned Items" shows (and, when posted, books at zero) the sizes with stock that were not scanned. A posted
+// audit is history; "Delete" is only for an audit that is still being counted.
 export function StockAuditPage() {
   const { translateMessage } = useTranslation();
   const { hasPermission } = usePermissions();
   const { storeId, storeName } = useInventoryWorkingStore();
   const [auditId, setAuditId] = useState<string>();
   const mayStart = hasPermission(PermissionCodes.INVOICE.STOCK_AUDIT.ADD) && hasPermission(PermissionCodes.RESTRICTED_OPERATIONS.STOCK.STOCK_AUDIT);
+  // Held by the company owner alone, who approves the audits of every store.
+  const mayApprove = hasPermission(PermissionCodes.INVOICE.STOCK_AUDIT.APPROVE);
 
   return (
     <div className="space-y-6">
       <PageHeader title={translateMessage("inventory.audit.title")} subtitle={translateMessage("inventory.audit.subtitle", { store: storeName })} />
-      {storeId === null ? (
-        <ChooseStoreNotice />
-      ) : auditId === undefined ? (
-        <StartOrContinueAudit storeId={storeId} mayStart={mayStart} onAuditChosen={setAuditId} />
-      ) : (
+      {auditId !== undefined ? (
         <OpenAudit auditId={auditId} onClosed={() => setAuditId(undefined)} />
+      ) : (
+        <>
+          {(mayApprove || storeId !== null) && <StockAuditsAwaitingApproval storeId={mayApprove ? undefined : (storeId ?? undefined)} onAuditChosen={setAuditId} />}
+          {storeId === null ? <ChooseStoreNotice /> : <StartOrContinueAudit storeId={storeId} mayStart={mayStart} onAuditChosen={setAuditId} />}
+        </>
       )}
     </div>
   );
@@ -127,6 +133,8 @@ function OpenAudit({ auditId, onClosed }: { auditId: string; onClosed: () => voi
   const { hasPermission } = usePermissions();
   const [includeUnscannedItems, setIncludeUnscannedItems] = useState(false);
   const [isPostConfirmOpen, setIsPostConfirmOpen] = useState(false);
+  const [isRequestConfirmOpen, setIsRequestConfirmOpen] = useState(false);
+  const [isSendingBack, setIsSendingBack] = useState(false);
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
   const [isWorking, setIsWorking] = useState(false);
   const [errorMessage, setErrorMessage] = useErrorMessage();
@@ -135,6 +143,7 @@ function OpenAudit({ auditId, onClosed }: { auditId: string; onClosed: () => voi
   const audit = useApiQuery<StockAuditResponse>(ApiEndpoints.inventory.stockAudits.byId(auditId), { query: { includeUnscannedItems } });
   const current = audit.data;
   const isCounting = current?.statusCode === InventoryDocumentStatusCodes.draft;
+  const isAwaitingApproval = current?.statusCode === InventoryDocumentStatusCodes.pendingApproval;
   const mayScan = hasPermission(PermissionCodes.INVOICE.STOCK_AUDIT.EDIT) && hasPermission(PermissionCodes.RESTRICTED_OPERATIONS.STOCK.STOCK_AUDIT);
   const mayPost = hasPermission(PermissionCodes.INVOICE.STOCK_AUDIT.APPROVE) && hasPermission(PermissionCodes.RESTRICTED_OPERATIONS.STOCK.STOCK_AUDIT);
   const mayDelete = hasPermission(PermissionCodes.INVOICE.STOCK_AUDIT.DELETE) && hasPermission(PermissionCodes.RESTRICTED_OPERATIONS.STOCK.STOCK_AUDIT);
@@ -171,6 +180,17 @@ function OpenAudit({ auditId, onClosed }: { auditId: string; onClosed: () => voi
     audit.refetch();
   }
 
+  async function handleRequestApproval() {
+    setIsWorking(true);
+    setErrorMessage(undefined);
+    const result = await apiRequest<StockAuditResponse>(ApiEndpoints.inventory.stockAudits.requestApproval(auditId), { method: "POST", body: { includeUnscannedItems } });
+    setIsWorking(false);
+    setIsRequestConfirmOpen(false);
+    if (!result.ok) return setErrorMessage(result.problem.message);
+    showToast(translateMessage("inventory.audit.requested", { number: result.data.documentNumber }), ToneNames.success);
+    audit.refetch();
+  }
+
   async function handleDelete() {
     setIsWorking(true);
     const result = await apiRequest<void>(ApiEndpoints.inventory.stockAudits.byId(auditId), { method: "DELETE" });
@@ -192,7 +212,18 @@ function OpenAudit({ auditId, onClosed }: { auditId: string; onClosed: () => voi
               <BarcodeScanBox onScan={handleScan} maximumQuantity={MAXIMUM_PIECES_PER_AUDIT_SCAN} minimumQuantity={-MAXIMUM_PIECES_PER_AUDIT_SCAN} isDisabled={isWorking} />
             </SectionCard>
           )}
-          {!isCounting && <InlineNotice tone={ToneNames.info}>{translateMessage("inventory.audit.notCounting")}</InlineNotice>}
+          {isCounting && current.sentBackReason && (
+            <InlineNotice tone={ToneNames.warning}>{translateMessage("inventory.audit.sentBackNotice", { reason: current.sentBackReason })}</InlineNotice>
+          )}
+          {isAwaitingApproval && (
+            <InlineNotice tone={ToneNames.info}>
+              {translateMessage("inventory.audit.pending.notice", {
+                name: current.approvalRequestedByName ?? "",
+                date: current.approvalRequestedAt ? new Date(current.approvalRequestedAt).toLocaleString() : "",
+              })}
+            </InlineNotice>
+          )}
+          {!isCounting && !isAwaitingApproval && <InlineNotice tone={ToneNames.info}>{translateMessage("inventory.audit.notCounting")}</InlineNotice>}
           <FormResultNotice errorMessage={errorMessage} />
           <SectionCard>
             <PrintedReportHeading title={translateMessage("inventory.audit.report.title", { number: current.documentNumber })} />
@@ -205,9 +236,19 @@ function OpenAudit({ auditId, onClosed }: { auditId: string; onClosed: () => voi
                 <Label htmlFor="audit-include-unscanned">{translateMessage("inventory.audit.addNonScanned")}</Label>
               </div>
             )}
-            {isCounting && mayPost && (
+            {isCounting && mayScan && !mayPost && (
+              <Button type="button" onClick={() => setIsRequestConfirmOpen(true)} disabled={isWorking || current.lines.length === 0}>
+                {translateMessage("inventory.audit.requestApproval")}
+              </Button>
+            )}
+            {(isCounting || isAwaitingApproval) && mayPost && (
               <Button type="button" onClick={() => setIsPostConfirmOpen(true)} disabled={isWorking || current.lines.length === 0}>
-                {translateMessage("inventory.audit.adjustStock")}
+                {translateMessage(isAwaitingApproval ? "inventory.audit.approve" : "inventory.audit.adjustStock")}
+              </Button>
+            )}
+            {isAwaitingApproval && mayPost && (
+              <Button type="button" variant="outline" onClick={() => setIsSendingBack(true)} disabled={isWorking}>
+                {translateMessage("inventory.audit.sendBack")}
               </Button>
             )}
             {isCounting && mayDelete && (
@@ -237,6 +278,26 @@ function OpenAudit({ auditId, onClosed }: { auditId: string; onClosed: () => voi
         descriptionMessageKey="inventory.audit.postConfirm.text"
         confirmLabelMessageKey="inventory.audit.adjustStock"
       />
+      <ConfirmDialog
+        open={isRequestConfirmOpen}
+        onOpenChange={setIsRequestConfirmOpen}
+        onConfirm={handleRequestApproval}
+        isPending={isWorking}
+        isDestructive={false}
+        titleMessageKey="inventory.audit.requestConfirm.title"
+        descriptionMessageKey="inventory.audit.requestConfirm.text"
+        confirmLabelMessageKey="inventory.audit.requestApproval"
+      />
+      {isSendingBack && current && (
+        <SendBackStockAuditDialog
+          audit={current}
+          onClose={() => setIsSendingBack(false)}
+          onSentBack={() => {
+            setIsSendingBack(false);
+            audit.refetch();
+          }}
+        />
+      )}
       <ConfirmDialog
         open={isDeleteConfirmOpen}
         onOpenChange={setIsDeleteConfirmOpen}

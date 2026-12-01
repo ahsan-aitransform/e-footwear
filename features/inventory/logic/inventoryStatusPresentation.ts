@@ -6,6 +6,7 @@ type StatusPresentation = { messageKey: MessageKey; tone: ToneName };
 
 const presentationByStatusCode: Record<string, StatusPresentation> = {
   DRAFT: { messageKey: "inventory.status.draft", tone: ToneNames.info },
+  PENDING_APPROVAL: { messageKey: "inventory.status.pendingApproval", tone: ToneNames.warning },
   POSTED: { messageKey: "inventory.status.posted", tone: ToneNames.success },
   CANCELLED: { messageKey: "inventory.status.cancelled", tone: ToneNames.neutral },
   SHIPPED: { messageKey: "inventory.status.shipped", tone: ToneNames.warning },

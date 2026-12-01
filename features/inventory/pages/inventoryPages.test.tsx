@@ -131,6 +131,51 @@ describe("Stock Audit screen", () => {
     postedAt: null,
     summary: { countedItemCount: 1, moreItemCount: 0, lessItemCount: 1, matchedItemCount: 0, differenceAmount: -1_200 },
     lines: [{ variantId: sandal.variantId, barcode: "1S42", productName: "Gents Sandal", categoryName: null, brandName: null, genderName: null, seasonName: null, sizeCode: "42", expectedQuantity: 10, countedQuantity, differenceQuantity: countedQuantity - 10, purchasePriceAmount: 400, salePriceAmount: 800, differenceAmount: (countedQuantity - 10) * 400, wasScanned: true }],
+    approvalRequestedByName: null,
+    approvalRequestedAt: null,
+    sentBackReason: null,
+  });
+  const listed = (statusCode: "DRAFT" | "PENDING_APPROVAL") => ({ ...emptyPage, items: [{ id: "audit1", storeId: TEST_STORE_ID, storeName: "Main Store", documentNumber: 3, auditDate: "2026-11-10", statusCode, note: null, scannedPieceCount: 3, scannedItemCount: 1 }], totalCount: 1 });
+  const serverWith = (statusCode: "DRAFT" | "PENDING_APPROVAL") => (request: RecordedRequest) => {
+    const path = pathOf(request);
+    if (path === "/stores") return { body: [store] };
+    if (path === "/inventory/stock-audits" && request.method === "GET") return { body: request.url.includes(`statusCode=${statusCode}`) ? listed(statusCode) : emptyPage };
+    if (path.startsWith("/inventory/stock-audits/audit1")) return { body: { ...audit(3), statusCode, approvalRequestedByName: statusCode === "PENDING_APPROVAL" ? "Counter Ali" : null } };
+    return { status: 404, body: {} };
+  };
+
+  it("lets a counter ask for approval, without any way to adjust the stock", async () => {
+    const user = userEvent.setup();
+    const requests = await openScreen(sessionWith(...permissions), serverWith("DRAFT"), <StockAuditPage />);
+
+    await user.click(await screen.findByRole("button", { name: "Continue" }));
+    await user.click(await screen.findByRole("button", { name: "Request approval" }));
+    expect(screen.queryByRole("button", { name: "Adjust Stock" })).not.toBeInTheDocument();
+    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Request approval" }));
+
+    await waitFor(() => expect(requests.some((request) => request.method === "POST" && pathOf(request) === "/inventory/stock-audits/audit1/approval-request")).toBe(true));
+  });
+
+  it("shows the owner a waiting audit to approve or send back", async () => {
+    const user = userEvent.setup();
+    await openScreen(sessionWith(...permissions, PermissionCodes.INVOICE.STOCK_AUDIT.APPROVE), serverWith("PENDING_APPROVAL"), <StockAuditPage />);
+
+    await user.click(await screen.findByRole("button", { name: "Open" }));
+
+    expect(await screen.findByText(/Requested by Counter Ali/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Approve and adjust stock" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Send back" })).toBeInTheDocument();
+    expect(screen.queryByLabelText("Pieces")).not.toBeInTheDocument();
+  });
+
+  it("only shows a waiting audit to a counter", async () => {
+    const user = userEvent.setup();
+    await openScreen(sessionWith(...permissions), serverWith("PENDING_APPROVAL"), <StockAuditPage />);
+
+    await user.click(await screen.findByRole("button", { name: "Open" }));
+
+    expect(await screen.findByText(/Waiting for the owner's approval/)).toBeInTheDocument();
+    for (const name of ["Approve and adjust stock", "Send back", "Request approval", "Count"]) expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
   });
 
   it("sends the same scan id again when a scan got no answer, so the pieces are never counted twice", async () => {

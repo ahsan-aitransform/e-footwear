@@ -337,6 +337,8 @@ export const ApiEndpoints = {
       byId: (auditId: string) => `/inventory/stock-audits/${encodeURIComponent(auditId)}`,
       scans: (auditId: string) => `/inventory/stock-audits/${encodeURIComponent(auditId)}/scans`,
       post: (auditId: string) => `/inventory/stock-audits/${encodeURIComponent(auditId)}/post`,
+      requestApproval: (auditId: string) => `/inventory/stock-audits/${encodeURIComponent(auditId)}/approval-request`,
+      sendBack: (auditId: string) => `/inventory/stock-audits/${encodeURIComponent(auditId)}/send-back`,
       reportList: "/inventory/reports/stock-audits",
       reportById: (auditId: string) => `/inventory/reports/stock-audits/${encodeURIComponent(auditId)}`,
     },

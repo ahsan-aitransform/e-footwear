@@ -91,6 +91,7 @@ function AuditReportDetail({ auditId, onClosed }: { auditId: string; onClosed: (
         <div className="space-y-4">
           <PrintedReportHeading title={translateMessage("inventory.audit.report.title", { number: data.documentNumber })} />
           {data.statusCode === InventoryDocumentStatusCodes.draft && <InlineNotice tone={ToneNames.info}>{translateMessage("inventory.audit.report.stillCounting")}</InlineNotice>}
+          {data.statusCode === InventoryDocumentStatusCodes.pendingApproval && <InlineNotice tone={ToneNames.info}>{translateMessage("inventory.audit.report.waitingApproval")}</InlineNotice>}
           <StockAuditComparisonTable audit={data} />
           <div className="flex flex-wrap items-center gap-3 print:hidden">
             {data.statusCode === InventoryDocumentStatusCodes.draft && (
