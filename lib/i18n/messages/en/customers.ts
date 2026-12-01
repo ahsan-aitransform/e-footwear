@@ -1,6 +1,7 @@
 // View Customers and the Add / Edit customer dialog. Keys: customers.*
 export const customersEnglishMessages = {
   "customers.action.add": "Add customer",
+  "customers.column.history": "History",
   "customers.balance.payable": "Cr (we owe)",
   "customers.balance.receivable": "Dr (owes us)",
   "customers.empty.text": "Change the filters or add a customer.",

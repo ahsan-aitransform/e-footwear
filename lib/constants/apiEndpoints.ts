@@ -157,6 +157,7 @@ export const ApiEndpoints = {
     list: "/customers",
     lookup: "/customers/lookup",
     byId: (customerId: string) => `/customers/${encodeURIComponent(customerId)}`,
+    purchases: (customerId: string) => `/customers/${encodeURIComponent(customerId)}/purchases`,
   },
   vendors: {
     list: "/vendors",

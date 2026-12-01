@@ -11,6 +11,7 @@ export const customerScreenConfig: ContactScreenConfig = {
     list: ApiEndpoints.customers.list,
     lookup: ApiEndpoints.customers.lookup,
     byId: ApiEndpoints.customers.byId,
+    purchaseHistory: ApiEndpoints.customers.purchases,
   },
   ledgerContactQueryName: "customerId",
   permissions: {
@@ -19,6 +20,7 @@ export const customerScreenConfig: ContactScreenConfig = {
     remove: PermissionCodes.CUSTOMERS.VIEW_CUSTOMERS.DELETE,
     accountDetailView: PermissionCodes.CUSTOMERS.CUSTOMER_ACCOUNT_DETAIL.VIEW,
     accountDetailPrint: PermissionCodes.CUSTOMERS.CUSTOMER_ACCOUNT_DETAIL.PRINT,
+    purchaseHistoryView: PermissionCodes.INVOICE.VIEW_INVOICES.VIEW,
   },
   // View Customers is the only customers screen; adding and editing happen in a dialog.
   routes: { viewContacts: ApplicationRoutes.viewCustomers },

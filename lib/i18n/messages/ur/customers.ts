@@ -3,6 +3,7 @@ import type { customersEnglishMessages } from "../en/customers";
 // Customers screens. Urdu wording is a draft for review by a native speaker.
 export const customersUrduMessages: Record<keyof typeof customersEnglishMessages, string> = {
   "customers.action.add": "گاہک شامل کریں",
+  "customers.column.history": "تاریخچہ",
   "customers.balance.payable": "کریڈٹ (ہم پر واجب)",
   "customers.balance.receivable": "ڈیبٹ (ہمیں دینا ہے)",
   "customers.empty.text": "فلٹر بدلیں یا نیا گاہک شامل کریں۔",

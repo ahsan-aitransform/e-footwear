@@ -189,7 +189,7 @@ export function DataGridTable<TRow>({
         focusRow(rows.length - 1);
         break;
       case "Enter":
-        if (onRowOpen) {
+        if (onRowOpen && event.target === event.currentTarget) {
           event.preventDefault();
           onRowOpen(row);
         }

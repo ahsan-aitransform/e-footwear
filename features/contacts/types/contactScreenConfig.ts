@@ -13,6 +13,8 @@ export type ContactScreenConfig = {
     byId: (contactId: string) => string;
     // Left out where there is no account ledger (customers).
     ledger?: string;
+    // What the contact bought. A kind that has it (customers) shows a History button in the list in place of the Status column.
+    purchaseHistory?: (contactId: string) => string;
   };
   // The query-string name of the contact on the ledger endpoint: customerId, vendorId or staffId.
   ledgerContactQueryName: "customerId" | "vendorId" | "staffId";
@@ -22,6 +24,8 @@ export type ContactScreenConfig = {
     remove: PermissionCode;
     accountDetailView: PermissionCode;
     accountDetailPrint: PermissionCode;
+    // Needed for the History button.
+    purchaseHistoryView?: PermissionCode;
   };
   // A kind without one of the optional screens leaves it out (customers have View Customers only).
   routes: {

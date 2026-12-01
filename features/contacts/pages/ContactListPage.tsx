@@ -1,7 +1,7 @@
 "use client";
 
 import { useErrorMessage } from "@/lib/toast/useErrorMessage";
-import { Pencil, ReceiptText, Trash2 } from "lucide-react";
+import { History, Pencil, ReceiptText, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { ServerPaginatedDataGrid } from "@/components/data/ServerPaginatedDataGrid";
@@ -25,6 +25,7 @@ import { usePermissions } from "@/lib/permissions/usePermissions";
 import { showToast } from "@/lib/toast/toastStore";
 import type { StoreSummaryResponse } from "@/lib/types/store";
 import { useFocusSearchWithControlF } from "@/features/masterData/hooks/useFocusSearchWithControlF";
+import { SaleCustomerHistoryDialog } from "@/features/sales/components/SaleCustomerHistoryDialog";
 import type { MasterListOptionResponse } from "@/features/masterData/types/masterListTypes";
 import { formatContactBalance } from "../logic/contactBalanceFormatting";
 import type { ContactScreenConfig } from "../types/contactScreenConfig";
@@ -56,6 +57,7 @@ export function ContactListPage({
   const [statusCode, setStatusCode] = useState("");
   const [refreshCounter, setRefreshCounter] = useState(0);
   const [toDelete, setToDelete] = useState<ContactListItemResponse | null>(null);
+  const [historyOf, setHistoryOf] = useState<ContactListItemResponse | null>(null);
   const [message, setMessage] = useErrorMessage();
 
   const isStaff = config.kind === "staff";
@@ -64,6 +66,8 @@ export function ContactListPage({
   const mayEdit = hasPermission(config.permissions.edit);
   const mayDelete = hasPermission(config.permissions.remove);
   const mayOpenDetail = config.routes.accountDetail !== undefined && hasPermission(config.permissions.accountDetailView);
+  const hasPurchaseHistory = config.endpoints.purchaseHistory !== undefined;
+  const mayOpenHistory = hasPurchaseHistory && config.permissions.purchaseHistoryView !== undefined && hasPermission(config.permissions.purchaseHistoryView);
 
   function editContact(contactId: string) {
     if (onEditContact) onEditContact(contactId);
@@ -108,8 +112,20 @@ export function ContactListPage({
       if (config.areCodeAndBalanceShown) {
         result.push({ key: "balance", header: label("field.balance"), isSortable: true, alignment: "end", render: (row) => formatContactBalance(row.balanceAmount ?? 0, words) });
       }
+      if (!hasPurchaseHistory) {
+        result.push({ key: "statusCode", header: label("field.status"), render: (row) => <StatusBadge statusCode={row.statusCode} /> });
+      } else if (mayOpenHistory) {
+        result.push({
+          key: "history",
+          header: label("column.history"),
+          render: (row) => (
+            <Button type="button" variant="outline" size="sm" onClick={() => setHistoryOf(row)}>
+              <History /> {label("column.history")}
+            </Button>
+          ),
+        });
+      }
       result.push(
-        { key: "statusCode", header: label("field.status"), render: (row) => <StatusBadge statusCode={row.statusCode} /> },
         {
           key: "actions",
           header: translateMessage("masterData.column.actions"),
@@ -139,7 +155,7 @@ export function ContactListPage({
     },
     // editContact only reads the callback, the config and the router.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [translateMessage, prefix, config, isStaff, mayEdit, mayDelete, mayOpenDetail, router, onEditContact],
+    [translateMessage, prefix, config, isStaff, mayEdit, mayDelete, mayOpenDetail, hasPurchaseHistory, mayOpenHistory, router, onEditContact],
   );
 
   const titleKey = config.titleMessageKeys.viewContacts as MessageKey;
@@ -200,6 +216,9 @@ export function ContactListPage({
           offlineCacheName={config.offlineCacheName}
         />
       </SectionCard>
+      {historyOf && config.endpoints.purchaseHistory && (
+        <SaleCustomerHistoryDialog path={config.endpoints.purchaseHistory(historyOf.id)} customerName={historyOf.name} onClose={() => setHistoryOf(null)} />
+      )}
       <ConfirmDialog
         open={toDelete !== null}
         onOpenChange={(open) => {
