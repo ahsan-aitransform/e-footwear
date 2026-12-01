@@ -34,11 +34,4 @@ export const payrollRouteDefinitions: readonly ApplicationRouteDefinition[] = [
     requiredPermissions: requireAnyPermission(PermissionCodes.REPORTS.STAFF_SALARY_REPORT.VIEW),
     navigation: { labelMessageKey: "navigation.item.staffSalaryReport", iconName: "payroll", groupCode: PermissionModuleCodes.REPORTS, sortOrder: 200 },
   },
-  {
-    routeKey: "salaryOutstandingReport",
-    pathPattern: ApplicationRoutePatterns.salaryOutstandingReport,
-    audience: "companyUser",
-    requiredPermissions: requireAnyPermission(PermissionCodes.REPORTS.SALARY_OUTSTANDING_REPORT.VIEW),
-    navigation: { labelMessageKey: "navigation.item.salaryOutstandingReport", iconName: "payroll", groupCode: PermissionModuleCodes.REPORTS, sortOrder: 210 },
-  },
 ];

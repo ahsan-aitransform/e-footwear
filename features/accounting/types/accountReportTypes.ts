@@ -68,16 +68,9 @@ export type AccountBalanceReportResponse = {
   totalCreditAmount: number;
 };
 
-export const TrialBalanceRowKindCodes = { group: "GROUP", account: "ACCOUNT" } as const;
-export type TrialBalanceRowKindCode = (typeof TrialBalanceRowKindCodes)[keyof typeof TrialBalanceRowKindCodes];
-
 export type TrialBalanceRowResponse = {
-  rowKindCode: TrialBalanceRowKindCode;
   groupCode: string;
   groupTitle: string;
-  accountId: string | null;
-  accountCode: string | null;
-  accountTitle: string | null;
   mainTypeCode: string;
   totalDebitAmount: number;
   totalCreditAmount: number;
@@ -88,7 +81,6 @@ export type TrialBalanceRowResponse = {
 export type TrialBalanceResponse = {
   asOfDate: string;
   storeId: string | null;
-  isDetailed: boolean;
   rows: TrialBalanceRowResponse[];
   totalDebitAmount: number;
   totalCreditAmount: number;

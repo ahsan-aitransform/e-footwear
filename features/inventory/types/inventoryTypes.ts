@@ -372,23 +372,6 @@ export type StockTransferReportResponse = {
   totalValueAmount: number;
 };
 
-export type StockTransferSummaryResponse = {
-  rows: {
-    fromStoreName: string;
-    toStoreName: string;
-    transferCount: number;
-    quantityShipped: number;
-    quantityReceived: number;
-    quantityMissing: number;
-    valueAmount: number;
-  }[];
-  totalTransferCount: number;
-  totalQuantityShipped: number;
-  totalQuantityReceived: number;
-  totalQuantityMissing: number;
-  totalValueAmount: number;
-};
-
 export type StockReconciliationResponse = {
   checkedAt: string;
   storeId: string | null;

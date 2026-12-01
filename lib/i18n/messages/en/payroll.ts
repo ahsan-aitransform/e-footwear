@@ -136,9 +136,4 @@ export const payrollEnglishMessages = {
   "payroll.staffSalaryReport.title": "Staff Salary Report",
   "payroll.staffSalaryReport.subtitle": "The salary lines of every staff member for a range of months. A draft line counts as planned pay; only approved and paid lines are owed.",
   "payroll.staffSalaryReport.printTitle": "Staff salary, {from} to {to}",
-  "payroll.salaryOutstandingReport.title": "Salary Outstanding Report",
-  "payroll.salaryOutstandingReport.subtitle": "Approved salary that is not paid in full. A draft sheet is not owed yet and is not listed.",
-  "payroll.salaryOutstandingReport.printTitle": "Salary outstanding",
-  "payroll.salaryOutstandingReport.noRows": "No salary is outstanding",
-  "payroll.salaryOutstandingReport.noRowsText": "Everything that was approved has been paid."
 } as const;

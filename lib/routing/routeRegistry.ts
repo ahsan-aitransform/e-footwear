@@ -366,7 +366,6 @@ export const applicationRouteRegistry: readonly ApplicationRouteDefinition[] = [
       ["accountLedger", ApplicationRoutePatterns.accountLedger, PermissionCodes.REPORTS.ACCOUNT_LEDGER.VIEW, "navigation.item.accountLedger", "chartOfAccounts", PermissionModuleCodes.REPORTS, 10],
       ["accountBalance", ApplicationRoutePatterns.accountBalance, PermissionCodes.REPORTS.ACCOUNT_BALANCE.VIEW, "navigation.item.accountBalance", "chartOfAccounts", PermissionModuleCodes.REPORTS, 20],
       ["trialBalance", ApplicationRoutePatterns.trialBalance, PermissionCodes.REPORTS.TRIAL_BALANCE.VIEW, "navigation.item.trialBalance", "chartOfAccounts", PermissionModuleCodes.REPORTS, 30],
-      ["detailTrialBalance", ApplicationRoutePatterns.detailTrialBalance, PermissionCodes.REPORTS.DETAIL_TRIAL_BALANCE.VIEW, "navigation.item.detailTrialBalance", "chartOfAccounts", PermissionModuleCodes.REPORTS, 40],
       ["generalJournal", ApplicationRoutePatterns.generalJournal, PermissionCodes.REPORTS.GENERAL_JOURNAL.VIEW, "navigation.item.generalJournal", "chartOfAccounts", PermissionModuleCodes.REPORTS, 50],
     ] as const
   ).map(
@@ -415,7 +414,6 @@ export const applicationRouteRegistry: readonly ApplicationRouteDefinition[] = [
       ["claimApproval", ApplicationRoutePatterns.claimApproval, PermissionCodes.PRODUCTS.CLAIM_APPROVAL.VIEW, "navigation.item.claimApproval", "product", PermissionModuleCodes.PRODUCTS, 180],
       ["stockAdjustmentReport", ApplicationRoutePatterns.stockAdjustmentReport, PermissionCodes.REPORTS.STOCK_ADJUSTMENT_REPORT.VIEW, "navigation.item.stockAdjustmentReport", "stockAdjustment", PermissionModuleCodes.REPORTS, 200],
       ["stockTransferReport", ApplicationRoutePatterns.stockTransferReport, PermissionCodes.REPORTS.STOCK_TRANSFER_REPORT.VIEW, "navigation.item.stockTransferReport", "transfer", PermissionModuleCodes.REPORTS, 210],
-      ["stockTransferSummaryReport", ApplicationRoutePatterns.stockTransferSummaryReport, PermissionCodes.REPORTS.STOCK_TRANSFER_SUMMARY.VIEW, "navigation.item.stockTransferSummaryReport", "transfer", PermissionModuleCodes.REPORTS, 220],
       ["stockAuditReport", ApplicationRoutePatterns.stockAuditReport, PermissionCodes.REPORTS.STOCK_AUDIT_REPORT.VIEW, "navigation.item.stockAuditReport", "stockAudit", PermissionModuleCodes.REPORTS, 230],
       ["claimReport", ApplicationRoutePatterns.claimReport, PermissionCodes.REPORTS.CLAIM_REPORT.VIEW, "navigation.item.claimReport", "product", PermissionModuleCodes.REPORTS, 240],
     ] as const

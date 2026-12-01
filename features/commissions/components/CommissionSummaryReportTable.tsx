@@ -12,8 +12,8 @@ import type { CommissionSummaryReportResponse } from "../types/commissionTypes";
 const money = (amount: number) => formatWholeRupees(amount, { withSymbol: false });
 
 // One row per staff member with what they earned, what returns took back and where the net stands. The totals row sums every matching person, not only the rows
-// shown, so a report cut at the row limit still has the right totals. Both commission reports use it; the accrual report is the same figures read as a payment follow-up.
-export function CommissionSummaryReportTable({ report, testIdPrefix }: { report: CommissionSummaryReportResponse; testIdPrefix: string }) {
+// shown, so a report cut at the row limit still has the right totals.
+export function CommissionSummaryReportTable({ report }: { report: CommissionSummaryReportResponse }) {
   const { translateMessage } = useTranslation();
   if (report.rows.length === 0) {
     return <EmptyState title={translateMessage("commissions.report.noRows")} text={translateMessage("commissions.report.noRowsText")} />;
@@ -59,10 +59,10 @@ export function CommissionSummaryReportTable({ report, testIdPrefix }: { report:
               <TableCell className="text-end" dir="ltr">{money(report.totalBaseAmount)}</TableCell>
               <TableCell className="text-end" dir="ltr">{money(report.totalEarnedAmount)}</TableCell>
               <TableCell className="text-end" dir="ltr">{money(report.totalReversedAmount)}</TableCell>
-              <TableCell className="text-end" dir="ltr" data-testid={`${testIdPrefix}-total-net`}>{money(report.totalNetAmount)}</TableCell>
+              <TableCell className="text-end" dir="ltr" data-testid="commission-report-total-net">{money(report.totalNetAmount)}</TableCell>
               <TableCell className="text-end" dir="ltr">{money(report.totalPendingAmount)}</TableCell>
               <TableCell className="text-end" dir="ltr">{money(report.totalApprovedAmount)}</TableCell>
-              <TableCell className="text-end" dir="ltr" data-testid={`${testIdPrefix}-total-paid`}>{money(report.totalPaidAmount)}</TableCell>
+              <TableCell className="text-end" dir="ltr" data-testid="commission-report-total-paid">{money(report.totalPaidAmount)}</TableCell>
             </TableRow>
           </TableFooter>
         </Table>

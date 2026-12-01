@@ -24,6 +24,7 @@ export function SearchableSelect<TValue extends string | number>({
   placeholder,
   isClearable = false,
   isDisabled = false,
+  emptyMessage,
   ...ariaProps
 }: {
   id?: string;
@@ -34,6 +35,8 @@ export function SearchableSelect<TValue extends string | number>({
   placeholder?: string;
   isClearable?: boolean;
   isDisabled?: boolean;
+  // The words of an empty list; "No matches" when none are given.
+  emptyMessage?: string;
   "aria-describedby"?: string;
   "aria-invalid"?: true;
   "aria-required"?: true;
@@ -134,7 +137,7 @@ export function SearchableSelect<TValue extends string | number>({
           className="absolute start-0 top-full z-50 mt-1 max-h-60 w-full overflow-auto rounded-lg border bg-popover py-1 text-sm text-popover-foreground shadow-md"
         >
           {visibleOptions.length === 0 && (
-            <li className="px-3 py-2 text-muted-foreground">{translateMessage("searchableSelect.noResults")}</li>
+            <li className="px-3 py-2 text-muted-foreground">{emptyMessage ?? translateMessage("searchableSelect.noResults")}</li>
           )}
           {visibleOptions.map((option, index) => (
             <li

@@ -13,7 +13,6 @@ import type {
   CommissionPlanResponse,
   CommissionSummaryReportResponse,
 } from "../types/commissionTypes";
-import { CommissionAccrualAndPaymentReportPage } from "./CommissionAccrualAndPaymentReportPage";
 import { CommissionEntriesPage } from "./CommissionEntriesPage";
 import { CommissionPlansPage } from "./CommissionPlansPage";
 import { CommissionReportPage } from "./CommissionReportPage";
@@ -268,7 +267,6 @@ describe("Commission reports", () => {
       if (path.startsWith("/staff-members/lookup")) return { body: staffLookup };
       if (path.startsWith("/commissions/reports/commission/detail")) return { body: detail };
       if (path.startsWith("/commissions/reports/commission/summary")) return { body: summaryBody };
-      if (path.startsWith("/commissions/reports/accrual-and-payment")) return { body: summaryBody };
       return { status: 404, body: {} };
     };
   }
@@ -315,12 +313,4 @@ describe("Commission reports", () => {
     expect(await screen.findByText(/Only the first rows are shown/)).toBeInTheDocument();
   });
 
-  it("shows the accrual and payment report for the period", async () => {
-    const user = userEvent.setup();
-    await openScreen(sessionWith(PermissionCodes.REPORTS.COMMISSION_ACCRUAL_AND_PAYMENT_REPORT.VIEW), server(), <CommissionAccrualAndPaymentReportPage />);
-    await openFilters(user);
-    await user.click(screen.getByRole("button", { name: "Show report" }));
-    expect(await screen.findByText("Zaman Salesman")).toBeInTheDocument();
-    expect(screen.getByTestId("commission-accrual-report-total-paid")).toHaveTextContent("10");
-  });
 });

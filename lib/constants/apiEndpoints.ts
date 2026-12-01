@@ -194,7 +194,6 @@ export const ApiEndpoints = {
     ledger: "/account-reports/ledger",
     balances: "/account-reports/balances",
     trialBalance: "/account-reports/trial-balance",
-    detailTrialBalance: "/account-reports/detail-trial-balance",
     generalJournal: "/account-reports/general-journal",
   },
   accountingPeriods: {
@@ -273,7 +272,6 @@ export const ApiEndpoints = {
     payments: "/payroll/payments",
     linePayments: (lineId: string) => `/payroll/lines/${encodeURIComponent(lineId)}/payments`,
     staffSalaryReport: "/payroll/reports/staff-salary",
-    salaryOutstandingReport: "/payroll/reports/salary-outstanding",
   },
   // Sales: every screen has its own paths because the screens are granted separately (backend ApiRoutes.Sales).
   sales: {
@@ -379,7 +377,6 @@ export const ApiEndpoints = {
     reports: {
       stockAdjustments: "/inventory/reports/stock-adjustments",
       stockTransfers: "/inventory/reports/stock-transfers",
-      stockTransferSummary: "/inventory/reports/stock-transfer-summary",
     },
   },
   commissions: {
@@ -393,7 +390,6 @@ export const ApiEndpoints = {
     approveEntries: "/commissions/entries/approve",
     commissionReportSummary: "/commissions/reports/commission/summary",
     commissionReportDetail: "/commissions/reports/commission/detail",
-    accrualAndPaymentReport: "/commissions/reports/accrual-and-payment",
   },
   promotions: {
     specialOffers: "/promotions/special-offers",

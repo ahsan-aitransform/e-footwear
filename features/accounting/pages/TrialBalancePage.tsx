@@ -19,19 +19,17 @@ import { PermissionCodes } from "@/lib/contracts/permissionCodes";
 import { ToneNames } from "@/lib/design/semanticTones";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { requireAnyPermission } from "@/lib/permissions/permissionChecks";
-import { cn } from "@/lib/utils";
 import { PrintButton, PrintedReportHeading } from "../components/PrintControls";
 import { ReportStoreSelect } from "../components/ReportStoreSelect";
 import { formatColumnAmount } from "../logic/balanceFormatting";
 import { todayAsIsoDate } from "../logic/reportDates";
-import { TrialBalanceRowKindCodes, type TrialBalanceResponse } from "../types/accountReportTypes";
+import type { TrialBalanceResponse } from "../types/accountReportTypes";
 
 type TrialBalanceFilters = { asOfDate: string; storeId: string; includeZeroBalances: boolean };
 
-// Trial Balance (docx 8.3) and Detail Trial Balance (8.4; the docx spells it "Trail"). The totals of every account head as on a date, and with
-// isDetailed every account under its head. Total debit must equal total credit because every journal entry balances; if they ever differ the
-// screen says so loudly instead of hiding it. The totals add the head rows only, so an account is never counted twice.
-export function TrialBalancePage({ isDetailed }: { isDetailed: boolean }) {
+// Trial Balance (docx 8.3): the totals of every account head as on a date. Total debit must equal total credit because every journal entry balances;
+// if they ever differ the screen says so loudly instead of hiding it.
+export function TrialBalancePage() {
   const { translateMessage } = useTranslation();
   const [asOfDate, setAsOfDate] = useState(todayAsIsoDate);
   const [storeId, setStoreId] = useState("");
@@ -39,10 +37,7 @@ export function TrialBalancePage({ isDetailed }: { isDetailed: boolean }) {
   const [submitted, setSubmitted] = useState<TrialBalanceFilters | null>(null);
   const [message, setMessage] = useErrorMessage();
 
-  const report = useApiQuery<TrialBalanceResponse>(
-    isDetailed ? ApiEndpoints.accountReports.detailTrialBalance : ApiEndpoints.accountReports.trialBalance,
-    { query: submitted ?? {}, enabled: submitted !== null },
-  );
+  const report = useApiQuery<TrialBalanceResponse>(ApiEndpoints.accountReports.trialBalance, { query: submitted ?? {}, enabled: submitted !== null });
 
   function handleSubmit() {
     setMessage(undefined);
@@ -53,13 +48,9 @@ export function TrialBalancePage({ isDetailed }: { isDetailed: boolean }) {
     setSubmitted({ asOfDate, storeId, includeZeroBalances });
   }
 
-  const printPermission = isDetailed ? PermissionCodes.REPORTS.DETAIL_TRIAL_BALANCE.PRINT : PermissionCodes.REPORTS.TRIAL_BALANCE.PRINT;
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={translateMessage(isDetailed ? "accounting.reports.trial.detailTitle" : "accounting.reports.trial.title")}
-        subtitle={translateMessage(isDetailed ? "accounting.reports.trial.detailSubtitle" : "accounting.reports.trial.subtitle")}
-      />
+      <PageHeader title={translateMessage("accounting.reports.trial.title")} subtitle={translateMessage("accounting.reports.trial.subtitle")} />
       <FilterToolbar isNothingShownYet={submitted === null} submitLabel={translateMessage("accounting.common.showReport")} onSubmit={handleSubmit}>
         <div className="grid items-end gap-4 sm:grid-cols-2">
           <DateField label={translateMessage("accounting.reports.trial.asOf")} name="trial-as-of" value={asOfDate} onValueChange={setAsOfDate} isRequired />
@@ -77,7 +68,7 @@ export function TrialBalancePage({ isDetailed }: { isDetailed: boolean }) {
       {report.data && (
         <div className="space-y-4">
           <div className="flex justify-end print:hidden">
-            <PermissionGate requirement={requireAnyPermission(printPermission)}>
+            <PermissionGate requirement={requireAnyPermission(PermissionCodes.REPORTS.TRIAL_BALANCE.PRINT)}>
               <PrintButton />
             </PermissionGate>
           </div>
@@ -100,20 +91,17 @@ export function TrialBalancePage({ isDetailed }: { isDetailed: boolean }) {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {report.data.rows.map((row) => {
-                    const isHead = row.rowKindCode === TrialBalanceRowKindCodes.group;
-                    return (
-                      <TableRow key={`${row.rowKindCode}-${row.accountId ?? row.groupCode}`} className={cn(isHead && "bg-muted/50 font-semibold")}>
-                        <TableCell className={cn(!isHead && "ps-8")}>
-                          <span dir="ltr">{isHead ? row.groupCode : row.accountCode}</span> {isHead ? row.groupTitle : row.accountTitle}
-                        </TableCell>
-                        <TableCell className="text-end">{formatColumnAmount(row.totalDebitAmount)}</TableCell>
-                        <TableCell className="text-end">{formatColumnAmount(row.totalCreditAmount)}</TableCell>
-                        <TableCell className="text-end">{formatColumnAmount(row.balanceDebitAmount)}</TableCell>
-                        <TableCell className="text-end">{formatColumnAmount(row.balanceCreditAmount)}</TableCell>
-                      </TableRow>
-                    );
-                  })}
+                  {report.data.rows.map((row) => (
+                    <TableRow key={row.groupCode}>
+                      <TableCell>
+                        <span dir="ltr">{row.groupCode}</span> {row.groupTitle}
+                      </TableCell>
+                      <TableCell className="text-end">{formatColumnAmount(row.totalDebitAmount)}</TableCell>
+                      <TableCell className="text-end">{formatColumnAmount(row.totalCreditAmount)}</TableCell>
+                      <TableCell className="text-end">{formatColumnAmount(row.balanceDebitAmount)}</TableCell>
+                      <TableCell className="text-end">{formatColumnAmount(row.balanceCreditAmount)}</TableCell>
+                    </TableRow>
+                  ))}
                 </TableBody>
                 <TableFooter>
                   <TableRow>

@@ -207,8 +207,4 @@ export const commissionsEnglishMessages = {
   "commissions.report.column.paid": "Paid",
   "commissions.report.entryCount": "{count} entries",
   "commissions.report.staffCount": "{count} people",
-  "commissions.accrualReport.title": "Commission Accrual and Payment",
-  "commissions.accrualReport.subtitle":
-    "What each person earned, what is still waiting for approval, what is approved and waiting for payroll, and what was paid with salary.",
-  "commissions.accrualReport.printTitle": "Commission accrual and payment, {from} to {to}",
 } as const;

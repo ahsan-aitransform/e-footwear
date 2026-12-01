@@ -9,19 +9,16 @@ import { LoadingIndicator } from "@/components/feedback/LoadingIndicator";
 import { DateField, isValidIsoDate } from "@/components/forms/DateField";
 import { FormField } from "@/components/forms/FormField";
 import { SearchableSelect, type SearchableSelectOption } from "@/components/forms/SearchableSelect";
-import { TextInputField } from "@/components/forms/TextInputField";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionCard } from "@/components/layout/SectionCard";
 import { PermissionGate } from "@/components/permissions/PermissionGate";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useApiQuery } from "@/lib/api/hooks/useApiQuery";
 import { ApiEndpoints } from "@/lib/constants/apiEndpoints";
-import { useSuggestionSearch } from "@/lib/api/hooks/useSuggestionSearch";
-import { QueryStringParameterNames, SUGGESTION_MINIMUM_LENGTH } from "@/lib/constants/paginationDefaults";
+import { QueryStringParameterNames } from "@/lib/constants/paginationDefaults";
 import { PermissionCodes } from "@/lib/contracts/permissionCodes";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { requireAnyPermission } from "@/lib/permissions/permissionChecks";
@@ -35,23 +32,18 @@ const LEDGER_PAGE_SIZE = 100;
 
 type LedgerFilters = {
   accountId: string;
-  accountCode: string;
   fromDate: string;
   toDate: string;
   storeId: string;
   includeDescriptions: boolean;
 };
 
-// Account Ledger (docx 8.1): every debit and credit of one account for a date range with a running balance, found by searching the chart of
-// accounts or directly by account number. "No description" prints without narrations. The opening balance, the totals and the closing balance
+// Account Ledger (docx 8.1): every debit and credit of one account for a date range with a running balance. The Account box lists the whole chart
+// of accounts; typing part of a name or number narrows it. "No description" prints without narrations. The opening balance, the totals and the closing balance
 // come from the server and cover the whole range, not only the page on screen.
 export function AccountLedgerPage() {
   const { translateMessage } = useTranslation();
-  const [accountSearchText, setAccountSearchText] = useState("");
-  const accountSearch = useSuggestionSearch(accountSearchText);
-  const [isAccountNumberMode, setIsAccountNumberMode] = useState(false);
-  const [chosenAccount, setChosenAccount] = useState<AccountLookupItemResponse | null>(null);
-  const [accountNumber, setAccountNumber] = useState("");
+  const [chosenAccountId, setChosenAccountId] = useState<string | null>(null);
   const [fromDate, setFromDate] = useState(firstDayOfCurrentMonthAsIsoDate);
   const [toDate, setToDate] = useState(todayAsIsoDate);
   const [storeId, setStoreId] = useState("");
@@ -60,21 +52,16 @@ export function AccountLedgerPage() {
   const [pageNumber, setPageNumber] = useState(1);
   const [message, setMessage] = useErrorMessage();
 
-  const accountLookup = useApiQuery<AccountLookupItemResponse[]>(ApiEndpoints.accountReports.accounts, {
-    query: { searchText: accountSearch.searchText },
-    enabled: !isAccountNumberMode && accountSearch.isReady,
-  });
-  const foundAccounts = useMemo(() => (accountSearch.isReady ? (accountLookup.data ?? []) : []), [accountSearch.isReady, accountLookup.data]);
-  const accountOptions = useMemo<SearchableSelectOption<string>[]>(() => {
-    const merged = chosenAccount && !foundAccounts.some((account) => account.accountId === chosenAccount.accountId) ? [chosenAccount, ...foundAccounts] : foundAccounts;
-    return merged.map((account) => ({ value: account.accountId, label: `${account.code} ${account.title}`, description: `${account.groupTitle} · ${account.storeName}` }));
-  }, [foundAccounts, chosenAccount]);
+  const accounts = useApiQuery<AccountLookupItemResponse[]>(ApiEndpoints.accountReports.accounts);
+  const accountOptions = useMemo<SearchableSelectOption<string>[]>(
+    () => (accounts.data ?? []).map((account) => ({ value: account.accountId, label: `${account.code} ${account.title}`, description: `${account.groupTitle} · ${account.storeName}` })),
+    [accounts.data],
+  );
 
   const ledger = useApiQuery<AccountLedgerResponse>(ApiEndpoints.accountReports.ledger, {
     query: submitted
       ? {
           accountId: submitted.accountId,
-          accountCode: submitted.accountCode,
           fromDate: submitted.fromDate,
           toDate: submitted.toDate,
           storeId: submitted.storeId,
@@ -96,15 +83,13 @@ export function AccountLedgerPage() {
       setMessage(translateMessage("accounting.reports.error.dateOrder"));
       return false;
     }
-    const hasAccount = isAccountNumberMode ? accountNumber.trim() !== "" : chosenAccount !== null;
-    if (!hasAccount) {
+    if (!chosenAccountId) {
       setMessage(translateMessage("accounting.reports.error.chooseAccount"));
       return false;
     }
     setPageNumber(1);
     setSubmitted({
-      accountId: isAccountNumberMode ? "" : (chosenAccount?.accountId ?? ""),
-      accountCode: isAccountNumberMode ? accountNumber.trim() : "",
+      accountId: chosenAccountId,
       fromDate,
       toDate,
       storeId,
@@ -120,38 +105,19 @@ export function AccountLedgerPage() {
       <PageHeader title={translateMessage("accounting.reports.ledger.title")} subtitle={translateMessage("accounting.reports.ledger.subtitle")} />
       <FilterToolbar isNothingShownYet={submitted === null} submitLabel={translateMessage("accounting.common.showReport")} onSubmit={handleSubmit}>
         <div className="space-y-4">
-          <div className="flex items-center gap-2">
-            <Checkbox id="ledger-use-account-number" checked={isAccountNumberMode} onCheckedChange={(checked) => setIsAccountNumberMode(checked === true)} />
-            <Label htmlFor="ledger-use-account-number">{translateMessage("accounting.reports.ledger.useAccountNumber")}</Label>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {isAccountNumberMode ? (
-              <TextInputField
-                label={translateMessage("accounting.reports.ledger.accountNumber")}
-                name="ledger-account-number"
-                value={accountNumber}
-                onChange={(event) => setAccountNumber(event.target.value)}
-                dir="ltr"
+          <FormField label={translateMessage("accounting.reports.ledger.account")} name="ledger-account" isRequired>
+            {(controlProps) => (
+              <SearchableSelect
+                {...controlProps}
+                options={accountOptions}
+                value={chosenAccountId}
+                onValueChange={setChosenAccountId}
+                placeholder={translateMessage("accounting.reports.ledger.accountPlaceholder")}
+                emptyMessage={accounts.status === "loading" ? translateMessage("common.loading") : undefined}
+                isClearable
               />
-            ) : (
-              <>
-                <FormField label={translateMessage("accounting.reports.ledger.findAccount")} name="ledger-account-search" hint={accountSearch.isTooShort ? translateMessage("common.typeMoreToSearch", { count: SUGGESTION_MINIMUM_LENGTH }) : undefined}>
-                  {(controlProps) => <Input {...controlProps} type="search" value={accountSearchText} onChange={(event) => setAccountSearchText(event.target.value)} />}
-                </FormField>
-                <FormField label={translateMessage("accounting.reports.ledger.account")} name="ledger-account" isRequired>
-                  {(controlProps) => (
-                    <SearchableSelect
-                      {...controlProps}
-                      options={accountOptions}
-                      value={chosenAccount?.accountId ?? null}
-                      onValueChange={(accountId) => setChosenAccount(foundAccounts.concat(chosenAccount ? [chosenAccount] : []).find((account) => account.accountId === accountId) ?? null)}
-                      isClearable
-                    />
-                  )}
-                </FormField>
-              </>
             )}
-          </div>
+          </FormField>
           <div className="grid items-end gap-4 sm:grid-cols-2">
             <DateField label={translateMessage("accounting.common.from")} name="ledger-from" value={fromDate} onValueChange={setFromDate} isRequired />
             <DateField label={translateMessage("accounting.common.to")} name="ledger-to" value={toDate} onValueChange={setToDate} isRequired />

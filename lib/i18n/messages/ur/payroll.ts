@@ -138,9 +138,4 @@ export const payrollUrduMessages: Record<keyof typeof payrollEnglishMessages, st
   "payroll.staffSalaryReport.title": "عملے کی تنخواہ رپورٹ",
   "payroll.staffSalaryReport.subtitle": "مہینوں کی حد کے لیے ہر فرد کی تنخواہ کی لائنیں۔ مسودہ لائن منصوبہ بند تنخواہ شمار ہوتی ہے؛ صرف منظور اور ادا شدہ لائنیں واجب ہیں۔",
   "payroll.staffSalaryReport.printTitle": "عملے کی تنخواہ، {from} تا {to}",
-  "payroll.salaryOutstandingReport.title": "باقی تنخواہ رپورٹ",
-  "payroll.salaryOutstandingReport.subtitle": "منظور شدہ تنخواہ جو مکمل ادا نہیں ہوئی۔ مسودہ شیٹ ابھی واجب نہیں اس لیے شامل نہیں۔",
-  "payroll.salaryOutstandingReport.printTitle": "باقی تنخواہ",
-  "payroll.salaryOutstandingReport.noRows": "کوئی تنخواہ باقی نہیں",
-  "payroll.salaryOutstandingReport.noRowsText": "جو کچھ منظور ہوا تھا سب ادا ہو چکا ہے۔",
 };

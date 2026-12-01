@@ -6,8 +6,7 @@ import type { CurrentSessionResponse } from "@/lib/types/session";
 import { openFilters } from "@/tests/support/filters";
 import { installFetchMock, type RecordedRequest } from "@/tests/support/fetchMock";
 import { TEST_STORE_ID, buildCompanyUserSession, resetBrowserStateForTests, seedVerifiedSession } from "@/tests/support/sessionFixtures";
-import type { SalaryOutstandingReportResponse, SalaryPaymentResponse, StaffSalaryReportResponse } from "../types/payrollTypes";
-import { SalaryOutstandingReportPage } from "./SalaryOutstandingReportPage";
+import type { SalaryPaymentResponse, StaffSalaryReportResponse } from "../types/payrollTypes";
 import { SalaryPaymentsPage } from "./SalaryPaymentsPage";
 import { StaffSalaryReportPage } from "./StaffSalaryReportPage";
 
@@ -98,44 +97,6 @@ describe("Staff Salary Report", () => {
     await user.click(screen.getByRole("button", { name: "Show report" }));
 
     expect(await screen.findByText("No salary lines found")).toBeInTheDocument();
-  });
-});
-
-describe("Salary Outstanding Report", () => {
-  const report: SalaryOutstandingReportResponse = {
-    rows: [{ periodMonth: "2026-10-01", storeId: TEST_STORE_ID, storeName: "Main Store", staffId: "p1", employeeName: "Part Paid", netPay: 20_000, paidAmount: 5_000, outstandingAmount: 15_000 }],
-    totalNetPay: 20_000,
-    totalPaid: 5_000,
-    totalOutstanding: 15_000,
-    lineCount: 1,
-    isTruncated: false,
-  };
-
-  function server(answer: SalaryOutstandingReportResponse) {
-    return (request: RecordedRequest) => {
-      const path = request.url.replace("/api/v1", "");
-      if (path.startsWith("/stores")) return { body: [store] };
-      if (path.startsWith("/payroll/reports/salary-outstanding")) return { body: answer };
-      return { status: 404, body: {} };
-    };
-  }
-
-  it("loads on its own and shows what is still owed with its total", async () => {
-    await openScreen(sessionWith(PermissionCodes.REPORTS.SALARY_OUTSTANDING_REPORT.VIEW), server(report), <SalaryOutstandingReportPage />);
-
-    expect(await screen.findByText("Part Paid")).toBeInTheDocument();
-    expect(screen.getByTestId("salary-outstanding-total")).toHaveTextContent("15,000");
-    expect(screen.getByText("October 2026")).toBeInTheDocument();
-  });
-
-  it("says that nothing is outstanding when everything approved has been paid", async () => {
-    await openScreen(
-      sessionWith(PermissionCodes.REPORTS.SALARY_OUTSTANDING_REPORT.VIEW),
-      server({ rows: [], totalNetPay: 0, totalPaid: 0, totalOutstanding: 0, lineCount: 0, isTruncated: false }),
-      <SalaryOutstandingReportPage />,
-    );
-
-    expect(await screen.findByText("No salary is outstanding")).toBeInTheDocument();
   });
 });
 

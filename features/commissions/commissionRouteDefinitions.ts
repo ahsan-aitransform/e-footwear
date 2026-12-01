@@ -1,5 +1,5 @@
 // The route registry entries of the commission screens (module hr-payroll-expenses slice 2, Part 16.2): plans and entries belong to the Commissions
-// module, the two reports to Reports.
+// module, the report to Reports.
 import { ApplicationRoutePatterns } from "@/lib/constants/applicationRoutes";
 import { PermissionCodes, PermissionModuleCodes } from "@/lib/contracts/permissionCodes";
 import { requireAnyPermission } from "@/lib/permissions/permissionChecks";
@@ -26,12 +26,5 @@ export const commissionRouteDefinitions: readonly ApplicationRouteDefinition[] =
     audience: "companyUser",
     requiredPermissions: requireAnyPermission(PermissionCodes.REPORTS.COMMISSION_REPORT.VIEW),
     navigation: { labelMessageKey: "navigation.item.commissionReport", iconName: "commission", groupCode: PermissionModuleCodes.REPORTS, sortOrder: 220 },
-  },
-  {
-    routeKey: "commissionAccrualAndPaymentReport",
-    pathPattern: ApplicationRoutePatterns.commissionAccrualAndPaymentReport,
-    audience: "companyUser",
-    requiredPermissions: requireAnyPermission(PermissionCodes.REPORTS.COMMISSION_ACCRUAL_AND_PAYMENT_REPORT.VIEW),
-    navigation: { labelMessageKey: "navigation.item.commissionAccrualAndPaymentReport", iconName: "commission", groupCode: PermissionModuleCodes.REPORTS, sortOrder: 230 },
   },
 ];

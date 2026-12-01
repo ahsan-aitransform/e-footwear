@@ -17,17 +17,9 @@ export type CommissionReportForm = (typeof CommissionReportForms)[keyof typeof C
 
 export type SubmittedCommissionReportFilters = { storeId: string; staffId: string; fromDate: string; toDate: string; form: CommissionReportForm };
 
-// The filters of the commission reports (docx 8.14: store, salesman, from, to, and Summary or Detail). The report is asked for only when the person presses
-// Show report, so a half-typed date never sends a request. The Summary or Detail choice is shown only by reports that have both.
-export function CommissionReportFilters({
-  idPrefix,
-  hasFormChoice,
-  onSubmit,
-}: {
-  idPrefix: string;
-  hasFormChoice: boolean;
-  onSubmit: (filters: SubmittedCommissionReportFilters) => void;
-}) {
+// The filters of the Commission Report (docx 8.14: store, salesman, from, to, and Summary or Detail). The report is asked for only when the person presses
+// Show report, so a half-typed date never sends a request.
+export function CommissionReportFilters({ onSubmit }: { onSubmit: (filters: SubmittedCommissionReportFilters) => void }) {
   const { translateMessage } = useTranslation();
   const [storeId, setStoreId] = useState("");
   const [staffId, setStaffId] = useState("");
@@ -51,22 +43,20 @@ export function CommissionReportFilters({
       return false;
     }
     setMessage(undefined);
-    onSubmit({ storeId, staffId, fromDate, toDate, form: hasFormChoice ? form : CommissionReportForms.summary });
+    onSubmit({ storeId, staffId, fromDate, toDate, form });
   }
 
   return (
     <>
       <FilterToolbar submitLabel={translateMessage("commissions.report.show")} onSubmit={handleSubmit}>
         <div className="grid items-end gap-4 sm:grid-cols-2">
-          <StoreFilterSelect name={`${idPrefix}-store`} label={translateMessage("commissions.report.store")} allStoresLabel={translateMessage("commissions.report.allStores")} storeId={storeId} onStoreIdChange={setStoreId} />
-          <CommissionStaffFilterSelect name={`${idPrefix}-staff`} label={translateMessage("commissions.report.staff")} allStaffLabel={translateMessage("commissions.report.allStaff")} staffId={staffId} onStaffIdChange={setStaffId} />
-          <DateField label={translateMessage("commissions.report.fromDate")} name={`${idPrefix}-from`} isRequired value={fromDate} onValueChange={setFromDate} />
-          <DateField label={translateMessage("commissions.report.toDate")} name={`${idPrefix}-to`} isRequired value={toDate} onValueChange={setToDate} />
-          {hasFormChoice && (
-            <FormField label={translateMessage("commissions.report.form")} name={`${idPrefix}-form`}>
-              {(controlProps) => <OptionSelect {...controlProps} options={formOptions} value={form} onValueChange={(next) => setForm(next === CommissionReportForms.detail ? CommissionReportForms.detail : CommissionReportForms.summary)} />}
-            </FormField>
-          )}
+          <StoreFilterSelect name="commission-report-store" label={translateMessage("commissions.report.store")} allStoresLabel={translateMessage("commissions.report.allStores")} storeId={storeId} onStoreIdChange={setStoreId} />
+          <CommissionStaffFilterSelect name="commission-report-staff" label={translateMessage("commissions.report.staff")} allStaffLabel={translateMessage("commissions.report.allStaff")} staffId={staffId} onStaffIdChange={setStaffId} />
+          <DateField label={translateMessage("commissions.report.fromDate")} name="commission-report-from" isRequired value={fromDate} onValueChange={setFromDate} />
+          <DateField label={translateMessage("commissions.report.toDate")} name="commission-report-to" isRequired value={toDate} onValueChange={setToDate} />
+          <FormField label={translateMessage("commissions.report.form")} name="commission-report-form">
+            {(controlProps) => <OptionSelect {...controlProps} options={formOptions} value={form} onValueChange={(next) => setForm(next === CommissionReportForms.detail ? CommissionReportForms.detail : CommissionReportForms.summary)} />}
+          </FormField>
         </div>
       </FilterToolbar>
       <FormResultNotice errorMessage={message} />

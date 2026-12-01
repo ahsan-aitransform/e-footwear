@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PermissionCodes } from "@/lib/contracts/permissionCodes";
@@ -7,6 +7,7 @@ import { installFetchMock, type RecordedRequest } from "@/tests/support/fetchMoc
 import { TEST_STORE_ID, buildCompanyUserSession, resetBrowserStateForTests, seedVerifiedSession } from "@/tests/support/sessionFixtures";
 import type { CurrentSessionResponse } from "@/lib/types/session";
 import type { AccountingPeriodResponse, TrialBalanceResponse } from "../types/accountReportTypes";
+import { AccountLedgerPage } from "./AccountLedgerPage";
 import { AccountingPeriodsPage } from "./AccountingPeriodsPage";
 import { TrialBalancePage } from "./TrialBalancePage";
 
@@ -36,11 +37,9 @@ function trialBalance(overrides: Partial<TrialBalanceResponse> = {}): TrialBalan
   return {
     asOfDate: "2026-11-30",
     storeId: null,
-    isDetailed: true,
     rows: [
-      { rowKindCode: "GROUP", groupCode: "101", groupTitle: "Cash", accountId: null, accountCode: null, accountTitle: null, mainTypeCode: "ASSET", totalDebitAmount: 25_000, totalCreditAmount: 60_000, balanceDebitAmount: 0, balanceCreditAmount: 35_000 },
-      { rowKindCode: "ACCOUNT", groupCode: "101", groupTitle: "Cash", accountId: "a1", accountCode: "CASH-S1", accountTitle: "Cash in hand", mainTypeCode: "ASSET", totalDebitAmount: 25_000, totalCreditAmount: 60_000, balanceDebitAmount: 0, balanceCreditAmount: 35_000 },
-      { rowKindCode: "GROUP", groupCode: "103", groupTitle: "Subledger control", accountId: null, accountCode: null, accountTitle: null, mainTypeCode: "ASSET", totalDebitAmount: 60_000, totalCreditAmount: 25_000, balanceDebitAmount: 35_000, balanceCreditAmount: 0 },
+      { groupCode: "101", groupTitle: "Cash", mainTypeCode: "ASSET", totalDebitAmount: 25_000, totalCreditAmount: 60_000, balanceDebitAmount: 0, balanceCreditAmount: 35_000 },
+      { groupCode: "103", groupTitle: "Subledger control", mainTypeCode: "ASSET", totalDebitAmount: 60_000, totalCreditAmount: 25_000, balanceDebitAmount: 35_000, balanceCreditAmount: 0 },
     ],
     totalDebitAmount: 85_000,
     totalCreditAmount: 85_000,
@@ -51,26 +50,57 @@ function trialBalance(overrides: Partial<TrialBalanceResponse> = {}): TrialBalan
   };
 }
 
+describe("account ledger screen", () => {
+  const account = { accountId: "a1", code: "1010", title: "Cash in hand", mainTypeCode: "ASSET", groupCode: "101", groupTitle: "Cash", storeId: TEST_STORE_ID, storeName: "Main Store" };
+
+  it("offers every account as soon as the box is opened, and narrows the list while typing", async () => {
+    const user = userEvent.setup();
+    const requests = await openScreen(
+      sessionWith(PermissionCodes.REPORTS.ACCOUNT_LEDGER.VIEW),
+      (request) => {
+        const path = request.url.replace("/api/v1", "");
+        if (path.startsWith("/stores")) return { body: [store] };
+        if (path.startsWith("/account-reports/accounts")) return { body: [account, { ...account, accountId: "a2", code: "1020", title: "Bank", groupCode: "102", groupTitle: "Bank" }] };
+        return { status: 404, body: {} };
+      },
+      <AccountLedgerPage />,
+    );
+    await openFilters(user);
+
+    const box = screen.getByRole("combobox", { name: /^Account/ });
+    await user.click(box);
+    expect(await screen.findByRole("option", { name: /1020 Bank/ })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: /1010 Cash in hand/ })).toBeInTheDocument();
+    await user.type(box, "ca");
+    expect(screen.queryByRole("option", { name: /1020 Bank/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("option", { name: /1010 Cash in hand/ }));
+    expect(box).toHaveValue("1010 Cash in hand");
+    await user.click(screen.getByRole("button", { name: "Show report" }));
+
+    await waitFor(() => expect(requests.some((request) => request.url.includes("/account-reports/ledger") && request.url.includes("accountId=a1"))).toBe(true));
+  });
+});
+
 describe("trial balance screen", () => {
   function serverReturning(report: TrialBalanceResponse) {
     return (request: RecordedRequest) => {
       const path = request.url.replace("/api/v1", "");
       if (path.startsWith("/stores")) return { body: [store] };
-      if (path.startsWith("/account-reports/detail-trial-balance")) return { body: report };
+      if (path.startsWith("/account-reports/trial-balance")) return { body: report };
       return { status: 404, body: {} };
     };
   }
-  const permissions = [PermissionCodes.REPORTS.DETAIL_TRIAL_BALANCE.VIEW, PermissionCodes.REPORTS.DETAIL_TRIAL_BALANCE.PRINT];
+  const permissions = [PermissionCodes.REPORTS.TRIAL_BALANCE.VIEW, PermissionCodes.REPORTS.TRIAL_BALANCE.PRINT];
 
-  it("shows the heads with their accounts, the totals of the heads only, and that the books balance", async () => {
+  it("shows the account heads with their totals and that the books balance", async () => {
     const user = userEvent.setup();
-    await openScreen(sessionWith(...permissions), serverReturning(trialBalance()), <TrialBalancePage isDetailed />);
+    await openScreen(sessionWith(...permissions), serverReturning(trialBalance()), <TrialBalancePage />);
 
     await openFilters(user);
     await user.click(screen.getByRole("button", { name: "Show report" }));
 
     expect(await screen.findByText("The books balance: total debit equals total credit.")).toBeInTheDocument();
-    expect(screen.getByText("Cash in hand")).toBeInTheDocument();
+    expect(screen.getByText("Cash")).toBeInTheDocument();
     expect(screen.getByTestId("trial-total-debit")).toHaveTextContent("Rs 85,000");
     expect(screen.getByTestId("trial-total-credit")).toHaveTextContent("Rs 85,000");
     expect(screen.getByRole("button", { name: "Print" })).toBeInTheDocument();
@@ -78,7 +108,7 @@ describe("trial balance screen", () => {
 
   it("says so loudly when total debit and total credit differ", async () => {
     const user = userEvent.setup();
-    await openScreen(sessionWith(...permissions), serverReturning(trialBalance({ totalCreditAmount: 80_000, isBalanced: false })), <TrialBalancePage isDetailed />);
+    await openScreen(sessionWith(...permissions), serverReturning(trialBalance({ totalCreditAmount: 80_000, isBalanced: false })), <TrialBalancePage />);
 
     await openFilters(user);
     await user.click(screen.getByRole("button", { name: "Show report" }));
@@ -88,11 +118,11 @@ describe("trial balance screen", () => {
 
   it("does not offer printing without the Print permission", async () => {
     const user = userEvent.setup();
-    await openScreen(sessionWith(PermissionCodes.REPORTS.DETAIL_TRIAL_BALANCE.VIEW), serverReturning(trialBalance()), <TrialBalancePage isDetailed />);
+    await openScreen(sessionWith(PermissionCodes.REPORTS.TRIAL_BALANCE.VIEW), serverReturning(trialBalance()), <TrialBalancePage />);
 
     await openFilters(user);
     await user.click(screen.getByRole("button", { name: "Show report" }));
-    await screen.findByText("Cash in hand");
+    await screen.findByText("Cash");
 
     expect(screen.queryByRole("button", { name: "Print" })).not.toBeInTheDocument();
   });

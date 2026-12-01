@@ -1794,28 +1794,6 @@
           ]
         },
         {
-          "screenCode": "DETAIL_TRIAL_BALANCE",
-          "displayName": "Detail Trial Balance",
-          "subGroupCode": "ACCOUNT_REPORTS",
-          "actions": [
-            {
-              "permissionCode": "REPORTS.DETAIL_TRIAL_BALANCE.VIEW",
-              "actionCode": "VIEW",
-              "displayName": "View"
-            },
-            {
-              "permissionCode": "REPORTS.DETAIL_TRIAL_BALANCE.PRINT",
-              "actionCode": "PRINT",
-              "displayName": "Print"
-            },
-            {
-              "permissionCode": "REPORTS.DETAIL_TRIAL_BALANCE.EXPORT",
-              "actionCode": "EXPORT",
-              "displayName": "Export"
-            }
-          ]
-        },
-        {
           "screenCode": "PURCHASE_REPORT",
           "displayName": "Purchase Report",
           "subGroupCode": null,
@@ -2190,28 +2168,6 @@
           ]
         },
         {
-          "screenCode": "STOCK_TRANSFER_SUMMARY",
-          "displayName": "Stock Transfer Summary",
-          "subGroupCode": null,
-          "actions": [
-            {
-              "permissionCode": "REPORTS.STOCK_TRANSFER_SUMMARY.VIEW",
-              "actionCode": "VIEW",
-              "displayName": "View"
-            },
-            {
-              "permissionCode": "REPORTS.STOCK_TRANSFER_SUMMARY.PRINT",
-              "actionCode": "PRINT",
-              "displayName": "Print"
-            },
-            {
-              "permissionCode": "REPORTS.STOCK_TRANSFER_SUMMARY.EXPORT",
-              "actionCode": "EXPORT",
-              "displayName": "Export"
-            }
-          ]
-        },
-        {
           "screenCode": "STOCK_TURN_REPORT",
           "displayName": "Stock Turn Report",
           "subGroupCode": null,
@@ -2514,50 +2470,6 @@
             },
             {
               "permissionCode": "REPORTS.STAFF_SALARY_REPORT.EXPORT",
-              "actionCode": "EXPORT",
-              "displayName": "Export"
-            }
-          ]
-        },
-        {
-          "screenCode": "SALARY_OUTSTANDING_REPORT",
-          "displayName": "Salary Outstanding Report",
-          "subGroupCode": null,
-          "actions": [
-            {
-              "permissionCode": "REPORTS.SALARY_OUTSTANDING_REPORT.VIEW",
-              "actionCode": "VIEW",
-              "displayName": "View"
-            },
-            {
-              "permissionCode": "REPORTS.SALARY_OUTSTANDING_REPORT.PRINT",
-              "actionCode": "PRINT",
-              "displayName": "Print"
-            },
-            {
-              "permissionCode": "REPORTS.SALARY_OUTSTANDING_REPORT.EXPORT",
-              "actionCode": "EXPORT",
-              "displayName": "Export"
-            }
-          ]
-        },
-        {
-          "screenCode": "COMMISSION_ACCRUAL_AND_PAYMENT_REPORT",
-          "displayName": "Commission Accrual and Payment Report",
-          "subGroupCode": null,
-          "actions": [
-            {
-              "permissionCode": "REPORTS.COMMISSION_ACCRUAL_AND_PAYMENT_REPORT.VIEW",
-              "actionCode": "VIEW",
-              "displayName": "View"
-            },
-            {
-              "permissionCode": "REPORTS.COMMISSION_ACCRUAL_AND_PAYMENT_REPORT.PRINT",
-              "actionCode": "PRINT",
-              "displayName": "Print"
-            },
-            {
-              "permissionCode": "REPORTS.COMMISSION_ACCRUAL_AND_PAYMENT_REPORT.EXPORT",
               "actionCode": "EXPORT",
               "displayName": "Export"
             }

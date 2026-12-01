@@ -204,8 +204,4 @@ export const commissionsUrduMessages: Record<keyof typeof commissionsEnglishMess
   "commissions.report.column.paid": "ادا",
   "commissions.report.entryCount": "{count} اندراجات",
   "commissions.report.staffCount": "{count} افراد",
-  "commissions.accrualReport.title": "کمیشن جمع اور ادائیگی",
-  "commissions.accrualReport.subtitle":
-    "ہر شخص نے کیا کمایا، کیا منظوری کا منتظر ہے، کیا منظور ہو کر تنخواہ کا منتظر ہے اور کیا تنخواہ کے ساتھ ادا ہوا۔",
-  "commissions.accrualReport.printTitle": "کمیشن جمع اور ادائیگی، {from} تا {to}",
 };

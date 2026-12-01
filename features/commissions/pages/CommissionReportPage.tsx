@@ -31,7 +31,7 @@ export function CommissionReportPage() {
   return (
     <div className="space-y-6">
       <PageHeader title={translateMessage("commissions.report.title")} subtitle={translateMessage("commissions.report.subtitle")} />
-      <CommissionReportFilters idPrefix="commission-report" hasFormChoice onSubmit={setSubmitted} />
+      <CommissionReportFilters onSubmit={setSubmitted} />
 
       {submitted !== null && active.status === "loading" && <LoadingIndicator />}
       {submitted !== null && active.status === "error" && <FormResultNotice errorMessage={active.problem?.message} />}
@@ -44,7 +44,7 @@ export function CommissionReportPage() {
           </div>
           <PrintedReportHeading title={translateMessage("commissions.report.printTitle", { from: submitted.fromDate, to: submitted.toDate })} />
           {isDetail && detail.data && <CommissionDetailReportTable report={detail.data} />}
-          {!isDetail && summary.data && <CommissionSummaryReportTable report={summary.data} testIdPrefix="commission-report" />}
+          {!isDetail && summary.data && <CommissionSummaryReportTable report={summary.data} />}
         </div>
       )}
     </div>

@@ -165,26 +165,6 @@ export type StaffSalaryReportResponse = {
   isTruncated: boolean;
 };
 
-export type SalaryOutstandingReportRowResponse = {
-  periodMonth: string;
-  storeId: string;
-  storeName: string;
-  staffId: string;
-  employeeName: string;
-  netPay: number;
-  paidAmount: number;
-  outstandingAmount: number;
-};
-
-export type SalaryOutstandingReportResponse = {
-  rows: SalaryOutstandingReportRowResponse[];
-  totalNetPay: number;
-  totalPaid: number;
-  totalOutstanding: number;
-  lineCount: number;
-  isTruncated: boolean;
-};
-
 // The limits the server also enforces (EFootwear.Domain/Payroll/PayrollRules): the screens check them first for a quick message.
 export const PayrollLimits = {
   adjustmentReasonMaximumLength: 300,
