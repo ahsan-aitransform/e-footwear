@@ -6,7 +6,7 @@ import { useState } from "react";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { FormResultNotice, InlineNotice } from "@/components/feedback/InlineNotice";
 import { LoadingIndicator } from "@/components/feedback/LoadingIndicator";
-import { DateField, isValidIsoDate } from "@/components/forms/DateField";
+import { DateTimeField, isValidDateTime } from "@/components/forms/DateTimeField";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionCard } from "@/components/layout/SectionCard";
 import { PermissionGate } from "@/components/permissions/PermissionGate";
@@ -22,16 +22,16 @@ import { requireAnyPermission } from "@/lib/permissions/permissionChecks";
 import { PrintButton, PrintedReportHeading } from "../components/PrintControls";
 import { ReportStoreSelect } from "../components/ReportStoreSelect";
 import { formatColumnAmount } from "../logic/balanceFormatting";
-import { todayAsIsoDate } from "../logic/reportDates";
+import { endOfTodayAsDateTime, splitDateTime } from "../logic/reportDates";
 import type { TrialBalanceResponse } from "../types/accountReportTypes";
 
-type TrialBalanceFilters = { asOfDate: string; storeId: string; includeZeroBalances: boolean };
+type TrialBalanceFilters = { asOfDate: string; asOfTime: string; storeId: string; includeZeroBalances: boolean };
 
 // Trial Balance (docx 8.3): the totals of every account head as on a date. Total debit must equal total credit because every journal entry balances;
 // if they ever differ the screen says so loudly instead of hiding it.
 export function TrialBalancePage() {
   const { translateMessage } = useTranslation();
-  const [asOfDate, setAsOfDate] = useState(todayAsIsoDate);
+  const [asOf, setAsOf] = useState(endOfTodayAsDateTime);
   const [storeId, setStoreId] = useState("");
   const [includeZeroBalances, setIncludeZeroBalances] = useState(false);
   const [submitted, setSubmitted] = useState<TrialBalanceFilters | null>(null);
@@ -41,20 +41,21 @@ export function TrialBalancePage() {
 
   function handleSubmit() {
     setMessage(undefined);
-    if (!isValidIsoDate(asOfDate)) {
+    if (!isValidDateTime(asOf)) {
       setMessage(translateMessage("fields.invalidDate"));
       return false;
     }
-    setSubmitted({ asOfDate, storeId, includeZeroBalances });
+    setSubmitted({ asOfDate: splitDateTime(asOf).date, asOfTime: splitDateTime(asOf).time, storeId, includeZeroBalances });
   }
 
+  const isStoreShown = submitted?.storeId === "";
   return (
     <div className="space-y-6">
       <PageHeader title={translateMessage("accounting.reports.trial.title")} subtitle={translateMessage("accounting.reports.trial.subtitle")} />
       <FilterToolbar isNothingShownYet={submitted === null} submitLabel={translateMessage("accounting.common.showReport")} onSubmit={handleSubmit}>
         <div className="grid items-end gap-4 sm:grid-cols-2">
-          <DateField label={translateMessage("accounting.reports.trial.asOf")} name="trial-as-of" value={asOfDate} onValueChange={setAsOfDate} isRequired />
           <ReportStoreSelect name="trial-store" storeId={storeId} onStoreIdChange={setStoreId} />
+          <DateTimeField label={translateMessage("accounting.reports.trial.asOf")} name="trial-as-of" value={asOf} onValueChange={setAsOf} isRequired />
           <div className="flex items-center gap-2 pb-1">
             <Checkbox id="trial-include-zero" checked={includeZeroBalances} onCheckedChange={(checked) => setIncludeZeroBalances(checked === true)} />
             <Label htmlFor="trial-include-zero">{translateMessage("accounting.reports.trial.includeZero")}</Label>
@@ -72,7 +73,7 @@ export function TrialBalancePage() {
               <PrintButton />
             </PermissionGate>
           </div>
-          <PrintedReportHeading title={translateMessage("accounting.reports.trial.printTitle", { date: report.data.asOfDate })} />
+          <PrintedReportHeading title={translateMessage("accounting.reports.trial.printTitle", { date: `${report.data.asOfDate} ${submitted?.asOfTime ?? ""}` })} />
           <InlineNotice tone={report.data.isBalanced ? ToneNames.success : ToneNames.warning}>
             {translateMessage(report.data.isBalanced ? "accounting.reports.trial.balanced" : "accounting.reports.trial.notBalanced")}
           </InlineNotice>
@@ -84,6 +85,7 @@ export function TrialBalancePage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>{translateMessage("accounting.reports.trial.column.head")}</TableHead>
+                    {isStoreShown && <TableHead>{translateMessage("accounting.reports.column.store")}</TableHead>}
                     <TableHead className="text-end">{translateMessage("accounting.reports.trial.column.totalDebit")}</TableHead>
                     <TableHead className="text-end">{translateMessage("accounting.reports.trial.column.totalCredit")}</TableHead>
                     <TableHead className="text-end">{translateMessage("accounting.reports.trial.column.balanceDebit")}</TableHead>
@@ -92,10 +94,11 @@ export function TrialBalancePage() {
                 </TableHeader>
                 <TableBody>
                   {report.data.rows.map((row) => (
-                    <TableRow key={row.groupCode}>
+                    <TableRow key={`${row.groupCode}-${row.storeId}`}>
                       <TableCell>
                         <span dir="ltr">{row.groupCode}</span> {row.groupTitle}
                       </TableCell>
+                      {isStoreShown && <TableCell>{row.storeName}</TableCell>}
                       <TableCell className="text-end">{formatColumnAmount(row.totalDebitAmount)}</TableCell>
                       <TableCell className="text-end">{formatColumnAmount(row.totalCreditAmount)}</TableCell>
                       <TableCell className="text-end">{formatColumnAmount(row.balanceDebitAmount)}</TableCell>
@@ -105,7 +108,7 @@ export function TrialBalancePage() {
                 </TableBody>
                 <TableFooter>
                   <TableRow>
-                    <TableCell>{translateMessage("accounting.common.totals")}</TableCell>
+                    <TableCell colSpan={isStoreShown ? 2 : 1}>{translateMessage("accounting.common.totals")}</TableCell>
                     <TableCell className="text-end" data-testid="trial-total-debit">{formatColumnAmount(report.data.totalDebitAmount)}</TableCell>
                     <TableCell className="text-end" data-testid="trial-total-credit">{formatColumnAmount(report.data.totalCreditAmount)}</TableCell>
                     <TableCell className="text-end">{formatColumnAmount(report.data.totalBalanceDebitAmount)}</TableCell>

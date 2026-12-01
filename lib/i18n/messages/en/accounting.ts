@@ -142,6 +142,8 @@ export const accountingEnglishMessages = {
   "accounting.reports.ledger.subtitle": "Every debit and credit of one account, with a running balance.",
   "accounting.reports.ledger.account": "Account",
   "accounting.reports.ledger.accountPlaceholder": "Choose, or type a name or number",
+  "accounting.reports.column.savedAt": "Saved on",
+  "accounting.reports.column.store": "Store",
   "accounting.reports.ledger.noDescription": "No description",
   "accounting.reports.ledger.openingBalance": "Opening balance",
   "accounting.reports.ledger.closingBalance": "Closing balance",

@@ -7,6 +7,7 @@ import { installFetchMock, type RecordedRequest } from "@/tests/support/fetchMoc
 import { TEST_STORE_ID, buildCompanyUserSession, resetBrowserStateForTests, seedVerifiedSession } from "@/tests/support/sessionFixtures";
 import type { CurrentSessionResponse } from "@/lib/types/session";
 import type { AccountingPeriodResponse, TrialBalanceResponse } from "../types/accountReportTypes";
+import { AccountBalancePage } from "./AccountBalancePage";
 import { AccountLedgerPage } from "./AccountLedgerPage";
 import { AccountingPeriodsPage } from "./AccountingPeriodsPage";
 import { TrialBalancePage } from "./TrialBalancePage";
@@ -38,8 +39,8 @@ function trialBalance(overrides: Partial<TrialBalanceResponse> = {}): TrialBalan
     asOfDate: "2026-11-30",
     storeId: null,
     rows: [
-      { groupCode: "101", groupTitle: "Cash", mainTypeCode: "ASSET", totalDebitAmount: 25_000, totalCreditAmount: 60_000, balanceDebitAmount: 0, balanceCreditAmount: 35_000 },
-      { groupCode: "103", groupTitle: "Subledger control", mainTypeCode: "ASSET", totalDebitAmount: 60_000, totalCreditAmount: 25_000, balanceDebitAmount: 35_000, balanceCreditAmount: 0 },
+      { groupCode: "101", groupTitle: "Cash", mainTypeCode: "ASSET", totalDebitAmount: 25_000, totalCreditAmount: 60_000, balanceDebitAmount: 0, balanceCreditAmount: 35_000, storeId: TEST_STORE_ID, storeName: "Main Store" },
+      { groupCode: "103", groupTitle: "Subledger control", mainTypeCode: "ASSET", totalDebitAmount: 60_000, totalCreditAmount: 25_000, balanceDebitAmount: 35_000, balanceCreditAmount: 0, storeId: TEST_STORE_ID, storeName: "Main Store" },
     ],
     totalDebitAmount: 85_000,
     totalCreditAmount: 85_000,
@@ -69,15 +70,70 @@ describe("account ledger screen", () => {
 
     const box = screen.getByRole("combobox", { name: /^Account/ });
     await user.click(box);
-    expect(await screen.findByRole("option", { name: /1020 Bank/ })).toBeInTheDocument();
-    expect(screen.getByRole("option", { name: /1010 Cash in hand/ })).toBeInTheDocument();
-    await user.type(box, "ca");
-    expect(screen.queryByRole("option", { name: /1020 Bank/ })).not.toBeInTheDocument();
-    await user.click(screen.getByRole("option", { name: /1010 Cash in hand/ }));
-    expect(box).toHaveValue("1010 Cash in hand");
+    expect(await screen.findByRole("option", { name: /^Bank/ })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: /^Cash in hand/ })).not.toHaveTextContent("1010");
+    // the code is not shown, but typing it still finds the account
+    await user.type(box, "1010");
+    expect(screen.queryByRole("option", { name: /^Bank/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("option", { name: /^Cash in hand/ }));
+    expect(box).toHaveValue("Cash in hand");
     await user.click(screen.getByRole("button", { name: "Show report" }));
 
     await waitFor(() => expect(requests.some((request) => request.url.includes("/account-reports/ledger") && request.url.includes("accountId=a1"))).toBe(true));
+    // from the start of the month to the end of today, with the times
+    const asked = requests.find((request) => request.url.includes("/account-reports/ledger"))!.url;
+    expect(asked).toMatch(/fromDate=\d{4}-\d{2}-01&fromTime=00%3A00/);
+    expect(asked).toMatch(/toTime=23%3A59/);
+  });
+
+  it("asks for the accounts of the chosen store, and the store stands first", async () => {
+    const user = userEvent.setup();
+    const requests = await openScreen(
+      sessionWith(PermissionCodes.REPORTS.ACCOUNT_LEDGER.VIEW),
+      (request) => {
+        const path = request.url.replace("/api/v1", "");
+        if (path.startsWith("/stores")) return { body: [store] };
+        if (path.startsWith("/account-reports/accounts")) return { body: [account] };
+        return { status: 404, body: {} };
+      },
+      <AccountLedgerPage />,
+    );
+    await openFilters(user);
+    const dialog = screen.getByRole("dialog");
+    const fields = [...dialog.querySelectorAll("select, input")];
+    expect(fields[0].tagName).toBe("SELECT");
+
+    await within(dialog).findByRole("option", { name: "Main Store" });
+    await user.selectOptions(fields[0] as HTMLSelectElement, TEST_STORE_ID);
+
+    await waitFor(() => expect(requests.some((request) => request.url.includes(`/account-reports/accounts?storeId=${TEST_STORE_ID}`))).toBe(true));
+  });
+});
+
+describe("account balance screen", () => {
+  it("offers the account types of the chosen store", async () => {
+    const user = userEvent.setup();
+    const requests = await openScreen(
+      sessionWith(PermissionCodes.REPORTS.ACCOUNT_BALANCE.VIEW),
+      (request) => {
+        const path = request.url.replace("/api/v1", "");
+        if (path.startsWith("/stores")) return { body: [store] };
+        if (path.startsWith("/account-reports/balance-types?storeId=")) return { body: [{ filterCode: "GROUP:101", title: "Cash of the store" }] };
+        if (path.startsWith("/account-reports/balance-types")) return { body: [{ filterCode: "GROUP:301", title: "Capital" }] };
+        return { status: 404, body: {} };
+      },
+      <AccountBalancePage />,
+    );
+    await openFilters(user);
+    const dialog = screen.getByRole("dialog");
+    expect(await within(dialog).findByRole("option", { name: "Capital" })).toBeInTheDocument();
+    await within(dialog).findByRole("option", { name: "Main Store" });
+
+    await user.selectOptions(within(dialog).getByLabelText("Store"), TEST_STORE_ID);
+
+    expect(await within(dialog).findByRole("option", { name: "Cash of the store" })).toBeInTheDocument();
+    expect(within(dialog).queryByRole("option", { name: "Capital" })).not.toBeInTheDocument();
+    expect(requests.some((request) => request.url.includes(`/account-reports/balance-types?storeId=${TEST_STORE_ID}`))).toBe(true);
   });
 });
 
@@ -103,6 +159,8 @@ describe("trial balance screen", () => {
     expect(screen.getByText("Cash")).toBeInTheDocument();
     expect(screen.getByTestId("trial-total-debit")).toHaveTextContent("Rs 85,000");
     expect(screen.getByTestId("trial-total-credit")).toHaveTextContent("Rs 85,000");
+    // "All stores" was asked for, so every row names its store
+    expect(screen.getByRole("columnheader", { name: "Store" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Print" })).toBeInTheDocument();
   });
 

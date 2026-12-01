@@ -202,6 +202,8 @@ export const commissionsUrduMessages: Record<keyof typeof commissionsEnglishMess
   "commissions.report.column.pending": "زیر التوا",
   "commissions.report.column.approved": "منظور",
   "commissions.report.column.paid": "ادا",
+  "commissions.report.column.savedAt": "محفوظ ہونے کا وقت",
+  "commissions.report.column.store": "اسٹور",
   "commissions.report.entryCount": "{count} اندراجات",
   "commissions.report.staffCount": "{count} افراد",
 };

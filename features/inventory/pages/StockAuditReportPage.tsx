@@ -36,6 +36,7 @@ export function StockAuditReportPage() {
       { key: "number", header: translateMessage("inventory.detail.number"), alignment: "end", render: (audit) => audit.documentNumber },
       { key: "store", header: translateMessage("inventory.common.store"), render: (audit) => audit.storeName },
       { key: "date", header: translateMessage("inventory.common.date"), render: (audit) => audit.auditDate },
+      { key: "savedAt", header: translateMessage("inventory.column.savedAt"), render: (audit) => <span dir="ltr">{audit.savedAt}</span> },
       { key: "pieces", header: translateMessage("inventory.audit.report.pieces"), alignment: "end", render: (audit) => formatQuantity(audit.scannedPieceCount) },
       { key: "items", header: translateMessage("inventory.audit.summary.countedItems"), alignment: "end", render: (audit) => audit.scannedItemCount },
       { key: "status", header: translateMessage("inventory.detail.status"), render: (audit) => <InventoryStatusBadge statusCode={audit.statusCode} /> },
@@ -51,9 +52,9 @@ export function StockAuditReportPage() {
       {filters && (
         <SectionCard isPadded={false}>
           <ServerPaginatedDataGrid<StockAuditListItemResponse>
-            key={`${filters.storeId}-${filters.fromDate}-${filters.toDate}`}
+            key={Object.values(filters).join("|")}
             path={ApiEndpoints.inventory.stockAudits.reportList}
-            fixedFilters={{ storeId: filters.storeId || undefined, fromDate: filters.fromDate, toDate: filters.toDate }}
+            fixedFilters={{ ...filters, storeId: filters.storeId || undefined }}
             columns={columns}
             getRowKey={(audit) => audit.id}
             caption={translateMessage("inventory.audit.reportPage.title")}

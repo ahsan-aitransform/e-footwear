@@ -76,6 +76,7 @@ function entry(overrides: Partial<CommissionEntryResponse> = {}): CommissionEntr
     planId: "plan-1",
     planName: "Zaman 3 percent",
     saleDate: "2026-11-10",
+    savedAt: "2026-11-10 14:30",
     invoiceId: "invoice-1",
     invoiceNumber: 17,
     entryTypeCode: "EARN",
@@ -246,7 +247,7 @@ describe("Commission Entries", () => {
 describe("Commission reports", () => {
   const summary: CommissionSummaryReportResponse = {
     rows: [
-      { staffId: SALESMAN_ID, staffCode: "10300002", staffName: "Zaman Salesman", baseAmount: 3_000, earnedAmount: 90, reversedAmount: -30, netAmount: 60, pendingAmount: 20, approvedAmount: 30, paidAmount: 10 },
+      { staffId: SALESMAN_ID, staffCode: "10300002", staffName: "Zaman Salesman", baseAmount: 3_000, earnedAmount: 90, reversedAmount: -30, netAmount: 60, pendingAmount: 20, approvedAmount: 30, paidAmount: 10, storeId: TEST_STORE_ID, storeName: "Main Store" },
     ],
     totalBaseAmount: 3_000,
     totalEarnedAmount: 90,

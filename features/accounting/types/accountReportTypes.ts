@@ -28,6 +28,9 @@ export type AccountLedgerRowResponse = {
   creditAmount: number;
   runningBalanceAmount: number;
   runningBalanceSideCode: BalanceSideCode;
+  storeId: string;
+  storeName: string;
+  savedAt: string;
 };
 
 export type AccountLedgerResponse = {
@@ -56,6 +59,8 @@ export type AccountBalanceRowResponse = {
   typeTitle: string;
   debitAmount: number;
   creditAmount: number;
+  storeId: string;
+  storeName: string;
 };
 
 export type AccountBalanceReportResponse = {
@@ -76,6 +81,8 @@ export type TrialBalanceRowResponse = {
   totalCreditAmount: number;
   balanceDebitAmount: number;
   balanceCreditAmount: number;
+  storeId: string;
+  storeName: string;
 };
 
 export type TrialBalanceResponse = {
@@ -103,6 +110,7 @@ export type GeneralJournalRowResponse = {
   description: string | null;
   debitAmount: number;
   creditAmount: number;
+  savedAt: string;
 };
 
 export type GeneralJournalResponse = {

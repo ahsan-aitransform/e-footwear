@@ -6,7 +6,7 @@ import { useState } from "react";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
 import { LoadingIndicator } from "@/components/feedback/LoadingIndicator";
-import { DateField, isValidIsoDate } from "@/components/forms/DateField";
+import { DateTimeField, isValidDateTime } from "@/components/forms/DateTimeField";
 import { FormField } from "@/components/forms/FormField";
 import { NativeSelect } from "@/components/forms/NativeSelect";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -24,14 +24,16 @@ import { requireAnyPermission } from "@/lib/permissions/permissionChecks";
 import { PrintButton, PrintedReportHeading } from "../components/PrintControls";
 import { ReportStoreSelect } from "../components/ReportStoreSelect";
 import { formatColumnAmount } from "../logic/balanceFormatting";
-import { firstDayOfCurrentMonthAsIsoDate, isIsoDateRangeOrdered, todayAsIsoDate } from "../logic/reportDates";
+import { endOfTodayAsDateTime, isIsoDateRangeOrdered, splitDateTime, startOfCurrentMonthAsDateTime } from "../logic/reportDates";
 import { voucherTypeTitleMessageKeys } from "../logic/voucherTypeDefinitions";
 import type { GeneralJournalResponse } from "../types/accountReportTypes";
 import { VoucherTypeCodes, type VoucherTypeCode } from "../types/voucherTypes";
 
 const JOURNAL_PAGE_SIZE = 200;
 
-type JournalFilters = { fromDate: string; toDate: string; storeId: string; typeCode: string };
+// What is chosen in the filters, and what is asked of the server.
+type JournalChoices = { from: string; to: string; storeId: string; typeCode: string };
+type JournalFilters = { fromDate: string; fromTime: string; toDate: string; toTime: string; storeId: string; typeCode: string };
 
 // General Journal (docx 8.28): every line of every entry of the books for a period, with the store, the entry type, the voucher number and the
 // debit and credit columns. Summary hides the descriptions, Detail shows them. The totals cover the whole selection (they are always equal:
@@ -39,7 +41,7 @@ type JournalFilters = { fromDate: string; toDate: string; storeId: string; typeC
 // source name; the reversal of a voided voucher appears as VOUCHER_VOID with the voucher number.
 export function GeneralJournalPage() {
   const { translateMessage } = useTranslation();
-  const [filters, setFilters] = useState<JournalFilters>({ fromDate: firstDayOfCurrentMonthAsIsoDate(), toDate: todayAsIsoDate(), storeId: "", typeCode: "" });
+  const [filters, setFilters] = useState<JournalChoices>({ from: startOfCurrentMonthAsDateTime(), to: endOfTodayAsDateTime(), storeId: "", typeCode: "" });
   const [isDetailed, setIsDetailed] = useState(true);
   const [submitted, setSubmitted] = useState<JournalFilters | null>(null);
   const pages = useCursorPages(JSON.stringify(submitted));
@@ -54,16 +56,18 @@ export function GeneralJournalPage() {
 
   function handleSubmit() {
     setMessage(undefined);
-    if (!isValidIsoDate(filters.fromDate) || !isValidIsoDate(filters.toDate)) {
+    if (!isValidDateTime(filters.from) || !isValidDateTime(filters.to)) {
       setMessage(translateMessage("fields.invalidDate"));
       return false;
     }
-    if (!isIsoDateRangeOrdered(filters.fromDate, filters.toDate)) {
+    if (!isIsoDateRangeOrdered(filters.from, filters.to)) {
       setMessage(translateMessage("accounting.reports.error.dateOrder"));
       return false;
     }
     pages.goToFirstPage();
-    setSubmitted({ ...filters });
+    const from = splitDateTime(filters.from);
+    const to = splitDateTime(filters.to);
+    setSubmitted({ fromDate: from.date, fromTime: from.time, toDate: to.date, toTime: to.time, storeId: filters.storeId, typeCode: filters.typeCode });
   }
 
   const totalPages = journal.data ? Math.max(1, Math.ceil(journal.data.lines.totalCount / JOURNAL_PAGE_SIZE)) : 1;
@@ -73,9 +77,9 @@ export function GeneralJournalPage() {
       <FilterToolbar isNothingShownYet={submitted === null} submitLabel={translateMessage("accounting.common.showReport")} onSubmit={handleSubmit}>
         <div className="space-y-4">
           <div className="grid items-end gap-4 sm:grid-cols-2">
-            <DateField label={translateMessage("accounting.common.from")} name="journal-from" value={filters.fromDate} onValueChange={(fromDate) => setFilters((current) => ({ ...current, fromDate }))} isRequired />
-            <DateField label={translateMessage("accounting.common.to")} name="journal-to" value={filters.toDate} onValueChange={(toDate) => setFilters((current) => ({ ...current, toDate }))} isRequired />
             <ReportStoreSelect name="journal-store" storeId={filters.storeId} onStoreIdChange={(storeId) => setFilters((current) => ({ ...current, storeId }))} />
+            <DateTimeField label={translateMessage("accounting.common.from")} name="journal-from" value={filters.from} onValueChange={(from) => setFilters((current) => ({ ...current, from }))} isRequired />
+            <DateTimeField label={translateMessage("accounting.common.to")} name="journal-to" value={filters.to} onValueChange={(to) => setFilters((current) => ({ ...current, to }))} isRequired />
             <FormField label={translateMessage("accounting.reports.journal.entryType")} name="journal-type">
               {(controlProps) => (
                 <NativeSelect {...controlProps} value={filters.typeCode} onChange={(event) => setFilters((current) => ({ ...current, typeCode: event.target.value }))}>
@@ -112,7 +116,7 @@ export function GeneralJournalPage() {
               <PrintButton />
             </PermissionGate>
           </div>
-          <PrintedReportHeading title={translateMessage("accounting.reports.journal.printTitle", { from: journal.data.fromDate, to: journal.data.toDate })} />
+          <PrintedReportHeading title={translateMessage("accounting.reports.journal.printTitle", { from: `${submitted?.fromDate} ${submitted?.fromTime}`, to: `${submitted?.toDate} ${submitted?.toTime}` })} />
           {journal.data.lines.items.length === 0 ? (
             <EmptyState title={translateMessage("accounting.common.noRows")} text={translateMessage("accounting.common.noRowsText")} />
           ) : (
@@ -121,6 +125,7 @@ export function GeneralJournalPage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>{translateMessage("accounting.reports.journal.column.date")}</TableHead>
+                    <TableHead>{translateMessage("accounting.reports.column.savedAt")}</TableHead>
                     <TableHead>{translateMessage("accounting.reports.journal.column.store")}</TableHead>
                     <TableHead>{translateMessage("accounting.reports.journal.column.type")}</TableHead>
                     <TableHead>{translateMessage("accounting.reports.journal.column.number")}</TableHead>
@@ -135,6 +140,7 @@ export function GeneralJournalPage() {
                   {journal.data.lines.items.map((line) => (
                     <TableRow key={`${line.entryId}-${line.lineNumber}`}>
                       <TableCell dir="ltr">{line.entryDate}</TableCell>
+                      <TableCell dir="ltr">{line.savedAt}</TableCell>
                       <TableCell>{line.storeName}</TableCell>
                       <TableCell>{line.typeCode}</TableCell>
                       <TableCell dir="ltr">{line.voucherNumber ?? ""}</TableCell>
@@ -148,7 +154,7 @@ export function GeneralJournalPage() {
                 </TableBody>
                 <TableFooter>
                   <TableRow>
-                    <TableCell colSpan={isDetailed ? 7 : 6}>{translateMessage("accounting.common.totals")}</TableCell>
+                    <TableCell colSpan={isDetailed ? 8 : 7}>{translateMessage("accounting.common.totals")}</TableCell>
                     <TableCell className="text-end" data-testid="journal-total-debit">{formatColumnAmount(journal.data.totalDebitAmount)}</TableCell>
                     <TableCell className="text-end" data-testid="journal-total-credit">{formatColumnAmount(journal.data.totalCreditAmount)}</TableCell>
                   </TableRow>

@@ -27,12 +27,13 @@ export function ClaimReportPage() {
   const [statusCode, setStatusCode] = useState("");
   const [submitted, setSubmitted] = useState<{ filters: InventoryReportFilters; statusCode: string }>();
   const report = useApiQuery<ProductClaimReportResponse>(ApiEndpoints.inventory.productClaims.report, {
-    query: submitted ? { storeId: submitted.filters.storeId || undefined, fromDate: submitted.filters.fromDate, toDate: submitted.filters.toDate, statusCode: submitted.statusCode || undefined } : {},
+    query: submitted ? { storeId: submitted.filters.storeId || undefined, fromDate: submitted.filters.fromDate, fromTime: submitted.filters.fromTime, toDate: submitted.filters.toDate, toTime: submitted.filters.toTime, statusCode: submitted.statusCode || undefined } : {},
     enabled: submitted !== undefined,
   });
   const data = report.data;
   const columns = useMemo(() => {
     const base = buildProductClaimColumns(translateMessage, { showStatus: true });
+    base.splice(base.findIndex((column) => column.key === "date") + 1, 0, { key: "savedAt", header: translateMessage("inventory.column.savedAt"), render: (claim) => <span dir="ltr">{claim.savedAt}</span> });
     return base.map((column) => (column.key === "quantity" ? { ...column, totalCell: data ? formatQuantity(data.totalQuantity) : "" } : column.key === "purchase" ? { ...column, totalCell: data ? formatWholeRupees(data.totalValueAmount) : "" } : column));
   }, [data, translateMessage]);
 
@@ -61,8 +62,8 @@ export function ClaimReportPage() {
                 <ExportCsvButton
                   fileName="claim-report.csv"
                   loadTable={async () => ({
-                    headers: ["Number", "Date", "Store", "Barcode", "Product", "Size", "Brand", "Gender", "Season", "Quantity", "Purchase price", "Reason", "Status", "Description"],
-                    rows: data.rows.map((claim) => [claim.claimNumber, claim.claimDate, claim.storeName, claim.barcode, claim.productName, claim.sizeCode, claim.brandName, claim.genderName, claim.seasonName, claim.quantity, claim.purchasePriceAmount, claim.reasonCode, claim.statusCode, claim.note]),
+                    headers: ["Number", "Date", "Saved on", "Store", "Barcode", "Product", "Size", "Brand", "Gender", "Season", "Quantity", "Purchase price", "Reason", "Status", "Description"],
+                    rows: data.rows.map((claim) => [claim.claimNumber, claim.claimDate, claim.savedAt, claim.storeName, claim.barcode, claim.productName, claim.sizeCode, claim.brandName, claim.genderName, claim.seasonName, claim.quantity, claim.purchasePriceAmount, claim.reasonCode, claim.statusCode, claim.note]),
                   })}
                 />
               )}

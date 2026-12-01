@@ -173,6 +173,7 @@ export type CommissionEntryResponse = {
   statusCode: string;
   approvedAt: string | null;
   salaryMonth: string | null;
+  savedAt: string;
 };
 
 export type CommissionEntryTotalsResponse = {
@@ -198,6 +199,8 @@ export type CommissionSummaryRowResponse = {
   pendingAmount: number;
   approvedAmount: number;
   paidAmount: number;
+  storeId: string;
+  storeName: string;
 };
 
 export type CommissionSummaryReportResponse = {

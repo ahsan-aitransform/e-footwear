@@ -15,7 +15,22 @@ export function firstDayOfCurrentMonthAsIsoDate(): string {
   return toIsoDate(new Date(now.getFullYear(), now.getMonth(), 1));
 }
 
-// ISO dates compare correctly as text.
+// The default times of a report: from the start of this month to the end of today.
+export function startOfCurrentMonthAsDateTime(): string {
+  return `${firstDayOfCurrentMonthAsIsoDate()}T00:00`;
+}
+
+export function endOfTodayAsDateTime(): string {
+  return `${todayAsIsoDate()}T23:59`;
+}
+
+// "2026-11-20T14:30" as the two parameters the reports take.
+export function splitDateTime(dateTime: string): { date: string; time: string } {
+  const [date, time] = dateTime.split("T");
+  return { date, time };
+}
+
+// ISO dates (and date-times of the same shape) compare correctly as text.
 export function isIsoDateRangeOrdered(fromIsoDate: string, toIsoDate: string): boolean {
   return fromIsoDate <= toIsoDate;
 }

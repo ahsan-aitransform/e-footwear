@@ -142,6 +142,8 @@ export const accountingUrduMessages: Record<keyof typeof accountingEnglishMessag
   "accounting.reports.ledger.subtitle": "ایک اکاؤنٹ کے تمام ڈیبٹ اور کریڈٹ، چلتے ہوئے بیلنس کے ساتھ۔",
   "accounting.reports.ledger.account": "اکاؤنٹ",
   "accounting.reports.ledger.accountPlaceholder": "منتخب کریں، یا نام یا نمبر لکھیں",
+  "accounting.reports.column.savedAt": "محفوظ ہونے کا وقت",
+  "accounting.reports.column.store": "اسٹور",
   "accounting.reports.ledger.noDescription": "بغیر تفصیل",
   "accounting.reports.ledger.openingBalance": "ابتدائی بیلنس",
   "accounting.reports.ledger.closingBalance": "اختتامی بیلنس",

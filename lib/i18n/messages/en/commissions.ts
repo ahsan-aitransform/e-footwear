@@ -205,6 +205,8 @@ export const commissionsEnglishMessages = {
   "commissions.report.column.pending": "Pending",
   "commissions.report.column.approved": "Approved",
   "commissions.report.column.paid": "Paid",
+  "commissions.report.column.savedAt": "Saved on",
+  "commissions.report.column.store": "Store",
   "commissions.report.entryCount": "{count} entries",
   "commissions.report.staffCount": "{count} people",
 } as const;
