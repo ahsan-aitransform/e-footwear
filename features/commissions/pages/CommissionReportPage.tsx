@@ -22,7 +22,9 @@ export function CommissionReportPage() {
   const { translateMessage } = useTranslation();
   const [submitted, setSubmitted] = useState<SubmittedCommissionReportFilters | null>(null);
   const isDetail = submitted?.form === CommissionReportForms.detail;
-  const query = submitted ? { storeId: submitted.storeId, staffId: submitted.staffId, fromDate: submitted.fromDate, toDate: submitted.toDate } : {};
+  const query = submitted
+    ? { storeId: submitted.storeId, staffId: submitted.staffId, fromDate: submitted.fromDate, fromTime: submitted.fromTime, toDate: submitted.toDate, toTime: submitted.toTime }
+    : {};
 
   const summary = useApiQuery<CommissionSummaryReportResponse>(ApiEndpoints.commissions.commissionReportSummary, { query, enabled: submitted !== null && !isDetail });
   const detail = useApiQuery<CommissionDetailReportResponse>(ApiEndpoints.commissions.commissionReportDetail, { query, enabled: submitted !== null && isDetail });
@@ -42,9 +44,9 @@ export function CommissionReportPage() {
               <PrintButton label={translateMessage("commissions.report.print")} />
             </PermissionGate>
           </div>
-          <PrintedReportHeading title={translateMessage("commissions.report.printTitle", { from: submitted.fromDate, to: submitted.toDate })} />
-          {isDetail && detail.data && <CommissionDetailReportTable report={detail.data} />}
-          {!isDetail && summary.data && <CommissionSummaryReportTable report={summary.data} />}
+          <PrintedReportHeading title={translateMessage("commissions.report.printTitle", { from: `${submitted.fromDate} ${submitted.fromTime}`, to: `${submitted.toDate} ${submitted.toTime}` })} />
+          {isDetail && detail.data && <CommissionDetailReportTable report={detail.data} isStoreShown={submitted.storeId === ""} />}
+          {!isDetail && summary.data && <CommissionSummaryReportTable report={summary.data} isStoreShown={submitted.storeId === ""} />}
         </div>
       )}
     </div>

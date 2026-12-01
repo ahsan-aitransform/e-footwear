@@ -358,13 +358,20 @@ describe("view products", () => {
     expect(requests.some((request) => request.url.includes("/price-bands/options"))).toBe(true);
   });
 
-  it("shows the price band in the stock on several stores", async () => {
+  it("shows the stock on several stores in five sortable columns, with the price band as a filter", async () => {
     const user = userEvent.setup();
     const row = { productId: "p1", productCode: "P-0001", productName: "Alpha Sandal", storeId: TEST_STORE_ID, storeName: "Main Store", sizeCode: "27", barcode: "B1", stockQuantity: 3, priceBandName: "Budget" };
     const owner = buildCompanyUserSession({ roleCode: RoleCodes.companyOwner, grantedPermissionCodes: [Products.PRODUCTS_STOCK_WITH_SIZES_ON_MULTIPLE_STORES.VIEW] });
-    await openScreen(owner, server((path) => (path.startsWith("/products/stock-by-store") || path.includes("stock") ? { body: { items: [row], pageNumber: 1, pageSize: 25, totalItemCount: 1 } } : undefined)), <ProductStockOnStoresPage />);
+    const requests = await openScreen(owner, server((path) => (path.startsWith("/products/stock-by-store") || path.includes("stock") ? { body: { items: [row], pageNumber: 1, pageSize: 25, totalItemCount: 1 } } : undefined)), <ProductStockOnStoresPage />);
 
-    expect(await screen.findByText("Budget")).toBeInTheDocument();
+    expect(await screen.findByText("Alpha Sandal")).toBeInTheDocument();
+    const headers = screen.getAllByRole("columnheader");
+    expect(headers.map((header) => header.textContent?.trim())).toEqual(["Barcode", "Stock", "Store", "Size", "Product"]);
+    for (const header of headers) expect(within(header).getByRole("button")).toBeInTheDocument();
+    expect(screen.queryByText("P-0001")).not.toBeInTheDocument();
+
+    await user.click(within(headers[1]).getByRole("button"));
+    await waitFor(() => expect(requests.some((request) => request.url.includes("sortField=stockQuantity"))).toBe(true));
     await openFilters(user);
     expect(screen.getByLabelText("Price band")).toBeInTheDocument();
   });

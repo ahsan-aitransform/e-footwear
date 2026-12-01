@@ -14,15 +14,21 @@ export function CommissionStaffFilterSelect({
   name,
   label,
   allStaffLabel,
+  storeId,
 }: {
   staffId: string;
   onStaffIdChange: (staffId: string) => void;
   name: string;
   label: string;
   allStaffLabel: string;
+  // Offers only the people of this store; "" or left out = everybody.
+  storeId?: string;
 }) {
-  const staff = useApiQuery<StaffLookupResponse[]>(ApiEndpoints.staffMembers.lookup, { offlineCacheName: "commission-staff-lookup" });
-  const options: OptionSelectOption[] = (staff.data ?? []).map((person) => ({ value: person.id, label: `${person.name} (${person.code})` }));
+  const staff = useApiQuery<StaffLookupResponse[]>(ApiEndpoints.staffMembers.lookup, {
+    query: { storeId },
+    offlineCacheName: storeId ? `commission-staff-lookup-${storeId}` : "commission-staff-lookup",
+  });
+  const options: OptionSelectOption[] = (staff.data ?? []).map((person) => ({ value: person.id, label: person.name }));
   return (
     <FormField label={label} name={name}>
       {(controlProps) => <OptionSelect {...controlProps} options={options} value={staffId} onValueChange={onStaffIdChange} emptyOptionLabel={allStaffLabel} />}

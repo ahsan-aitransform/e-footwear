@@ -4,41 +4,41 @@ import { FilterToolbar } from "@/components/data/FilterToolbar";
 import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useState, type ReactNode } from "react";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
-import { DateField, isValidIsoDate } from "@/components/forms/DateField";
+import { DateTimeField, isValidDateTime } from "@/components/forms/DateTimeField";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { ReportStoreSelect } from "@/features/accounting/components/ReportStoreSelect";
-import { firstDayOfCurrentMonthAsIsoDate, isIsoDateRangeOrdered, todayAsIsoDate } from "@/features/accounting/logic/reportDates";
+import { endOfTodayAsDateTime, isIsoDateRangeOrdered, splitDateTime, startOfCurrentMonthAsDateTime } from "@/features/accounting/logic/reportDates";
 
-export type InventoryReportFilters = { storeId: string; fromDate: string; toDate: string };
+export type InventoryReportFilters = { storeId: string; fromDate: string; fromTime: string; toDate: string; toTime: string };
 
-// The filters every inventory report shares (docx 8.20 to 8.31): Store, From, To and the Show button, in the filter dialog; a report adds its own fields. The
-// dates are checked here. The toolbar never prints.
+// The filters every inventory report shares (docx 8.20 to 8.31): Store first, then From and To (date and time the records were saved) and the Show button, in
+// the filter dialog; a report adds its own fields. The moments are checked here. The toolbar never prints.
 export function InventoryReportFilterBar({
   onShow,
   extraFields,
-  isStoreEnabled = true,
   actions,
 }: {
   onShow: (filters: InventoryReportFilters) => void;
   extraFields?: ReactNode;
-  isStoreEnabled?: boolean;
   actions?: ReactNode;
 }) {
   const { translateMessage } = useTranslation();
-  const [filters, setFilters] = useState<InventoryReportFilters>({ storeId: "", fromDate: firstDayOfCurrentMonthAsIsoDate(), toDate: todayAsIsoDate() });
+  const [filters, setFilters] = useState({ storeId: "", from: startOfCurrentMonthAsDateTime(), to: endOfTodayAsDateTime() });
   const [errorMessage, setErrorMessage] = useErrorMessage();
 
   function handleSubmit() {
     setErrorMessage(undefined);
-    if (!isValidIsoDate(filters.fromDate) || !isValidIsoDate(filters.toDate)) {
+    if (!isValidDateTime(filters.from) || !isValidDateTime(filters.to)) {
       setErrorMessage(translateMessage("fields.invalidDate"));
       return false;
     }
-    if (!isIsoDateRangeOrdered(filters.fromDate, filters.toDate)) {
+    if (!isIsoDateRangeOrdered(filters.from, filters.to)) {
       setErrorMessage(translateMessage("inventory.report.dateOrder"));
       return false;
     }
-    onShow(filters);
+    const from = splitDateTime(filters.from);
+    const to = splitDateTime(filters.to);
+    onShow({ storeId: filters.storeId, fromDate: from.date, fromTime: from.time, toDate: to.date, toTime: to.time });
     return true;
   }
 
@@ -46,9 +46,9 @@ export function InventoryReportFilterBar({
     <>
       <FilterToolbar submitLabel={translateMessage("inventory.report.show")} onSubmit={handleSubmit} actions={actions}>
         <div className="grid gap-4 sm:grid-cols-2">
-          {isStoreEnabled && <ReportStoreSelect name="inventoryReportStore" storeId={filters.storeId} onStoreIdChange={(storeId) => setFilters((current) => ({ ...current, storeId }))} />}
-          <DateField label={translateMessage("inventory.common.fromDate")} name="inventoryReportFrom" value={filters.fromDate} onValueChange={(fromDate) => setFilters((current) => ({ ...current, fromDate }))} />
-          <DateField label={translateMessage("inventory.common.toDate")} name="inventoryReportTo" value={filters.toDate} onValueChange={(toDate) => setFilters((current) => ({ ...current, toDate }))} />
+          <ReportStoreSelect name="inventoryReportStore" storeId={filters.storeId} onStoreIdChange={(storeId) => setFilters((current) => ({ ...current, storeId }))} />
+          <DateTimeField label={translateMessage("inventory.common.fromDate")} name="inventoryReportFrom" value={filters.from} onValueChange={(from) => setFilters((current) => ({ ...current, from }))} />
+          <DateTimeField label={translateMessage("inventory.common.toDate")} name="inventoryReportTo" value={filters.to} onValueChange={(to) => setFilters((current) => ({ ...current, to }))} />
           {extraFields}
         </div>
       </FilterToolbar>

@@ -9,6 +9,8 @@ export type SearchableSelectOption<TValue extends string | number> = {
   value: TValue;
   label: string;
   description?: string;
+  // Also found by typing these words, which are not shown (a code, for example).
+  keywords?: string;
 };
 
 // A dropdown you can type into (Part 28: dropdowns support search). Follows the ARIA combobox pattern:
@@ -54,7 +56,7 @@ export function SearchableSelect<TValue extends string | number>({
     if (needle === "") return options;
     return options.filter(
       (option) =>
-        option.label.toLocaleLowerCase().includes(needle) || option.description?.toLocaleLowerCase().includes(needle),
+        [option.label, option.description, option.keywords].some((text) => text?.toLocaleLowerCase().includes(needle)),
     );
   }, [options, query]);
 

@@ -6,7 +6,7 @@ import { useMemo, useState } from "react";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
 import { LoadingIndicator } from "@/components/feedback/LoadingIndicator";
-import { DateField, isValidIsoDate } from "@/components/forms/DateField";
+import { DateTimeField, isValidDateTime } from "@/components/forms/DateTimeField";
 import { FormField } from "@/components/forms/FormField";
 import { SearchableSelect, type SearchableSelectOption } from "@/components/forms/SearchableSelect";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -26,7 +26,7 @@ import { requireAnyPermission } from "@/lib/permissions/permissionChecks";
 import { PrintButton, PrintedReportHeading } from "../components/PrintControls";
 import { ReportStoreSelect } from "../components/ReportStoreSelect";
 import { formatAmountWithSide, formatColumnAmount } from "../logic/balanceFormatting";
-import { firstDayOfCurrentMonthAsIsoDate, isIsoDateRangeOrdered, todayAsIsoDate } from "../logic/reportDates";
+import { endOfTodayAsDateTime, isIsoDateRangeOrdered, splitDateTime, startOfCurrentMonthAsDateTime } from "../logic/reportDates";
 import type { AccountLedgerResponse, AccountLookupItemResponse } from "../types/accountReportTypes";
 
 const LEDGER_PAGE_SIZE = 100;
@@ -34,37 +34,46 @@ const LEDGER_PAGE_SIZE = 100;
 type LedgerFilters = {
   accountId: string;
   fromDate: string;
+  fromTime: string;
   toDate: string;
+  toTime: string;
   storeId: string;
   includeDescriptions: boolean;
 };
 
-// Account Ledger (docx 8.1): every debit and credit of one account for a date range with a running balance. The Account box lists the whole chart
-// of accounts; typing part of a name or number narrows it. "No description" prints without narrations. The opening balance, the totals and the closing balance
+// Account Ledger (docx 8.1): every debit and credit of one account, saved between two moments, with a running balance. The store is chosen first; the
+// Account box then lists the accounts of that store only, and typing part of a name or number narrows it. "No description" prints without narrations. The opening balance, the totals and the closing balance
 // come from the server and cover the whole range, not only the page on screen.
 export function AccountLedgerPage() {
   const { translateMessage } = useTranslation();
   const [chosenAccountId, setChosenAccountId] = useState<string | null>(null);
-  const [fromDate, setFromDate] = useState(firstDayOfCurrentMonthAsIsoDate);
-  const [toDate, setToDate] = useState(todayAsIsoDate);
+  const [from, setFrom] = useState(startOfCurrentMonthAsDateTime);
+  const [to, setTo] = useState(endOfTodayAsDateTime);
   const [storeId, setStoreId] = useState("");
   const [includeDescriptions, setIncludeDescriptions] = useState(true);
   const [submitted, setSubmitted] = useState<LedgerFilters | null>(null);
   const pages = useCursorPages(JSON.stringify(submitted));
   const [message, setMessage] = useErrorMessage();
 
-  const accounts = useApiQuery<AccountLookupItemResponse[]>(ApiEndpoints.accountReports.accounts);
+  const accounts = useApiQuery<AccountLookupItemResponse[]>(ApiEndpoints.accountReports.accounts, { query: { storeId } });
   const accountOptions = useMemo<SearchableSelectOption<string>[]>(
-    () => (accounts.data ?? []).map((account) => ({ value: account.accountId, label: `${account.code} ${account.title}`, description: `${account.groupTitle} · ${account.storeName}` })),
+    () => (accounts.data ?? []).map((account) => ({ value: account.accountId, label: account.title, description: `${account.groupTitle} · ${account.storeName}`, keywords: account.code })),
     [accounts.data],
   );
+  // The accounts offered depend on the store, so the choice does not survive a change of store.
+  function chooseStore(chosenStoreId: string) {
+    setStoreId(chosenStoreId);
+    setChosenAccountId(null);
+  }
 
   const ledger = useApiQuery<AccountLedgerResponse>(ApiEndpoints.accountReports.ledger, {
     query: submitted
       ? {
           accountId: submitted.accountId,
           fromDate: submitted.fromDate,
+          fromTime: submitted.fromTime,
           toDate: submitted.toDate,
+          toTime: submitted.toTime,
           storeId: submitted.storeId,
           includeDescriptions: submitted.includeDescriptions,
           [QueryStringParameterNames.cursor]: pages.cursor,
@@ -76,11 +85,11 @@ export function AccountLedgerPage() {
 
   function handleSubmit() {
     setMessage(undefined);
-    if (!isValidIsoDate(fromDate) || !isValidIsoDate(toDate)) {
+    if (!isValidDateTime(from) || !isValidDateTime(to)) {
       setMessage(translateMessage("fields.invalidDate"));
       return false;
     }
-    if (!isIsoDateRangeOrdered(fromDate, toDate)) {
+    if (!isIsoDateRangeOrdered(from, to)) {
       setMessage(translateMessage("accounting.reports.error.dateOrder"));
       return false;
     }
@@ -91,13 +100,18 @@ export function AccountLedgerPage() {
     pages.goToFirstPage();
     setSubmitted({
       accountId: chosenAccountId,
-      fromDate,
-      toDate,
+      fromDate: splitDateTime(from).date,
+      fromTime: splitDateTime(from).time,
+      toDate: splitDateTime(to).date,
+      toTime: splitDateTime(to).time,
       storeId,
       includeDescriptions,
     });
   }
 
+  const isStoreShown = submitted?.storeId === "";
+  // The columns before the amounts.
+  const textColumnCount = isStoreShown ? 5 : 4;
   const words = { debit: translateMessage("accounting.common.dr"), credit: translateMessage("accounting.common.cr") };
   const totalPages = ledger.data ? Math.max(1, Math.ceil(ledger.data.lines.totalCount / LEDGER_PAGE_SIZE)) : 1;
 
@@ -106,6 +120,7 @@ export function AccountLedgerPage() {
       <PageHeader title={translateMessage("accounting.reports.ledger.title")} subtitle={translateMessage("accounting.reports.ledger.subtitle")} />
       <FilterToolbar isNothingShownYet={submitted === null} submitLabel={translateMessage("accounting.common.showReport")} onSubmit={handleSubmit}>
         <div className="space-y-4">
+          <ReportStoreSelect name="ledger-store" storeId={storeId} onStoreIdChange={chooseStore} />
           <FormField label={translateMessage("accounting.reports.ledger.account")} name="ledger-account" isRequired>
             {(controlProps) => (
               <SearchableSelect
@@ -120,9 +135,8 @@ export function AccountLedgerPage() {
             )}
           </FormField>
           <div className="grid items-end gap-4 sm:grid-cols-2">
-            <DateField label={translateMessage("accounting.common.from")} name="ledger-from" value={fromDate} onValueChange={setFromDate} isRequired />
-            <DateField label={translateMessage("accounting.common.to")} name="ledger-to" value={toDate} onValueChange={setToDate} isRequired />
-            <ReportStoreSelect name="ledger-store" storeId={storeId} onStoreIdChange={setStoreId} />
+            <DateTimeField label={translateMessage("accounting.common.from")} name="ledger-from" value={from} onValueChange={setFrom} isRequired />
+            <DateTimeField label={translateMessage("accounting.common.to")} name="ledger-to" value={to} onValueChange={setTo} isRequired />
             <div className="flex items-center gap-2 pb-1">
               <Checkbox id="ledger-no-description" checked={!includeDescriptions} onCheckedChange={(checked) => setIncludeDescriptions(checked !== true)} />
               <Label htmlFor="ledger-no-description">{translateMessage("accounting.reports.ledger.noDescription")}</Label>
@@ -144,8 +158,8 @@ export function AccountLedgerPage() {
           <PrintedReportHeading
             title={translateMessage("accounting.reports.ledger.printTitle", {
               account: `${ledger.data.account.code} ${ledger.data.account.title}`,
-              from: ledger.data.fromDate,
-              to: ledger.data.toDate,
+              from: `${submitted?.fromDate} ${submitted?.fromTime}`,
+              to: `${submitted?.toDate} ${submitted?.toTime}`,
             })}
           />
           {ledger.data.lines.items.length === 0 && ledger.data.openingBalanceAmount === 0 ? (
@@ -156,6 +170,8 @@ export function AccountLedgerPage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>{translateMessage("accounting.reports.ledger.column.date")}</TableHead>
+                    <TableHead>{translateMessage("accounting.reports.column.savedAt")}</TableHead>
+                    {isStoreShown && <TableHead>{translateMessage("accounting.reports.column.store")}</TableHead>}
                     <TableHead>{translateMessage("accounting.reports.ledger.column.type")}</TableHead>
                     <TableHead>{translateMessage("accounting.reports.ledger.column.description")}</TableHead>
                     <TableHead className="text-end">{translateMessage("accounting.reports.ledger.column.debit")}</TableHead>
@@ -165,12 +181,14 @@ export function AccountLedgerPage() {
                 </TableHeader>
                 <TableBody>
                   <TableRow>
-                    <TableCell colSpan={5}>{translateMessage("accounting.reports.ledger.openingBalance")}</TableCell>
+                    <TableCell colSpan={textColumnCount + 2}>{translateMessage("accounting.reports.ledger.openingBalance")}</TableCell>
                     <TableCell className="text-end" data-testid="ledger-opening-balance">{formatAmountWithSide(ledger.data.openingBalanceAmount, ledger.data.openingBalanceSideCode, words)}</TableCell>
                   </TableRow>
                   {ledger.data.lines.items.map((line, index) => (
                     <TableRow key={`${line.entryId}-${index}`}>
                       <TableCell dir="ltr">{line.entryDate}</TableCell>
+                      <TableCell dir="ltr">{line.savedAt}</TableCell>
+                      {isStoreShown && <TableCell>{line.storeName}</TableCell>}
                       <TableCell>{line.sourceTypeCode}</TableCell>
                       <TableCell>{line.description ?? ""}</TableCell>
                       <TableCell className="text-end">{formatColumnAmount(line.debitAmount)}</TableCell>
@@ -181,13 +199,13 @@ export function AccountLedgerPage() {
                 </TableBody>
                 <TableFooter>
                   <TableRow>
-                    <TableCell colSpan={3}>{translateMessage("accounting.common.totals")}</TableCell>
+                    <TableCell colSpan={textColumnCount}>{translateMessage("accounting.common.totals")}</TableCell>
                     <TableCell className="text-end" data-testid="ledger-total-debit">{formatColumnAmount(ledger.data.totalDebitAmount)}</TableCell>
                     <TableCell className="text-end" data-testid="ledger-total-credit">{formatColumnAmount(ledger.data.totalCreditAmount)}</TableCell>
                     <TableCell />
                   </TableRow>
                   <TableRow>
-                    <TableCell colSpan={5}>{translateMessage("accounting.reports.ledger.closingBalance")}</TableCell>
+                    <TableCell colSpan={textColumnCount + 2}>{translateMessage("accounting.reports.ledger.closingBalance")}</TableCell>
                     <TableCell className="text-end" data-testid="ledger-closing-balance">{formatAmountWithSide(ledger.data.closingBalanceAmount, ledger.data.closingBalanceSideCode, words)}</TableCell>
                   </TableRow>
                 </TableFooter>

@@ -197,6 +197,7 @@ export type StockAuditListItemResponse = {
   note: string | null;
   scannedPieceCount: number;
   scannedItemCount: number;
+  savedAt: string;
 };
 
 export type StockAuditScanResultResponse = { variantId: string; productName: string; sizeCode: string; countedQuantity: number; wasAlreadyRecorded: boolean };
@@ -236,6 +237,7 @@ export type ProductClaimResponse = {
   decidedByName: string | null;
   decidedAt: string | null;
   rejectReason: string | null;
+  savedAt: string;
 };
 
 export type ProductClaimReportResponse = { rows: ProductClaimResponse[]; totalQuantity: number; totalValueAmount: number };
@@ -344,6 +346,7 @@ export type StockAdjustmentReportResponse = {
     removedQuantity: number;
     unitCostAmount: number;
     valueAmount: number;
+    savedAt: string;
   }[];
   totalAddedQuantity: number;
   totalRemovedQuantity: number;
@@ -365,6 +368,7 @@ export type StockTransferReportResponse = {
     quantityReceived: number;
     quantityMissing: number;
     valueAmount: number;
+    savedAt: string;
   }[];
   totalQuantityShipped: number;
   totalQuantityReceived: number;

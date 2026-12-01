@@ -14,7 +14,7 @@ import { CommissionStatusBadge } from "./CommissionStatusBadge";
 const money = (amount: number) => formatWholeRupees(amount, { withSymbol: false });
 
 // One row per commission entry (an invoice line and the person it was credited to), with totals over every matching entry. The detail adds up to the summary.
-export function CommissionDetailReportTable({ report }: { report: CommissionDetailReportResponse }) {
+export function CommissionDetailReportTable({ report, isStoreShown }: { report: CommissionDetailReportResponse; isStoreShown: boolean }) {
   const { translateMessage } = useTranslation();
   if (report.rows.length === 0) {
     return <EmptyState title={translateMessage("commissions.report.noRows")} text={translateMessage("commissions.report.noRowsText")} />;
@@ -28,6 +28,8 @@ export function CommissionDetailReportTable({ report }: { report: CommissionDeta
             <TableRow>
               <TableHead>{translateMessage("commissions.entries.column.staff")}</TableHead>
               <TableHead>{translateMessage("commissions.entries.column.date")}</TableHead>
+              <TableHead>{translateMessage("commissions.report.column.savedAt")}</TableHead>
+              {isStoreShown && <TableHead>{translateMessage("commissions.report.column.store")}</TableHead>}
               <TableHead>{translateMessage("commissions.entries.column.invoice")}</TableHead>
               <TableHead>{translateMessage("commissions.entries.column.type")}</TableHead>
               <TableHead>{translateMessage("commissions.entries.column.rate")}</TableHead>
@@ -41,6 +43,8 @@ export function CommissionDetailReportTable({ report }: { report: CommissionDeta
               <TableRow key={entry.id}>
                 <TableCell>{entry.staffName} ({entry.staffCode})</TableCell>
                 <TableCell dir="ltr">{entry.saleDate}</TableCell>
+                <TableCell dir="ltr">{entry.savedAt}</TableCell>
+                {isStoreShown && <TableCell>{entry.storeName}</TableCell>}
                 <TableCell dir="ltr">{entry.invoiceNumber}</TableCell>
                 <TableCell>{translateMessage(`commissions.entries.type.${entry.entryTypeCode as "EARN" | "REVERSAL"}`)}</TableCell>
                 <TableCell>{describeCommission(translateMessage, entry.calculationTypeCode, entry.rate, entry.fixedAmountPerPiece)}</TableCell>
@@ -54,7 +58,7 @@ export function CommissionDetailReportTable({ report }: { report: CommissionDeta
           </TableBody>
           <TableFooter>
             <TableRow>
-              <TableCell colSpan={5}>
+              <TableCell colSpan={isStoreShown ? 7 : 6}>
                 {translateMessage("commissions.report.totals")} ({translateMessage("commissions.report.entryCount", { count: report.entryCount })})
               </TableCell>
               <TableCell className="text-end" dir="ltr">{money(report.totalBaseAmount)}</TableCell>

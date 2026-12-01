@@ -6,7 +6,7 @@ import { useState } from "react";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
 import { LoadingIndicator } from "@/components/feedback/LoadingIndicator";
-import { DateField, isValidIsoDate } from "@/components/forms/DateField";
+import { DateTimeField, isValidDateTime } from "@/components/forms/DateTimeField";
 import { FormField } from "@/components/forms/FormField";
 import { NativeSelect } from "@/components/forms/NativeSelect";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -21,22 +21,25 @@ import { requireAnyPermission } from "@/lib/permissions/permissionChecks";
 import { PrintButton, PrintedReportHeading } from "../components/PrintControls";
 import { ReportStoreSelect } from "../components/ReportStoreSelect";
 import { formatColumnAmount } from "../logic/balanceFormatting";
-import { todayAsIsoDate } from "../logic/reportDates";
+import { endOfTodayAsDateTime, splitDateTime } from "../logic/reportDates";
 import type { AccountBalanceReportResponse, AccountBalanceTypeOptionResponse } from "../types/accountReportTypes";
 import { BalanceSideCodes } from "../types/voucherTypes";
 
-type BalanceFilters = { asOfDate: string; storeId: string; accountTypeFilter: string; amountTypeFilter: string };
+type BalanceFilters = { asOfDate: string; asOfTime: string; storeId: string; accountTypeFilter: string; amountTypeFilter: string };
 
 // Account Balance (docx 8.2): the balances of all accounts, or of all vendors or staff, of one type as on a date, in debit and credit
 // columns. "Amount Type" limits the list to debit or credit balances (the new system also offers All). Balances are derived from journal lines.
 export function AccountBalancePage() {
   const { translateMessage } = useTranslation();
-  const typeOptions = useApiQuery<AccountBalanceTypeOptionResponse[]>(ApiEndpoints.accountReports.balanceTypes);
-  const [asOfDate, setAsOfDate] = useState(todayAsIsoDate);
+  const [asOf, setAsOf] = useState(endOfTodayAsDateTime);
   const [storeId, setStoreId] = useState("");
+  // The types offered are those of the chosen store.
+  const typeOptions = useApiQuery<AccountBalanceTypeOptionResponse[]>(ApiEndpoints.accountReports.balanceTypes, { query: { storeId } });
   const [chosenTypeFilter, setChosenTypeFilter] = useState("");
   const [amountTypeFilter, setAmountTypeFilter] = useState<string>(BalanceSideCodes.all);
   const [submitted, setSubmitted] = useState<BalanceFilters | null>(null);
+  // The words of the type that was shown, kept for the printed heading: the list changes with the store.
+  const [typeTitle, setTypeTitle] = useState("");
   const [message, setMessage] = useErrorMessage();
 
   const accountTypeFilter = chosenTypeFilter || typeOptions.data?.[0]?.filterCode || "";
@@ -45,24 +48,31 @@ export function AccountBalancePage() {
     enabled: submitted !== null,
   });
 
+  // The types depend on the store, so the choice does not survive a change of store.
+  function chooseStore(chosenStoreId: string) {
+    setStoreId(chosenStoreId);
+    setChosenTypeFilter("");
+  }
+
   function handleSubmit() {
     setMessage(undefined);
-    if (!isValidIsoDate(asOfDate)) {
+    if (!isValidDateTime(asOf)) {
       setMessage(translateMessage("fields.invalidDate"));
       return false;
     }
     if (accountTypeFilter === "") return false;
-    setSubmitted({ asOfDate, storeId, accountTypeFilter, amountTypeFilter });
+    setTypeTitle(typeOptions.data?.find((option) => option.filterCode === accountTypeFilter)?.title ?? "");
+    setSubmitted({ asOfDate: splitDateTime(asOf).date, asOfTime: splitDateTime(asOf).time, storeId, accountTypeFilter, amountTypeFilter });
   }
 
-  const typeTitle = typeOptions.data?.find((option) => option.filterCode === submitted?.accountTypeFilter)?.title ?? "";
+  const isStoreShown = submitted?.storeId === "";
   return (
     <div className="space-y-6">
       <PageHeader title={translateMessage("accounting.reports.balance.title")} subtitle={translateMessage("accounting.reports.balance.subtitle")} />
       <FilterToolbar isNothingShownYet={submitted === null} submitLabel={translateMessage("accounting.common.showReport")} onSubmit={handleSubmit}>
         <div className="grid items-end gap-4 sm:grid-cols-2">
-          <DateField label={translateMessage("accounting.reports.balance.asOf")} name="balance-as-of" value={asOfDate} onValueChange={setAsOfDate} isRequired />
-          <ReportStoreSelect name="balance-store" storeId={storeId} onStoreIdChange={setStoreId} />
+          <ReportStoreSelect name="balance-store" storeId={storeId} onStoreIdChange={chooseStore} />
+          <DateTimeField label={translateMessage("accounting.reports.balance.asOf")} name="balance-as-of" value={asOf} onValueChange={setAsOf} isRequired />
           <FormField label={translateMessage("accounting.reports.balance.accountType")} name="balance-account-type">
             {(controlProps) => (
               <NativeSelect {...controlProps} value={accountTypeFilter} onChange={(event) => setChosenTypeFilter(event.target.value)}>
@@ -96,7 +106,7 @@ export function AccountBalancePage() {
               <PrintButton />
             </PermissionGate>
           </div>
-          <PrintedReportHeading title={`${translateMessage("accounting.reports.balance.printTitle", { date: report.data.asOfDate })} (${typeTitle})`} />
+          <PrintedReportHeading title={`${translateMessage("accounting.reports.balance.printTitle", { date: `${report.data.asOfDate} ${submitted?.asOfTime ?? ""}` })} (${typeTitle})`} />
           {report.data.rows.length === 0 ? (
             <EmptyState title={translateMessage("accounting.common.noRows")} text={translateMessage("accounting.common.noRowsText")} />
           ) : (
@@ -107,16 +117,18 @@ export function AccountBalancePage() {
                     <TableHead>{translateMessage("accounting.reports.balance.column.code")}</TableHead>
                     <TableHead>{translateMessage("accounting.reports.balance.column.title")}</TableHead>
                     <TableHead>{translateMessage("accounting.reports.balance.column.type")}</TableHead>
+                    {isStoreShown && <TableHead>{translateMessage("accounting.reports.column.store")}</TableHead>}
                     <TableHead className="text-end">{translateMessage("accounting.reports.balance.column.debit")}</TableHead>
                     <TableHead className="text-end">{translateMessage("accounting.reports.balance.column.credit")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {report.data.rows.map((row) => (
-                    <TableRow key={row.accountId ?? row.customerId ?? row.vendorId ?? row.staffId ?? row.code}>
+                    <TableRow key={`${row.accountId ?? row.customerId ?? row.vendorId ?? row.staffId ?? row.code}-${row.storeId}`}>
                       <TableCell dir="ltr">{row.code}</TableCell>
                       <TableCell>{row.title}</TableCell>
                       <TableCell>{row.typeTitle}</TableCell>
+                      {isStoreShown && <TableCell>{row.storeName}</TableCell>}
                       <TableCell className="text-end">{formatColumnAmount(row.debitAmount)}</TableCell>
                       <TableCell className="text-end">{formatColumnAmount(row.creditAmount)}</TableCell>
                     </TableRow>
@@ -124,7 +136,7 @@ export function AccountBalancePage() {
                 </TableBody>
                 <TableFooter>
                   <TableRow>
-                    <TableCell colSpan={3}>{translateMessage("accounting.common.totals")}</TableCell>
+                    <TableCell colSpan={isStoreShown ? 4 : 3}>{translateMessage("accounting.common.totals")}</TableCell>
                     <TableCell className="text-end" data-testid="balance-total-debit">{formatColumnAmount(report.data.totalDebitAmount)}</TableCell>
                     <TableCell className="text-end" data-testid="balance-total-credit">{formatColumnAmount(report.data.totalCreditAmount)}</TableCell>
                   </TableRow>

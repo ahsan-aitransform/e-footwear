@@ -11,9 +11,9 @@ import type { CommissionSummaryReportResponse } from "../types/commissionTypes";
 
 const money = (amount: number) => formatWholeRupees(amount, { withSymbol: false });
 
-// One row per staff member with what they earned, what returns took back and where the net stands. The totals row sums every matching person, not only the rows
+// One row per staff member and store with what they earned, what returns took back and where the net stands. The totals row sums every matching person, not only the rows
 // shown, so a report cut at the row limit still has the right totals.
-export function CommissionSummaryReportTable({ report }: { report: CommissionSummaryReportResponse }) {
+export function CommissionSummaryReportTable({ report, isStoreShown }: { report: CommissionSummaryReportResponse; isStoreShown: boolean }) {
   const { translateMessage } = useTranslation();
   if (report.rows.length === 0) {
     return <EmptyState title={translateMessage("commissions.report.noRows")} text={translateMessage("commissions.report.noRowsText")} />;
@@ -27,6 +27,7 @@ export function CommissionSummaryReportTable({ report }: { report: CommissionSum
             <TableRow>
               <TableHead>{translateMessage("commissions.report.column.code")}</TableHead>
               <TableHead>{translateMessage("commissions.report.column.name")}</TableHead>
+              {isStoreShown && <TableHead>{translateMessage("commissions.report.column.store")}</TableHead>}
               <TableHead className="text-end">{translateMessage("commissions.report.column.base")}</TableHead>
               <TableHead className="text-end">{translateMessage("commissions.report.column.earned")}</TableHead>
               <TableHead className="text-end">{translateMessage("commissions.report.column.reversed")}</TableHead>
@@ -38,9 +39,10 @@ export function CommissionSummaryReportTable({ report }: { report: CommissionSum
           </TableHeader>
           <TableBody>
             {report.rows.map((row) => (
-              <TableRow key={row.staffId}>
+              <TableRow key={`${row.staffId}-${row.storeId}`}>
                 <TableCell dir="ltr">{row.staffCode}</TableCell>
                 <TableCell>{row.staffName}</TableCell>
+                {isStoreShown && <TableCell>{row.storeName}</TableCell>}
                 <TableCell className="text-end" dir="ltr">{money(row.baseAmount)}</TableCell>
                 <TableCell className="text-end" dir="ltr">{money(row.earnedAmount)}</TableCell>
                 <TableCell className="text-end" dir="ltr">{money(row.reversedAmount)}</TableCell>
@@ -53,7 +55,7 @@ export function CommissionSummaryReportTable({ report }: { report: CommissionSum
           </TableBody>
           <TableFooter>
             <TableRow>
-              <TableCell colSpan={2}>
+              <TableCell colSpan={isStoreShown ? 3 : 2}>
                 {translateMessage("commissions.report.totals")} ({translateMessage("commissions.report.staffCount", { count: report.staffCount })})
               </TableCell>
               <TableCell className="text-end" dir="ltr">{money(report.totalBaseAmount)}</TableCell>

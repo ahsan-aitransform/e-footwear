@@ -27,7 +27,7 @@ export function StockAdjustmentReportPage() {
   const { hasPermission } = usePermissions();
   const [filters, setFilters] = useState<InventoryReportFilters>();
   const report = useApiQuery<StockAdjustmentReportResponse>(ApiEndpoints.inventory.reports.stockAdjustments, {
-    query: { storeId: filters?.storeId || undefined, fromDate: filters?.fromDate, toDate: filters?.toDate },
+    query: { storeId: filters?.storeId || undefined, fromDate: filters?.fromDate, fromTime: filters?.fromTime, toDate: filters?.toDate, toTime: filters?.toTime },
     enabled: filters !== undefined,
   });
   const data = report.data;
@@ -37,6 +37,7 @@ export function StockAdjustmentReportPage() {
       { key: "store", header: translateMessage("inventory.common.store"), render: (row) => row.storeName },
       { key: "number", header: translateMessage("inventory.detail.number"), alignment: "end", render: (row) => row.documentNumber },
       { key: "date", header: translateMessage("inventory.common.date"), render: (row) => row.adjustmentDate },
+      { key: "savedAt", header: translateMessage("inventory.column.savedAt"), render: (row) => <span dir="ltr">{row.savedAt}</span> },
       { key: "kind", header: translateMessage("inventory.detail.kind"), isSecondary: true, render: (row) => translateMessage(kindMessageKey(row.kindCode)) },
       { key: "barcode", header: translateMessage("inventory.column.barcode"), render: (row) => <span dir="ltr">{row.barcode}</span> },
       { key: "product", header: translateMessage("inventory.column.product"), render: (row) => row.productName },
@@ -61,8 +62,8 @@ export function StockAdjustmentReportPage() {
                 <ExportCsvButton
                   fileName="stock-adjustment-report.csv"
                   loadTable={async () => ({
-                    headers: ["Store", "Number", "Date", "Barcode", "Product", "Size", "Added", "Removed", "Value"],
-                    rows: data.rows.map((row) => [row.storeName, row.documentNumber, row.adjustmentDate, row.barcode, row.productName, row.sizeCode, row.addedQuantity, row.removedQuantity, row.valueAmount]),
+                    headers: ["Store", "Number", "Date", "Saved on", "Barcode", "Product", "Size", "Added", "Removed", "Value"],
+                    rows: data.rows.map((row) => [row.storeName, row.documentNumber, row.adjustmentDate, row.savedAt, row.barcode, row.productName, row.sizeCode, row.addedQuantity, row.removedQuantity, row.valueAmount]),
                   })}
                 />
               )}
