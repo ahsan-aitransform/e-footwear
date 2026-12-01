@@ -10,13 +10,15 @@ export async function fetchAllPagesOfList<TRow>(
   filters: QueryStringParameters,
 ): Promise<{ ok: true; rows: TRow[] } | { ok: false; problem: ApiProblem }> {
   const rows: TRow[] = [];
-  for (let page = 1; ; page += 1) {
+  let cursor: string | undefined;
+  do {
     const result = await apiRequest<ApiPagedResponse<TRow>>(path, {
-      query: { ...filters, [QueryStringParameterNames.page]: page, [QueryStringParameterNames.pageSize]: MAXIMUM_PAGE_SIZE },
+      query: { ...filters, [QueryStringParameterNames.cursor]: cursor, [QueryStringParameterNames.pageSize]: MAXIMUM_PAGE_SIZE },
     });
     if (!result.ok) return { ok: false, problem: result.problem };
     const paged = normalisePagedResponse(result.data);
     rows.push(...(paged?.items ?? []));
-    if (!paged || rows.length >= paged.totalCount || paged.items.length === 0) return { ok: true, rows };
-  }
+    cursor = paged?.nextCursor ?? undefined;
+  } while (cursor !== undefined);
+  return { ok: true, rows };
 }

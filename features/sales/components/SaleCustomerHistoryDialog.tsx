@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { InlineNotice } from "@/components/feedback/InlineNotice";
 import { LoadingIndicator } from "@/components/feedback/LoadingIndicator";
 import { ToneBadge } from "@/components/feedback/ToneBadge";
@@ -8,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useApiQuery } from "@/lib/api/hooks/useApiQuery";
+import { useCursorPages } from "@/lib/api/hooks/useCursorPages";
+import { QueryStringParameterNames } from "@/lib/constants/paginationDefaults";
 import { ToneNames } from "@/lib/design/semanticTones";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { formatWholeRupees } from "@/lib/money/wholeRupeeAmount";
@@ -19,8 +20,10 @@ const HISTORY_PAGE_SIZE = 10;
 // What the chosen customer bought before: every posted invoice with its items, newest first. Mount it only while it is open.
 export function SaleCustomerHistoryDialog({ path, customerName, onClose }: { path: string; customerName: string; onClose: () => void }) {
   const { translateMessage } = useTranslation();
-  const [pageNumber, setPageNumber] = useState(1);
-  const history = useApiQuery<PaginatedResponse<SaleCustomerPurchaseResponse>>(path, { query: { pageNumber, pageSize: HISTORY_PAGE_SIZE } });
+  const pages = useCursorPages(path);
+  const history = useApiQuery<PaginatedResponse<SaleCustomerPurchaseResponse>>(path, {
+    query: { [QueryStringParameterNames.cursor]: pages.cursor, [QueryStringParameterNames.pageSize]: HISTORY_PAGE_SIZE },
+  });
   const totalPages = history.data ? Math.max(1, Math.ceil(history.data.totalCount / HISTORY_PAGE_SIZE)) : 1;
 
   return (
@@ -69,13 +72,13 @@ export function SaleCustomerHistoryDialog({ path, customerName, onClose }: { pat
             </p>
           </section>
         ))}
-        {totalPages > 1 && (
+        {(totalPages > 1 || pages.pageNumber > 1) && (
           <div className="flex items-center justify-end gap-2">
-            <Button type="button" variant="outline" size="sm" disabled={pageNumber <= 1} onClick={() => setPageNumber(pageNumber - 1)}>
+            <Button type="button" variant="outline" size="sm" disabled={pages.pageNumber <= 1} onClick={pages.goToPreviousPage}>
               {translateMessage("sales.history.previousPage")}
             </Button>
-            <span dir="ltr">{pageNumber} / {totalPages}</span>
-            <Button type="button" variant="outline" size="sm" disabled={pageNumber >= totalPages} onClick={() => setPageNumber(pageNumber + 1)}>
+            <span dir="ltr">{pages.pageNumber} / {Math.max(pages.pageNumber, totalPages)}</span>
+            <Button type="button" variant="outline" size="sm" disabled={!history.data?.nextCursor} onClick={() => { const next = history.data?.nextCursor; if (next) pages.goToNextPage(next); }}>
               {translateMessage("sales.history.nextPage")}
             </Button>
           </div>

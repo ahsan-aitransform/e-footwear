@@ -15,6 +15,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useApiQuery } from "@/lib/api/hooks/useApiQuery";
+import { useCursorPages } from "@/lib/api/hooks/useCursorPages";
+import { QueryStringParameterNames } from "@/lib/constants/paginationDefaults";
 import { useSuggestionSearch } from "@/lib/api/hooks/useSuggestionSearch";
 import { SUGGESTION_MINIMUM_LENGTH } from "@/lib/constants/paginationDefaults";
 import type { MessageKey } from "@/lib/i18n/messageKeys";
@@ -46,15 +48,15 @@ export function ContactAccountDetailPage({ config }: { config: ContactScreenConf
   });
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
-  const [pageNumber, setPageNumber] = useState(1);
   // The ledger shows what was last searched; a link to one contact opens it straight away.
   const [searched, setSearched] = useState({ contactId, fromDate, toDate });
+  const pages = useCursorPages(JSON.stringify(searched));
 
   const candidates = useApiQuery<ContactLookupItemResponse[]>(config.endpoints.lookup, { query: { searchText: search.searchText }, enabled: search.isReady });
   const found = search.isReady ? (candidates.data ?? []) : [];
   const choices = chosenContact && !found.some((candidate) => candidate.id === chosenContact.id) ? [chosenContact, ...found] : found;
   const ledger = useApiQuery<ContactLedgerResponse>(config.endpoints.ledger ?? null, {
-    query: { [config.ledgerContactQueryName]: searched.contactId, from: searched.fromDate || undefined, to: searched.toDate || undefined, pageNumber, pageSize: LEDGER_PAGE_SIZE },
+    query: { [config.ledgerContactQueryName]: searched.contactId, from: searched.fromDate || undefined, to: searched.toDate || undefined, [QueryStringParameterNames.cursor]: pages.cursor, [QueryStringParameterNames.pageSize]: LEDGER_PAGE_SIZE },
     enabled: searched.contactId !== "",
   });
   const words = { receivable: text("balance.receivable"), payable: text("balance.payable") };
@@ -77,7 +79,7 @@ export function ContactAccountDetailPage({ config }: { config: ContactScreenConf
       <FilterToolbar
         onSubmit={() => {
           setSearched({ contactId, fromDate, toDate });
-          setPageNumber(1);
+          pages.goToFirstPage();
           if (searched.contactId !== "") ledger.refetch();
         }}
       >
@@ -150,11 +152,11 @@ export function ContactAccountDetailPage({ config }: { config: ContactScreenConf
           </Table>
           {totalPages > 1 && (
             <div className="flex items-center justify-end gap-2 p-3 print:hidden">
-              <Button type="button" variant="outline" size="sm" disabled={pageNumber <= 1} onClick={() => setPageNumber(pageNumber - 1)}>
+              <Button type="button" variant="outline" size="sm" disabled={pages.pageNumber <= 1} onClick={pages.goToPreviousPage}>
                 {text("ledger.previousPage")}
               </Button>
-              <span className="text-sm">{pageNumber} / {totalPages}</span>
-              <Button type="button" variant="outline" size="sm" disabled={pageNumber >= totalPages} onClick={() => setPageNumber(pageNumber + 1)}>
+              <span className="text-sm">{pages.pageNumber} / {Math.max(pages.pageNumber, totalPages)}</span>
+              <Button type="button" variant="outline" size="sm" disabled={!ledger.data.lines.nextCursor} onClick={() => { const next = ledger.data?.lines.nextCursor; if (next) pages.goToNextPage(next); }}>
                 {text("ledger.nextPage")}
               </Button>
             </div>

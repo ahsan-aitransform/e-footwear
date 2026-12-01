@@ -5,9 +5,10 @@ import { InlineNotice } from "@/components/feedback/InlineNotice";
 import { SearchButton } from "@/components/forms/SearchButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useCursorPages } from "@/lib/api/hooks/useCursorPages";
 import { usePaginatedQuery } from "@/lib/api/hooks/usePaginatedQuery";
 import type { QueryStringParameters } from "@/lib/api/queryString";
-import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from "@/lib/constants/paginationDefaults";
+import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from "@/lib/constants/paginationDefaults";
 import { ToneNames } from "@/lib/design/semanticTones";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import type { PageRequest, SortState } from "@/lib/types/pagination";
@@ -16,7 +17,7 @@ import { FilterDialog } from "./FilterDialog";
 import type { DataGridColumn } from "./dataGridTypes";
 
 export type ServerPaginatedDataGridProps<TRow> = {
-  // The list endpoint, for example ApiEndpoints.users.list. It must answer { items, page, pageSize, totalCount }.
+  // The list endpoint, for example ApiEndpoints.users.list. It must answer { items, pageSize, totalCount, nextCursor }.
   path: string;
   columns: readonly DataGridColumn<TRow>[];
   getRowKey: (row: TRow) => string;
@@ -56,7 +57,7 @@ export type ServerPaginatedDataGridProps<TRow> = {
 };
 
 // A list screen in one component: search box, Search button, sortable columns, server paging, totals row, selection, double-click to
-// open, loading/empty/error states, and the saved copy when offline. The server does the sorting, searching and paging.
+// open, loading/empty/error states, and the saved copy when offline. The server does the sorting, searching and paging (cursor paging: Previous and Next, one page at a time).
 // Typing in the search box or choosing a filter asks nothing of the server until Search (or Enter) is pressed, which also asks again when nothing
 // changed; paging and sorting work on what was last searched.
 export function ServerPaginatedDataGrid<TRow>({
@@ -86,7 +87,6 @@ export function ServerPaginatedDataGrid<TRow>({
   offlineCacheName,
 }: ServerPaginatedDataGridProps<TRow>) {
   const { translateMessage } = useTranslation();
-  const [page, setPage] = useState(DEFAULT_PAGE_NUMBER);
   const [pageSize, setPageSize] = useState(initialPageSize);
   const [sort, setSort] = useState<SortState | undefined>(defaultSort);
   const [searchText, setSearchText] = useState("");
@@ -94,18 +94,19 @@ export function ServerPaginatedDataGrid<TRow>({
   const [appliedFilters, setAppliedFilters] = useState(filters);
   const [selectedRowKeys, setSelectedRowKeys] = useState<ReadonlySet<string>>(new Set());
 
-  // A new fixed filter starts at page 1; a refresh clears the ticked rows (adjusting state while rendering, not in an effect).
-  const fixedFiltersKey = JSON.stringify(fixedFilters ?? {});
-  const [seen, setSeen] = useState({ fixedFiltersKey, refreshKey });
-  if (seen.fixedFiltersKey !== fixedFiltersKey || seen.refreshKey !== refreshKey) {
-    if (seen.fixedFiltersKey !== fixedFiltersKey) setPage(DEFAULT_PAGE_NUMBER);
-    if (seen.refreshKey !== refreshKey) setSelectedRowKeys(new Set());
-    setSeen({ fixedFiltersKey, refreshKey });
+  // A refresh clears the ticked rows (adjusting state while rendering, not in an effect).
+  const [seenRefreshKey, setSeenRefreshKey] = useState(refreshKey);
+  if (seenRefreshKey !== refreshKey) {
+    setSelectedRowKeys(new Set());
+    setSeenRefreshKey(refreshKey);
   }
 
+  // Another search, filter, order or page size is another list, which starts at its first page. A refresh stays on the page.
+  const pages = useCursorPages(JSON.stringify({ path, appliedSearch, appliedFilters, fixedFilters, sort, pageSize }));
+  const { cursor } = pages;
   const pageRequest = useMemo<PageRequest>(
-    () => ({ page, pageSize, sort, search: appliedSearch }),
-    [page, pageSize, sort, appliedSearch],
+    () => ({ cursor, pageSize, sort, search: appliedSearch }),
+    [cursor, pageSize, sort, appliedSearch],
   );
 
   const requestFilters = useMemo<QueryStringParameters>(
@@ -113,12 +114,14 @@ export function ServerPaginatedDataGrid<TRow>({
     [appliedFilters, fixedFilters, refreshKey],
   );
   const state = usePaginatedQuery<TRow>(path, { pageRequest, filters: requestFilters, offlineCacheName });
+  // The rows of this page are gone (deleted or changed meanwhile): show the page before it.
+  if (pages.pageNumber > 1 && state.status === "success" && state.items.length === 0) pages.goToPreviousPage();
 
   function applySearch() {
     if (isSearchDisabled) return false;
     setAppliedSearch(searchText);
     setAppliedFilters(filters);
-    setPage(DEFAULT_PAGE_NUMBER);
+    pages.goToFirstPage();
     setSelectedRowKeys(new Set());
     onSelectedRowKeysChange?.(new Set());
     onSearch?.();
@@ -197,10 +200,7 @@ export function ServerPaginatedDataGrid<TRow>({
         getRowKey={getRowKey}
         caption={caption}
         sort={sort}
-        onSortChange={(nextSort) => {
-          setSort(nextSort);
-          setPage(DEFAULT_PAGE_NUMBER);
-        }}
+        onSortChange={setSort}
         isLoading={state.status === "loading"}
         errorMessage={state.status === "error" ? (state.problem?.message ?? translateMessage("dataGrid.loadFailed")) : undefined}
         emptyTitle={hasSearch ? translateMessage("dataGrid.noRowsMatchingSearch") : emptyTitle}
@@ -220,10 +220,7 @@ export function ServerPaginatedDataGrid<TRow>({
             <span>{translateMessage("dataGrid.rowsPerPage")}</span>
             <select
               value={pageSize}
-              onChange={(event) => {
-                setPageSize(Number(event.target.value));
-                setPage(DEFAULT_PAGE_NUMBER);
-              }}
+              onChange={(event) => setPageSize(Number(event.target.value))}
               className="h-8 rounded-lg border border-input bg-transparent px-2 text-sm"
             >
               {PAGE_SIZE_OPTIONS.map((option) => (
@@ -237,18 +234,19 @@ export function ServerPaginatedDataGrid<TRow>({
             type="button"
             variant="outline"
             size="sm"
-            disabled={page <= DEFAULT_PAGE_NUMBER}
-            onClick={() => setPage((current) => Math.max(DEFAULT_PAGE_NUMBER, current - 1))}
+            disabled={pages.pageNumber <= 1}
+            onClick={pages.goToPreviousPage}
           >
             {translateMessage("dataGrid.previousPage")}
           </Button>
-          <span>{translateMessage("dataGrid.pageStatus", { page, pageCount: state.pageCount })}</span>
+          <span>{translateMessage("dataGrid.pageStatus", { page: pages.pageNumber, pageCount: Math.max(pages.pageNumber, state.pageCount) })}</span>
           <Button
             type="button"
             variant="outline"
             size="sm"
-            disabled={page >= state.pageCount}
-            onClick={() => setPage((current) => Math.min(state.pageCount, current + 1))}
+            // A saved copy shown offline cannot lead to a further page.
+            disabled={!state.nextCursor || state.source === "cache"}
+            onClick={() => state.nextCursor && pages.goToNextPage(state.nextCursor)}
           >
             {translateMessage("dataGrid.nextPage")}
           </Button>

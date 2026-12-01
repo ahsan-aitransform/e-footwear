@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import { DataGridTable } from "@/components/data/DataGridTable";
 import type { DataGridColumn } from "@/components/data/dataGridTypes";
 import { Button } from "@/components/ui/button";
-import { DEFAULT_PAGE_NUMBER, DEFAULT_PAGE_SIZE } from "@/lib/constants/paginationDefaults";
+import { useCursorPages } from "@/lib/api/hooks/useCursorPages";
+import { DEFAULT_PAGE_SIZE } from "@/lib/constants/paginationDefaults";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { usePostPreviewPage } from "../hooks/usePostPreviewPage";
 
@@ -34,16 +34,9 @@ export function PostPreviewGrid<TRow>({
   refreshKey?: number;
 }) {
   const { translateMessage } = useTranslation();
-  const [page, setPage] = useState(DEFAULT_PAGE_NUMBER);
-  const [filterKey, setFilterKey] = useState<string | null>(null);
-  const currentFilterKey = body === null ? null : JSON.stringify({ body, refreshKey });
-  // A new filter goes back to page 1 (adjusting state while rendering, not in an effect).
-  if (currentFilterKey !== filterKey) {
-    setFilterKey(currentFilterKey);
-    setPage(DEFAULT_PAGE_NUMBER);
-  }
-
-  const state = usePostPreviewPage<TRow>(path, body === null ? null : { ...body }, page, DEFAULT_PAGE_SIZE);
+  // A new filter, or a change that was applied, goes back to the first page.
+  const pages = useCursorPages(JSON.stringify({ path, body, refreshKey }));
+  const state = usePostPreviewPage<TRow>(path, body === null ? null : { ...body }, pages.cursor, DEFAULT_PAGE_SIZE);
   const pageCount = Math.max(1, Math.ceil(state.totalCount / DEFAULT_PAGE_SIZE));
 
   if (body === null) return <p className="px-5 py-6 text-sm text-muted-foreground sm:px-6">{idleText}</p>;
@@ -64,11 +57,11 @@ export function PostPreviewGrid<TRow>({
       <div className="flex flex-wrap items-center justify-between gap-3 border-t px-5 py-3 text-sm text-muted-foreground sm:px-6">
         <span>{translateMessage("dataGrid.totalCount", { count: state.totalCount })}</span>
         <div className="flex items-center gap-2">
-          <Button type="button" variant="outline" size="sm" disabled={page <= DEFAULT_PAGE_NUMBER} onClick={() => setPage((current) => Math.max(DEFAULT_PAGE_NUMBER, current - 1))}>
+          <Button type="button" variant="outline" size="sm" disabled={pages.pageNumber <= 1} onClick={pages.goToPreviousPage}>
             {translateMessage("dataGrid.previousPage")}
           </Button>
-          <span>{translateMessage("dataGrid.pageStatus", { page, pageCount })}</span>
-          <Button type="button" variant="outline" size="sm" disabled={page >= pageCount} onClick={() => setPage((current) => Math.min(pageCount, current + 1))}>
+          <span>{translateMessage("dataGrid.pageStatus", { page: pages.pageNumber, pageCount: Math.max(pages.pageNumber, pageCount) })}</span>
+          <Button type="button" variant="outline" size="sm" disabled={!state.nextCursor} onClick={() => state.nextCursor && pages.goToNextPage(state.nextCursor)}>
             {translateMessage("dataGrid.nextPage")}
           </Button>
         </div>

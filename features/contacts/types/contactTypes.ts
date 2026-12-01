@@ -1,3 +1,4 @@
+import type { PaginatedResponse } from "@/lib/types/pagination";
 // Shapes shared by the customer, vendor and staff APIs (backend EFootwear.BLL/Contacts and the three feature contracts).
 // Money is whole rupees; dates are "YYYY-MM-DD".
 
@@ -77,7 +78,7 @@ export type ContactLedgerLineResponse = {
 
 export type ContactLedgerResponse = {
   openingBalanceAmount: number;
-  lines: { items: ContactLedgerLineResponse[]; page: number; pageSize: number; totalCount: number };
+  lines: PaginatedResponse<ContactLedgerLineResponse>;
   totalDebitAmount: number;
   totalCreditAmount: number;
   closingBalanceAmount: number;

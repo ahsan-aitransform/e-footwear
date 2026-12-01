@@ -125,28 +125,30 @@ describe("useApiQuery", () => {
 });
 
 describe("usePaginatedQuery", () => {
-  it("sends page, pageSize, sort and search with the filters and derives the page count", async () => {
-    const requests = installFetchMock(() => ({ body: { items: [{ id: "1" }], page: 2, pageSize: 10, totalCount: 25 } }));
+  it("sends cursor, pageSize, sort and search with the filters and gives the page count and the next cursor", async () => {
+    const requests = installFetchMock(() => ({ body: { items: [{ id: "1" }], pageSize: 10, totalCount: 25, nextCursor: "third" } }));
     const { result } = renderHook(() =>
       usePaginatedQuery<{ id: string }>("/products", {
-        pageRequest: { page: 2, pageSize: 10, sort: { columnKey: "name", direction: "descending" }, search: "san" },
+        pageRequest: { cursor: "second", pageSize: 10, sort: { columnKey: "name", direction: "descending" }, search: "san" },
         filters: { storeId: "s1" },
       }),
     );
     await waitFor(() => expect(result.current.status).toBe("success"));
-    expect(requests[0].url).toBe("/api/v1/products?storeId=s1&pageNumber=2&pageSize=10&sortField=name&sortDirection=Descending&searchText=san");
+    expect(requests[0].url).toBe("/api/v1/products?storeId=s1&cursor=second&pageSize=10&sortField=name&sortDirection=Descending&searchText=san");
     expect(result.current.items).toEqual([{ id: "1" }]);
     expect(result.current.totalCount).toBe(25);
     expect(result.current.pageCount).toBe(3);
+    expect(result.current.nextCursor).toBe("third");
   });
 
   it("has one page and no items before the first answer", () => {
     installFetchMock(() => new Promise(() => undefined) as never);
     const { result } = renderHook(() =>
-      usePaginatedQuery<{ id: string }>("/products", { pageRequest: { page: 1, pageSize: 25 } }),
+      usePaginatedQuery<{ id: string }>("/products", { pageRequest: { pageSize: 25 } }),
     );
     expect(result.current.items).toEqual([]);
     expect(result.current.pageCount).toBe(1);
+    expect(result.current.nextCursor).toBeNull();
   });
 });
 

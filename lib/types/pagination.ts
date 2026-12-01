@@ -1,4 +1,4 @@
-// Lists are requested with ?page=&pageSize=&sort=&search= and answered with PaginatedResponse.
+// Lists use cursor paging: they are requested with ?cursor=&pageSize=&sort=&search= and answered with PaginatedResponse.
 export type SortDirection = "ascending" | "descending";
 
 export type SortState = {
@@ -7,7 +7,8 @@ export type SortState = {
 };
 
 export type PageRequest = {
-  page: number;
+  // The nextCursor of the page before this one. Left out on the first page.
+  cursor?: string;
   pageSize: number;
   sort?: SortState;
   search?: string;
@@ -15,7 +16,8 @@ export type PageRequest = {
 
 export type PaginatedResponse<TItem> = {
   items: TItem[];
-  page: number;
   pageSize: number;
   totalCount: number;
+  // Asks for the page after this one. Null on the last page.
+  nextCursor: string | null;
 };

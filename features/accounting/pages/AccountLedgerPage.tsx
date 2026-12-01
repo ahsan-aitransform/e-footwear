@@ -17,6 +17,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useApiQuery } from "@/lib/api/hooks/useApiQuery";
+import { useCursorPages } from "@/lib/api/hooks/useCursorPages";
 import { ApiEndpoints } from "@/lib/constants/apiEndpoints";
 import { QueryStringParameterNames } from "@/lib/constants/paginationDefaults";
 import { PermissionCodes } from "@/lib/contracts/permissionCodes";
@@ -49,7 +50,7 @@ export function AccountLedgerPage() {
   const [storeId, setStoreId] = useState("");
   const [includeDescriptions, setIncludeDescriptions] = useState(true);
   const [submitted, setSubmitted] = useState<LedgerFilters | null>(null);
-  const [pageNumber, setPageNumber] = useState(1);
+  const pages = useCursorPages(JSON.stringify(submitted));
   const [message, setMessage] = useErrorMessage();
 
   const accounts = useApiQuery<AccountLookupItemResponse[]>(ApiEndpoints.accountReports.accounts);
@@ -66,7 +67,7 @@ export function AccountLedgerPage() {
           toDate: submitted.toDate,
           storeId: submitted.storeId,
           includeDescriptions: submitted.includeDescriptions,
-          [QueryStringParameterNames.page]: pageNumber,
+          [QueryStringParameterNames.cursor]: pages.cursor,
           [QueryStringParameterNames.pageSize]: LEDGER_PAGE_SIZE,
         }
       : {},
@@ -87,7 +88,7 @@ export function AccountLedgerPage() {
       setMessage(translateMessage("accounting.reports.error.chooseAccount"));
       return false;
     }
-    setPageNumber(1);
+    pages.goToFirstPage();
     setSubmitted({
       accountId: chosenAccountId,
       fromDate,
@@ -193,11 +194,11 @@ export function AccountLedgerPage() {
               </Table>
               {totalPages > 1 && (
                 <div className="flex items-center justify-end gap-2 p-3 print:hidden">
-                  <Button type="button" variant="outline" size="sm" disabled={pageNumber <= 1} onClick={() => setPageNumber(pageNumber - 1)}>
+                  <Button type="button" variant="outline" size="sm" disabled={pages.pageNumber <= 1} onClick={pages.goToPreviousPage}>
                     {translateMessage("accounting.common.previousPage")}
                   </Button>
-                  <span className="text-sm">{translateMessage("accounting.common.pageOf", { page: pageNumber, total: totalPages })}</span>
-                  <Button type="button" variant="outline" size="sm" disabled={pageNumber >= totalPages} onClick={() => setPageNumber(pageNumber + 1)}>
+                  <span className="text-sm">{translateMessage("accounting.common.pageOf", { page: pages.pageNumber, total: Math.max(pages.pageNumber, totalPages) })}</span>
+                  <Button type="button" variant="outline" size="sm" disabled={!ledger.data.lines.nextCursor} onClick={() => { const next = ledger.data?.lines.nextCursor; if (next) pages.goToNextPage(next); }}>
                     {translateMessage("accounting.common.nextPage")}
                   </Button>
                 </div>

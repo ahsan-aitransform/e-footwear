@@ -181,11 +181,11 @@ describe("query string helpers", () => {
     expect(formatSortParameters(undefined)).toEqual({});
   });
 
-  it("turns a page request into the parameter names the API binds (pageNumber, pageSize, sortField, sortDirection, searchText)", () => {
+  it("turns a page request into the parameter names the API binds (cursor, pageSize, sortField, sortDirection, searchText)", () => {
     expect(
-      buildQueryString(pageRequestToQueryParameters({ page: 2, pageSize: 10, sort: { columnKey: "name", direction: "descending" }, search: "  bata " })),
-    ).toBe("?pageNumber=2&pageSize=10&sortField=name&sortDirection=Descending&searchText=bata");
-    expect(buildQueryString(pageRequestToQueryParameters({ page: 1, pageSize: 25 }))).toBe("?pageNumber=1&pageSize=25");
+      buildQueryString(pageRequestToQueryParameters({ cursor: "second", pageSize: 10, sort: { columnKey: "name", direction: "descending" }, search: "  bata " })),
+    ).toBe("?cursor=second&pageSize=10&sortField=name&sortDirection=Descending&searchText=bata");
+    expect(buildQueryString(pageRequestToQueryParameters({ pageSize: 25 }))).toBe("?pageSize=25");
   });
 });
 

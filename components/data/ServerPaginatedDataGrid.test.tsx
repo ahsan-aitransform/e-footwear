@@ -7,7 +7,7 @@ import { ServerPaginatedDataGrid } from "./ServerPaginatedDataGrid";
 
 type Row = { id: string; name: string };
 
-const page = { items: [{ id: "1", name: "Sandal" }], page: 1, pageSize: 25, totalCount: 1 };
+const page = { items: [{ id: "1", name: "Sandal" }], pageSize: 25, totalCount: 1, nextCursor: null };
 
 function grid(statusCode: string, onSearch?: () => void) {
   return (
@@ -68,5 +68,71 @@ describe("ServerPaginatedDataGrid searching", () => {
     await waitFor(() => expect(listUrls()).toHaveLength(2));
     await user.click(screen.getByRole("button", { name: "Search" }));
     await waitFor(() => expect(listUrls()).toHaveLength(3));
+  });
+});
+
+describe("ServerPaginatedDataGrid paging", () => {
+  // Three pages of one row each; the cursor in the request says which one is wanted.
+  const answers: Record<string, { name: string; nextCursor: string | null }> = {
+    "": { name: "Sandal", nextCursor: "second" },
+    second: { name: "Loafer", nextCursor: "third" },
+    third: { name: "Sneaker", nextCursor: null },
+  };
+  const answer = (url: string) => {
+    const found = answers[new URL(url, "http://localhost").searchParams.get("cursor") ?? ""];
+    return { items: [{ id: found.name, name: found.name }], pageSize: 25, totalCount: 51, nextCursor: found.nextCursor };
+  };
+
+  async function openThreePages() {
+    const session = buildCompanyUserSession();
+    await seedVerifiedSession(session, () => installFetchMock((request) => (request.url.endsWith("/auth/me") ? { body: session } : { body: answer(request.url) })));
+    const requests: RecordedRequest[] = installFetchMock((request) => ({ body: answer(request.url) }));
+    const view = render(grid("ACTIVE"));
+    await screen.findByText("Sandal");
+    const lastListUrl = () => requests.filter((request) => request.url.includes("/things")).at(-1)?.url ?? "";
+    return { view, requests, lastListUrl };
+  }
+
+  const button = (name: string) => screen.getByRole("button", { name });
+
+  it("goes forward with the cursor of each page and back with the cursors passed on the way", async () => {
+    const user = userEvent.setup();
+    const { lastListUrl } = await openThreePages();
+    expect(lastListUrl()).not.toContain("cursor=");
+    expect(button("Previous page")).toBeDisabled();
+    expect(screen.getByText("Page 1 of 3")).toBeInTheDocument();
+
+    await user.click(button("Next page"));
+    await screen.findByText("Loafer");
+    expect(lastListUrl()).toContain("cursor=second");
+
+    await user.click(button("Next page"));
+    await screen.findByText("Sneaker");
+    expect(lastListUrl()).toContain("cursor=third");
+    expect(screen.getByText("Page 3 of 3")).toBeInTheDocument();
+    expect(button("Next page")).toBeDisabled();
+
+    await user.click(button("Previous page"));
+    await screen.findByText("Loafer");
+    expect(lastListUrl()).toContain("cursor=second");
+    await user.click(button("Previous page"));
+    await screen.findByText("Sandal");
+    expect(lastListUrl()).not.toContain("cursor=");
+  });
+
+  it("starts at the first page for another search, never sending the old cursor with it", async () => {
+    const user = userEvent.setup();
+    const { view, requests } = await openThreePages();
+    await user.click(button("Next page"));
+    await screen.findByText("Loafer");
+
+    view.rerender(grid("INACTIVE"));
+    await user.click(button("Search"));
+    await screen.findByText("Sandal");
+
+    const searched = requests.filter((request) => request.url.includes("statusCode=INACTIVE"));
+    expect(searched.length).toBeGreaterThan(0);
+    expect(searched.every((request) => !request.url.includes("cursor="))).toBe(true);
+    expect(screen.getByText("Page 1 of 3")).toBeInTheDocument();
   });
 });

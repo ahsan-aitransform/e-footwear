@@ -18,6 +18,8 @@ export type PaginatedQueryState<TItem> = Omit<ApiQueryState<PaginatedResponse<TI
   items: TItem[];
   totalCount: number;
   pageCount: number;
+  // The cursor of the next page. Null on the last page and while the page is loading.
+  nextCursor: string | null;
 };
 
 export function usePaginatedQuery<TItem>(path: string | null, options: PaginatedQueryOptions): PaginatedQueryState<TItem> {
@@ -38,5 +40,6 @@ export function usePaginatedQuery<TItem>(path: string | null, options: Paginated
     items: data?.items ?? [],
     totalCount,
     pageCount: Math.max(1, Math.ceil(totalCount / Math.max(1, pageSize))),
+    nextCursor: data?.nextCursor ?? null,
   };
 }

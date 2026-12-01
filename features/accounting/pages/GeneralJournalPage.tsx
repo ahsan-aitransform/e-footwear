@@ -15,6 +15,7 @@ import { PermissionGate } from "@/components/permissions/PermissionGate";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useApiQuery } from "@/lib/api/hooks/useApiQuery";
+import { useCursorPages } from "@/lib/api/hooks/useCursorPages";
 import { ApiEndpoints } from "@/lib/constants/apiEndpoints";
 import { QueryStringParameterNames } from "@/lib/constants/paginationDefaults";
 import { PermissionCodes } from "@/lib/contracts/permissionCodes";
@@ -41,12 +42,12 @@ export function GeneralJournalPage() {
   const [filters, setFilters] = useState<JournalFilters>({ fromDate: firstDayOfCurrentMonthAsIsoDate(), toDate: todayAsIsoDate(), storeId: "", typeCode: "" });
   const [isDetailed, setIsDetailed] = useState(true);
   const [submitted, setSubmitted] = useState<JournalFilters | null>(null);
-  const [pageNumber, setPageNumber] = useState(1);
+  const pages = useCursorPages(JSON.stringify(submitted));
   const [message, setMessage] = useErrorMessage();
 
   const journal = useApiQuery<GeneralJournalResponse>(ApiEndpoints.accountReports.generalJournal, {
     query: submitted
-      ? { ...submitted, [QueryStringParameterNames.page]: pageNumber, [QueryStringParameterNames.pageSize]: JOURNAL_PAGE_SIZE }
+      ? { ...submitted, [QueryStringParameterNames.cursor]: pages.cursor, [QueryStringParameterNames.pageSize]: JOURNAL_PAGE_SIZE }
       : {},
     enabled: submitted !== null,
   });
@@ -61,7 +62,7 @@ export function GeneralJournalPage() {
       setMessage(translateMessage("accounting.reports.error.dateOrder"));
       return false;
     }
-    setPageNumber(1);
+    pages.goToFirstPage();
     setSubmitted({ ...filters });
   }
 
@@ -155,11 +156,11 @@ export function GeneralJournalPage() {
               </Table>
               {totalPages > 1 && (
                 <div className="flex items-center justify-end gap-2 p-3 print:hidden">
-                  <Button type="button" variant="outline" size="sm" disabled={pageNumber <= 1} onClick={() => setPageNumber(pageNumber - 1)}>
+                  <Button type="button" variant="outline" size="sm" disabled={pages.pageNumber <= 1} onClick={pages.goToPreviousPage}>
                     {translateMessage("accounting.common.previousPage")}
                   </Button>
-                  <span className="text-sm">{translateMessage("accounting.common.pageOf", { page: pageNumber, total: totalPages })}</span>
-                  <Button type="button" variant="outline" size="sm" disabled={pageNumber >= totalPages} onClick={() => setPageNumber(pageNumber + 1)}>
+                  <span className="text-sm">{translateMessage("accounting.common.pageOf", { page: pages.pageNumber, total: Math.max(pages.pageNumber, totalPages) })}</span>
+                  <Button type="button" variant="outline" size="sm" disabled={!journal.data.lines.nextCursor} onClick={() => { const next = journal.data?.lines.nextCursor; if (next) pages.goToNextPage(next); }}>
                     {translateMessage("accounting.common.nextPage")}
                   </Button>
                 </div>
