@@ -51,27 +51,25 @@ export function StockAdjustmentReportPage() {
   return (
     <div className="space-y-6">
       <PageHeader title={translateMessage("inventory.report.adjustment.title")} subtitle={translateMessage("inventory.report.adjustment.subtitle")} />
-      <SectionCard>
-        <InventoryReportFilterBar
-          onShow={setFilters}
-          actions={
-            data && (
-              <>
-                {hasPermission(PermissionCodes.REPORTS.STOCK_ADJUSTMENT_REPORT.PRINT) && <PrintButton />}
-                {hasPermission(PermissionCodes.REPORTS.STOCK_ADJUSTMENT_REPORT.EXPORT) && (
-                  <ExportCsvButton
-                    fileName="stock-adjustment-report.csv"
-                    loadTable={async () => ({
-                      headers: ["Store", "Number", "Date", "Barcode", "Product", "Size", "Added", "Removed", "Value"],
-                      rows: data.rows.map((row) => [row.storeName, row.documentNumber, row.adjustmentDate, row.barcode, row.productName, row.sizeCode, row.addedQuantity, row.removedQuantity, row.valueAmount]),
-                    })}
-                  />
-                )}
-              </>
-            )
-          }
-        />
-      </SectionCard>
+      <InventoryReportFilterBar
+        onShow={setFilters}
+        actions={
+          data && (
+            <>
+              {hasPermission(PermissionCodes.REPORTS.STOCK_ADJUSTMENT_REPORT.PRINT) && <PrintButton />}
+              {hasPermission(PermissionCodes.REPORTS.STOCK_ADJUSTMENT_REPORT.EXPORT) && (
+                <ExportCsvButton
+                  fileName="stock-adjustment-report.csv"
+                  loadTable={async () => ({
+                    headers: ["Store", "Number", "Date", "Barcode", "Product", "Size", "Added", "Removed", "Value"],
+                    rows: data.rows.map((row) => [row.storeName, row.documentNumber, row.adjustmentDate, row.barcode, row.productName, row.sizeCode, row.addedQuantity, row.removedQuantity, row.valueAmount]),
+                  })}
+                />
+              )}
+            </>
+          )
+        }
+      />
       {filters && (
         <SectionCard isPadded={false}>
           <PrintedReportHeading title={translateMessage("inventory.report.adjustment.title")} />

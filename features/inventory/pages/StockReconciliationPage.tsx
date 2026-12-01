@@ -1,10 +1,10 @@
 "use client";
 
+import { FilterToolbar } from "@/components/data/FilterToolbar";
 import { useMemo, useState } from "react";
 import { DataGridTable } from "@/components/data/DataGridTable";
 import type { DataGridColumn } from "@/components/data/dataGridTypes";
 import { InlineNotice } from "@/components/feedback/InlineNotice";
-import { SearchButton } from "@/components/forms/SearchButton";
 import { LoadingIndicator } from "@/components/feedback/LoadingIndicator";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionCard } from "@/components/layout/SectionCard";
@@ -53,21 +53,16 @@ export function StockReconciliationPage() {
           </Button>
         }
       />
-      <SectionCard>
-        <form
-          className="flex flex-wrap items-end gap-3"
-          onSubmit={(event) => {
-            event.preventDefault();
-            setSearchedStoreId(storeId);
-            reconciliation.refetch();
-          }}
-        >
-          <div className="sm:w-72">
-            <ReportStoreSelect name="reconciliationStore" storeId={storeId} onStoreIdChange={setStoreId} />
-          </div>
-          <SearchButton />
-        </form>
-      </SectionCard>
+      <FilterToolbar
+        onSubmit={() => {
+          setSearchedStoreId(storeId);
+          reconciliation.refetch();
+        }}
+      >
+        <div className="grid gap-4 sm:grid-cols-2">
+          <ReportStoreSelect name="reconciliationStore" storeId={storeId} onStoreIdChange={setStoreId} />
+        </div>
+      </FilterToolbar>
       {reconciliation.status === "loading" && !result && <LoadingIndicator />}
       {reconciliation.status === "error" && <InlineNotice>{reconciliation.problem?.message ?? translateMessage("inventory.reconciliation.failed")}</InlineNotice>}
       {result && (

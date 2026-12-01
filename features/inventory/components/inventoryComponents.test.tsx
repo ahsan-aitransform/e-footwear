@@ -101,7 +101,7 @@ describe("screen states", () => {
     const handler = (request: RecordedRequest) => (request.url.includes("/stores") ? { body: [store] } : { body: { items: [], page: 1, pageSize: 25, totalCount: 0 } });
     await open(sessionWith(PermissionCodes.REPORTS.STOCK_AUDIT_REPORT.VIEW), handler, <StockAuditReportPage />);
 
-    expect(await screen.findByRole("button", { name: "Show" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Filters" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Print" })).not.toBeInTheDocument();
   });
 });

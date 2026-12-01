@@ -64,44 +64,42 @@ export function StockTransferReportPage() {
   return (
     <div className="space-y-6">
       <PageHeader title={translateMessage("inventory.report.transfer.title")} subtitle={translateMessage("inventory.report.transfer.subtitle")} />
-      <SectionCard>
-        <InventoryReportFilterBar
-          isStoreEnabled={scopeCode === TransferReportScopeCodes.byStore}
-          onShow={(filters) => setSubmitted({ filters, scopeCode, transferNumber })}
-          extraFields={
+      <InventoryReportFilterBar
+        isStoreEnabled={scopeCode === TransferReportScopeCodes.byStore}
+        onShow={(filters) => setSubmitted({ filters, scopeCode, transferNumber })}
+        extraFields={
+          <>
+            <FormField label={translateMessage("inventory.report.transfer.scope")} name="transferReportScope">
+              {(controlProps) => (
+                <NativeSelect {...controlProps} value={scopeCode} onChange={(event) => setScopeCode(event.target.value as TransferReportScopeCode)}>
+                  <option value={TransferReportScopeCodes.all}>{translateMessage("inventory.report.transfer.scopeAll")}</option>
+                  <option value={TransferReportScopeCodes.byTransfer}>{translateMessage("inventory.report.transfer.scopeByTransfer")}</option>
+                  <option value={TransferReportScopeCodes.byStore}>{translateMessage("inventory.report.transfer.scopeByStore")}</option>
+                </NativeSelect>
+              )}
+            </FormField>
+            {scopeCode === TransferReportScopeCodes.byTransfer && (
+              <TextInputField label={translateMessage("inventory.transfer.column.number")} name="transferReportNumber" inputMode="numeric" dir="ltr" value={transferNumber} onChange={(event) => setTransferNumber(event.target.value)} />
+            )}
+          </>
+        }
+        actions={
+          data && (
             <>
-              <FormField label={translateMessage("inventory.report.transfer.scope")} name="transferReportScope">
-                {(controlProps) => (
-                  <NativeSelect {...controlProps} value={scopeCode} onChange={(event) => setScopeCode(event.target.value as TransferReportScopeCode)}>
-                    <option value={TransferReportScopeCodes.all}>{translateMessage("inventory.report.transfer.scopeAll")}</option>
-                    <option value={TransferReportScopeCodes.byTransfer}>{translateMessage("inventory.report.transfer.scopeByTransfer")}</option>
-                    <option value={TransferReportScopeCodes.byStore}>{translateMessage("inventory.report.transfer.scopeByStore")}</option>
-                  </NativeSelect>
-                )}
-              </FormField>
-              {scopeCode === TransferReportScopeCodes.byTransfer && (
-                <TextInputField label={translateMessage("inventory.transfer.column.number")} name="transferReportNumber" inputMode="numeric" dir="ltr" value={transferNumber} onChange={(event) => setTransferNumber(event.target.value)} />
+              {hasPermission(PermissionCodes.REPORTS.STOCK_TRANSFER_REPORT.PRINT) && <PrintButton />}
+              {hasPermission(PermissionCodes.REPORTS.STOCK_TRANSFER_REPORT.EXPORT) && (
+                <ExportCsvButton
+                  fileName="stock-transfer-report.csv"
+                  loadTable={async () => ({
+                    headers: ["Number", "From", "To", "Barcode", "Product", "Size", "Sent", "Received", "Missing", "Value"],
+                    rows: data.rows.map((row) => [row.transferNumber, row.fromStoreName, row.toStoreName, row.barcode, row.productName, row.sizeCode, row.quantityShipped, row.quantityReceived, row.quantityMissing, row.valueAmount]),
+                  })}
+                />
               )}
             </>
-          }
-          actions={
-            data && (
-              <>
-                {hasPermission(PermissionCodes.REPORTS.STOCK_TRANSFER_REPORT.PRINT) && <PrintButton />}
-                {hasPermission(PermissionCodes.REPORTS.STOCK_TRANSFER_REPORT.EXPORT) && (
-                  <ExportCsvButton
-                    fileName="stock-transfer-report.csv"
-                    loadTable={async () => ({
-                      headers: ["Number", "From", "To", "Barcode", "Product", "Size", "Sent", "Received", "Missing", "Value"],
-                      rows: data.rows.map((row) => [row.transferNumber, row.fromStoreName, row.toStoreName, row.barcode, row.productName, row.sizeCode, row.quantityShipped, row.quantityReceived, row.quantityMissing, row.valueAmount]),
-                    })}
-                  />
-                )}
-              </>
-            )
-          }
-        />
-      </SectionCard>
+          )
+        }
+      />
       {submitted && (
         <SectionCard isPadded={false}>
           <PrintedReportHeading title={translateMessage("inventory.report.transfer.title")} />

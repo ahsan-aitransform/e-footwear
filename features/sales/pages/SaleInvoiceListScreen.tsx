@@ -12,7 +12,6 @@ import { FormField } from "@/components/forms/FormField";
 import { NativeSelect } from "@/components/forms/NativeSelect";
 import { WholeRupeeAmountField } from "@/components/forms/WholeRupeeAmountField";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { SectionCard } from "@/components/layout/SectionCard";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -245,72 +244,6 @@ export function SaleInvoiceListScreen({ mode }: { mode: SaleInvoiceListMode }) {
         subtitle={translateMessage(isDeletedMode ? "sales.deleted.subtitle" : "sales.list.subtitle")}
       />
 
-      {areFiltersShown && (
-        <SectionCard>
-          <form
-            className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 print:hidden"
-            onSubmit={(event) => {
-              event.preventDefault();
-              setApplied(draft);
-            }}
-          >
-            <FormField label={translateMessage("sales.detail.store")} name="invoice-filter-store">
-              {(controlProps) => (
-                <NativeSelect {...controlProps} value={draft.storeId} onChange={(event) => setDraft({ ...draft, storeId: event.target.value })}>
-                  <option value="">{translateMessage("sales.list.allStores")}</option>
-                  {stores.filter((store) => !store.isHeadOffice).map((store) => (
-                    <option key={store.id} value={store.id}>
-                      {store.name}
-                    </option>
-                  ))}
-                </NativeSelect>
-              )}
-            </FormField>
-            <DateField label={translateMessage("sales.list.fromDate")} name="invoice-filter-from" value={draft.fromDate} onValueChange={(fromDate) => setDraft({ ...draft, fromDate })} />
-            <DateField label={translateMessage("sales.list.toDate")} name="invoice-filter-to" value={draft.toDate} onValueChange={(toDate) => setDraft({ ...draft, toDate })} />
-            <div className="space-y-1.5">
-              <Label htmlFor="field-invoice-filter-number">{translateMessage("sales.list.invoiceNumber")}</Label>
-              <Input id="field-invoice-filter-number" inputMode="numeric" dir="ltr" value={draft.invoiceNumber} onChange={(event) => setDraft({ ...draft, invoiceNumber: event.target.value })} />
-            </div>
-            <FormField label={translateMessage("sales.list.type")} name="invoice-filter-type">
-              {(controlProps) => (
-                <NativeSelect {...controlProps} value={draft.documentTypeCode} onChange={(event) => setDraft({ ...draft, documentTypeCode: event.target.value })}>
-                  <option value="">{translateMessage("sales.list.anyType")}</option>
-                  <option value={SaleDocumentTypeCodes.sale}>{translateMessage("sales.detail.typeSale")}</option>
-                  <option value={SaleDocumentTypeCodes.return}>{translateMessage("sales.detail.typeReturn")}</option>
-                </NativeSelect>
-              )}
-            </FormField>
-            {!isDeletedMode && (
-              <FormField label={translateMessage("sales.list.status")} name="invoice-filter-status">
-                {(controlProps) => (
-                  <NativeSelect {...controlProps} value={draft.statusCode} onChange={(event) => setDraft({ ...draft, statusCode: event.target.value })}>
-                    <option value="">{translateMessage("sales.list.anyStatus")}</option>
-                    <option value={SaleInvoiceStatusCodes.posted}>{translateMessage("sales.status.POSTED")}</option>
-                    <option value={SaleInvoiceStatusCodes.void}>{translateMessage("sales.status.VOID")}</option>
-                  </NativeSelect>
-                )}
-              </FormField>
-            )}
-            <WholeRupeeAmountField label={translateMessage("sales.list.minimumAmount")} name="invoice-filter-minimum" value={draft.minimumNetAmount} onValueChange={(minimumNetAmount) => setDraft({ ...draft, minimumNetAmount })} />
-            <WholeRupeeAmountField label={translateMessage("sales.list.maximumAmount")} name="invoice-filter-maximum" value={draft.maximumNetAmount} onValueChange={(maximumNetAmount) => setDraft({ ...draft, maximumNetAmount })} />
-            <div className="flex items-end gap-2">
-              <Button type="submit">{translateMessage("sales.list.search")}</Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  setDraft(emptyFilterDraft);
-                  setApplied(emptyFilterDraft);
-                }}
-              >
-                {translateMessage("sales.list.clearFilters")}
-              </Button>
-            </div>
-          </form>
-        </SectionCard>
-      )}
-
       {message && <InlineNotice tone={message.tone === "danger" ? ToneNames.danger : ToneNames.success}>{message.text}</InlineNotice>}
 
       <div className="print:hidden">
@@ -323,6 +256,57 @@ export function SaleInvoiceListScreen({ mode }: { mode: SaleInvoiceListMode }) {
           emptyTitle={translateMessage(isDeletedMode ? "sales.deleted.empty" : "sales.list.empty")}
           fixedFilters={filters}
           onSearch={() => setApplied(draft)}
+          filterFields={
+            areFiltersShown ? (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <FormField label={translateMessage("sales.detail.store")} name="invoice-filter-store">
+                  {(controlProps) => (
+                    <NativeSelect {...controlProps} value={draft.storeId} onChange={(event) => setDraft({ ...draft, storeId: event.target.value })}>
+                      <option value="">{translateMessage("sales.list.allStores")}</option>
+                      {stores.filter((store) => !store.isHeadOffice).map((store) => (
+                        <option key={store.id} value={store.id}>
+                          {store.name}
+                        </option>
+                      ))}
+                    </NativeSelect>
+                  )}
+                </FormField>
+                <DateField label={translateMessage("sales.list.fromDate")} name="invoice-filter-from" value={draft.fromDate} onValueChange={(fromDate) => setDraft({ ...draft, fromDate })} />
+                <DateField label={translateMessage("sales.list.toDate")} name="invoice-filter-to" value={draft.toDate} onValueChange={(toDate) => setDraft({ ...draft, toDate })} />
+                <div className="space-y-1.5">
+                  <Label htmlFor="field-invoice-filter-number">{translateMessage("sales.list.invoiceNumber")}</Label>
+                  <Input id="field-invoice-filter-number" inputMode="numeric" dir="ltr" value={draft.invoiceNumber} onChange={(event) => setDraft({ ...draft, invoiceNumber: event.target.value })} />
+                </div>
+                <FormField label={translateMessage("sales.list.type")} name="invoice-filter-type">
+                  {(controlProps) => (
+                    <NativeSelect {...controlProps} value={draft.documentTypeCode} onChange={(event) => setDraft({ ...draft, documentTypeCode: event.target.value })}>
+                      <option value="">{translateMessage("sales.list.anyType")}</option>
+                      <option value={SaleDocumentTypeCodes.sale}>{translateMessage("sales.detail.typeSale")}</option>
+                      <option value={SaleDocumentTypeCodes.return}>{translateMessage("sales.detail.typeReturn")}</option>
+                    </NativeSelect>
+                  )}
+                </FormField>
+                {!isDeletedMode && (
+                  <FormField label={translateMessage("sales.list.status")} name="invoice-filter-status">
+                    {(controlProps) => (
+                      <NativeSelect {...controlProps} value={draft.statusCode} onChange={(event) => setDraft({ ...draft, statusCode: event.target.value })}>
+                        <option value="">{translateMessage("sales.list.anyStatus")}</option>
+                        <option value={SaleInvoiceStatusCodes.posted}>{translateMessage("sales.status.POSTED")}</option>
+                        <option value={SaleInvoiceStatusCodes.void}>{translateMessage("sales.status.VOID")}</option>
+                      </NativeSelect>
+                    )}
+                  </FormField>
+                )}
+                <WholeRupeeAmountField label={translateMessage("sales.list.minimumAmount")} name="invoice-filter-minimum" value={draft.minimumNetAmount} onValueChange={(minimumNetAmount) => setDraft({ ...draft, minimumNetAmount })} />
+                <WholeRupeeAmountField label={translateMessage("sales.list.maximumAmount")} name="invoice-filter-maximum" value={draft.maximumNetAmount} onValueChange={(maximumNetAmount) => setDraft({ ...draft, maximumNetAmount })} />
+              </div>
+            ) : undefined
+          }
+          activeFilterCount={Object.values(applied).filter((value) => value !== "" && value !== null).length}
+          onClearFilters={() => {
+            setDraft(emptyFilterDraft);
+            setApplied(emptyFilterDraft);
+          }}
           defaultSort={{ columnKey: "saleDate", direction: "descending" }}
           isSearchEnabled
           searchPlaceholder={translateMessage("sales.list.searchPlaceholder")}

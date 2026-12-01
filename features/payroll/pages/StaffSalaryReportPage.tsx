@@ -1,14 +1,14 @@
 "use client";
 
+import { FilterToolbar } from "@/components/data/FilterToolbar";
 import { useErrorMessage } from "@/lib/toast/useErrorMessage";
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { FormResultNotice, InlineNotice } from "@/components/feedback/InlineNotice";
 import { LoadingIndicator } from "@/components/feedback/LoadingIndicator";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionCard } from "@/components/layout/SectionCard";
 import { PermissionGate } from "@/components/permissions/PermissionGate";
-import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PrintButton, PrintedReportHeading } from "@/features/accounting/components/PrintControls";
 import { useApiQuery } from "@/lib/api/hooks/useApiQuery";
@@ -40,10 +40,12 @@ export function StaffSalaryReportPage() {
 
   const report = useApiQuery<StaffSalaryReportResponse>(ApiEndpoints.payroll.staffSalaryReport, { query: submitted ?? {}, enabled: submitted !== null });
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  function handleSubmit() {
     setMessage(undefined);
-    if (compareSalaryMonths(fromMonth, toMonth) > 0) return setMessage(translateMessage("payroll.report.error.monthOrder"));
+    if (compareSalaryMonths(fromMonth, toMonth) > 0) {
+      setMessage(translateMessage("payroll.report.error.monthOrder"));
+      return false;
+    }
     setSubmitted({ storeId, fromMonth: salaryMonthToFirstDayIsoDate(fromMonth), toMonth: salaryMonthToFirstDayIsoDate(toMonth) });
   }
 
@@ -54,22 +56,17 @@ export function StaffSalaryReportPage() {
   return (
     <div className="space-y-6">
       <PageHeader title={translateMessage("payroll.staffSalaryReport.title")} subtitle={translateMessage("payroll.staffSalaryReport.subtitle")} />
-      <div className="print:hidden">
-        <SectionCard>
-          <form onSubmit={handleSubmit} className="grid items-end gap-4 sm:grid-cols-5">
-            <StoreFilterSelect name="staff-salary-report-store" label={translateMessage("payroll.report.store")} allStoresLabel={translateMessage("payroll.report.allStores")} storeId={storeId} onStoreIdChange={setStoreId} />
-            <div className="grid grid-cols-2 gap-2 sm:col-span-2">
-              <SalaryMonthSelectors idPrefix="staff-salary-from" salaryMonth={fromMonth} onSalaryMonthChange={setFromMonth} monthLabel={translateMessage("payroll.report.fromMonth")} />
-            </div>
-            <div className="grid grid-cols-2 gap-2 sm:col-span-2">
-              <SalaryMonthSelectors idPrefix="staff-salary-to" salaryMonth={toMonth} onSalaryMonthChange={setToMonth} monthLabel={translateMessage("payroll.report.toMonth")} />
-            </div>
-            <Button type="submit" className="sm:col-span-5 sm:w-fit">
-              {translateMessage("payroll.report.showReport")}
-            </Button>
-          </form>
-        </SectionCard>
-      </div>
+      <FilterToolbar isNothingShownYet={submitted === null} submitLabel={translateMessage("payroll.report.showReport")} onSubmit={handleSubmit}>
+        <div className="grid items-end gap-4 sm:grid-cols-2">
+          <StoreFilterSelect name="staff-salary-report-store" label={translateMessage("payroll.report.store")} allStoresLabel={translateMessage("payroll.report.allStores")} storeId={storeId} onStoreIdChange={setStoreId} />
+          <div className="grid grid-cols-2 gap-2">
+            <SalaryMonthSelectors idPrefix="staff-salary-from" salaryMonth={fromMonth} onSalaryMonthChange={setFromMonth} monthLabel={translateMessage("payroll.report.fromMonth")} />
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <SalaryMonthSelectors idPrefix="staff-salary-to" salaryMonth={toMonth} onSalaryMonthChange={setToMonth} monthLabel={translateMessage("payroll.report.toMonth")} />
+          </div>
+        </div>
+      </FilterToolbar>
       <FormResultNotice errorMessage={message} />
 
       {submitted !== null && report.status === "loading" && <LoadingIndicator />}

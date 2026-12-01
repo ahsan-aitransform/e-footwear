@@ -67,14 +67,14 @@ export function ProductReportPage() {
           </div>
         }
       />
-      <SectionCard>
-        <div className="print:hidden">
-          <CatalogueFilterFields fields={["brandId", "seasonId", "colorId", "priceBandId"]} values={filter} onChange={setFilter} lookups={lookups} />
-        </div>
-      </SectionCard>
       <PrintedReportHeading title={translateMessage("navigation.item.productReport")} />
       <SectionCard isPadded={false}>
         <ServerPaginatedDataGrid<ProductReportRowResponse>
+          filterFields={
+            <div className="space-y-4">
+              <CatalogueFilterFields isInDialog fields={["brandId", "seasonId", "colorId", "priceBandId"]} values={filter} onChange={setFilter} lookups={lookups} />
+            </div>
+          }
           path={ApiEndpoints.products.report}
           columns={columns}
           getRowKey={(row) => `${row.productId}|${row.storeId}`}

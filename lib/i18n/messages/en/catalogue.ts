@@ -246,7 +246,7 @@ export const catalogueEnglishMessages = {
   "catalogue.productDiscountsOnStores.confirmText": "Each ticked store gets its own discount rule for this product. An earlier discount of the product in that store is replaced.",
   "catalogue.result.discountOnStores": "Discount given in {stores} stores.",
   "catalogue.removeDiscounts.subtitle": "Choose a store, tick the products and take their discount off. You can also put the previous sale price back.",
-  "catalogue.removeDiscounts.chooseStore": "Choose a store above to list its products.",
+  "catalogue.removeDiscounts.chooseStore": "Press Filters and choose a store to list its products.",
   "catalogue.removeDiscounts.actionTitle": "Remove the discount of the ticked products",
   "catalogue.removeDiscounts.restorePrice": "Also put the previous sale price back",
   "catalogue.removeDiscounts.apply": "Remove discounts",

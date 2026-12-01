@@ -47,21 +47,23 @@ export function SalaryPaymentsPage() {
   return (
     <div className="space-y-6">
       <PageHeader title={translateMessage("payroll.salaryPayments.title")} subtitle={translateMessage("payroll.salaryPayments.subtitle")} />
-      <SectionCard>
-        <div className="grid items-end gap-4 sm:grid-cols-3">
-          <StoreFilterSelect
-            name="salary-payments-store"
-            label={translateMessage("payroll.salaryPayments.filter.store")}
-            allStoresLabel={translateMessage("payroll.salaryPayments.filter.allStores")}
-            storeId={storeId}
-            onStoreIdChange={setStoreId}
-          />
-          <DateField label={translateMessage("payroll.salaryPayments.filter.from")} name="salary-payments-from" value={fromDate} onValueChange={setFromDate} />
-          <DateField label={translateMessage("payroll.salaryPayments.filter.to")} name="salary-payments-to" value={toDate} onValueChange={setToDate} />
-        </div>
-      </SectionCard>
       <SectionCard isPadded={false}>
         <ServerPaginatedDataGrid<SalaryPaymentResponse>
+          filterFields={
+            <div className="space-y-4">
+              <div className="grid items-end gap-4 sm:grid-cols-2">
+                <StoreFilterSelect
+                  name="salary-payments-store"
+                  label={translateMessage("payroll.salaryPayments.filter.store")}
+                  allStoresLabel={translateMessage("payroll.salaryPayments.filter.allStores")}
+                  storeId={storeId}
+                  onStoreIdChange={setStoreId}
+                />
+                <DateField label={translateMessage("payroll.salaryPayments.filter.from")} name="salary-payments-from" value={fromDate} onValueChange={setFromDate} />
+                <DateField label={translateMessage("payroll.salaryPayments.filter.to")} name="salary-payments-to" value={toDate} onValueChange={setToDate} />
+              </div>
+            </div>
+          }
           path={ApiEndpoints.payroll.payments}
           columns={columns}
           getRowKey={(payment) => payment.id}

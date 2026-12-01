@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RoleCodes } from "@/lib/constants/roleCodes";
 import { PermissionCodes } from "@/lib/contracts/permissionCodes";
+import { openFilters } from "@/tests/support/filters";
 import { installFetchMock, type MockedApiResponse, type RecordedRequest } from "@/tests/support/fetchMock";
 import { TEST_STORE_ID, buildCompanyUserSession, resetBrowserStateForTests, seedVerifiedSession } from "@/tests/support/sessionFixtures";
 import type { CurrentSessionResponse } from "@/lib/types/session";
@@ -594,15 +595,17 @@ describe("View Invoices and View Deleted Invoices", () => {
     await openScreen(viewPermissions, server, <ViewInvoicesPage />);
     expect(await screen.findByText("Walk-in Ali")).toBeInTheDocument();
     expect(screen.queryByLabelText("From date")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Clear" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Filters/ })).not.toBeInTheDocument();
     expect(screen.getByRole("searchbox")).toBeInTheDocument();
   });
 
   it("keeps the filters for a store manager", async () => {
+    const user = userEvent.setup();
     await openScreen(viewPermissions, server, <ViewInvoicesPage />, RoleCodes.storeManager);
     expect(await screen.findByText("Walk-in Ali")).toBeInTheDocument();
+    await openFilters(user);
     expect(screen.getByLabelText("From date")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Clear" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Clear filters" })).toBeInTheDocument();
   });
 
   it("hides print, void and edit from a person who may only view", async () => {

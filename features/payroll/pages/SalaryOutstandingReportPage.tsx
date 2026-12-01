@@ -1,10 +1,10 @@
 "use client";
 
+import { FilterToolbar } from "@/components/data/FilterToolbar";
 import { useState } from "react";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { FormResultNotice, InlineNotice } from "@/components/feedback/InlineNotice";
 import { LoadingIndicator } from "@/components/feedback/LoadingIndicator";
-import { SearchButton } from "@/components/forms/SearchButton";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionCard } from "@/components/layout/SectionCard";
 import { PermissionGate } from "@/components/permissions/PermissionGate";
@@ -35,21 +35,16 @@ export function SalaryOutstandingReportPage() {
   return (
     <div className="space-y-6">
       <PageHeader title={translateMessage("payroll.salaryOutstandingReport.title")} subtitle={translateMessage("payroll.salaryOutstandingReport.subtitle")} />
-      <div className="print:hidden">
-        <SectionCard>
-          <form
-            className="grid items-end gap-4 sm:grid-cols-3"
-            onSubmit={(event) => {
-              event.preventDefault();
-              setSearchedStoreId(storeId);
-              report.refetch();
-            }}
-          >
-            <StoreFilterSelect name="salary-outstanding-store" label={translateMessage("payroll.report.store")} allStoresLabel={translateMessage("payroll.report.allStores")} storeId={storeId} onStoreIdChange={setStoreId} />
-            <SearchButton className="w-fit" />
-          </form>
-        </SectionCard>
-      </div>
+      <FilterToolbar
+        onSubmit={() => {
+          setSearchedStoreId(storeId);
+          report.refetch();
+        }}
+      >
+        <div className="grid items-end gap-4 sm:grid-cols-2">
+          <StoreFilterSelect name="salary-outstanding-store" label={translateMessage("payroll.report.store")} allStoresLabel={translateMessage("payroll.report.allStores")} storeId={storeId} onStoreIdChange={setStoreId} />
+        </div>
+      </FilterToolbar>
 
       {report.status === "loading" && <LoadingIndicator />}
       {report.status === "error" && <FormResultNotice errorMessage={report.problem?.message} />}

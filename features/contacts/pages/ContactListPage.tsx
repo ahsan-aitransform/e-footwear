@@ -146,44 +146,46 @@ export function ContactListPage({
   return (
     <div ref={containerReference} className="space-y-6">
       <PageHeader title={translateMessage(titleKey)} subtitle={text("manage.subtitle")} />
-      <SectionCard>
-        <div className="grid gap-4 md:grid-cols-3">
-          <FormField label={text("field.city")} name="cityFilter">
-            {(controlProps) => (
-              <NativeSelect {...controlProps} value={cityId} onChange={(event) => setCityId(event.target.value)}>
-                <option value="">{text("filter.allCities")}</option>
-                {(cities.data ?? []).map((city) => (
-                  <option key={city.id} value={city.id}>{city.name}</option>
-                ))}
-              </NativeSelect>
-            )}
-          </FormField>
-          {isStaff && (
-            <FormField label={text("field.store")} name="storeFilter">
-              {(controlProps) => (
-                <NativeSelect {...controlProps} value={storeId} onChange={(event) => setStoreId(event.target.value)}>
-                  <option value="">{text("filter.allStores")}</option>
-                  {(stores.data ?? []).filter((store) => !store.isHeadOffice).map((store) => (
-                    <option key={store.id} value={store.id}>{store.name}</option>
-                  ))}
-                </NativeSelect>
-              )}
-            </FormField>
-          )}
-          <FormField label={text("field.status")} name="statusFilter">
-            {(controlProps) => (
-              <NativeSelect {...controlProps} value={statusCode} onChange={(event) => setStatusCode(event.target.value)}>
-                <option value="">{text("filter.anyStatus")}</option>
-                <option value={ContactStatusCodes.active}>{translateMessage("common.status.active")}</option>
-                <option value={ContactStatusCodes.inactive}>{translateMessage("common.status.inactive")}</option>
-              </NativeSelect>
-            )}
-          </FormField>
-        </div>
-      </SectionCard>
       <FormResultNotice errorMessage={message} />
       <SectionCard isPadded={false}>
         <ServerPaginatedDataGrid<ContactListItemResponse>
+          filterFields={
+            <div className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <FormField label={text("field.city")} name="cityFilter">
+                  {(controlProps) => (
+                    <NativeSelect {...controlProps} value={cityId} onChange={(event) => setCityId(event.target.value)}>
+                      <option value="">{text("filter.allCities")}</option>
+                      {(cities.data ?? []).map((city) => (
+                        <option key={city.id} value={city.id}>{city.name}</option>
+                      ))}
+                    </NativeSelect>
+                  )}
+                </FormField>
+                {isStaff && (
+                  <FormField label={text("field.store")} name="storeFilter">
+                    {(controlProps) => (
+                      <NativeSelect {...controlProps} value={storeId} onChange={(event) => setStoreId(event.target.value)}>
+                        <option value="">{text("filter.allStores")}</option>
+                        {(stores.data ?? []).filter((store) => !store.isHeadOffice).map((store) => (
+                          <option key={store.id} value={store.id}>{store.name}</option>
+                        ))}
+                      </NativeSelect>
+                    )}
+                  </FormField>
+                )}
+                <FormField label={text("field.status")} name="statusFilter">
+                  {(controlProps) => (
+                    <NativeSelect {...controlProps} value={statusCode} onChange={(event) => setStatusCode(event.target.value)}>
+                      <option value="">{text("filter.anyStatus")}</option>
+                      <option value={ContactStatusCodes.active}>{translateMessage("common.status.active")}</option>
+                      <option value={ContactStatusCodes.inactive}>{translateMessage("common.status.inactive")}</option>
+                    </NativeSelect>
+                  )}
+                </FormField>
+              </div>
+            </div>
+          }
           path={config.endpoints.list}
           columns={columns}
           getRowKey={(row) => row.id}

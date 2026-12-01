@@ -6,6 +6,7 @@ import { ApiEndpoints } from "@/lib/constants/apiEndpoints";
 import { RoleCodes } from "@/lib/constants/roleCodes";
 import { PermissionCodes } from "@/lib/contracts/permissionCodes";
 import type { CurrentSessionResponse } from "@/lib/types/session";
+import { openFilters } from "@/tests/support/filters";
 import { installFetchMock, type RecordedRequest } from "@/tests/support/fetchMock";
 import { TEST_STORE_ID, buildCompanyUserSession, resetBrowserStateForTests, seedVerifiedSession } from "@/tests/support/sessionFixtures";
 import type {
@@ -345,22 +346,26 @@ describe("view products", () => {
   });
 
   it("shows the price band of each size, with a filter for it", async () => {
+    const user = userEvent.setup();
     const manager = buildCompanyUserSession({ roleCode: RoleCodes.storeManager, grantedPermissionCodes: [Products.VIEW_PRODUCTS.VIEW] });
     const banded = (path: string) => (path.startsWith("/products/variants") ? { body: { items: [variantRow({ priceBandName: "Premium" })], pageNumber: 1, pageSize: 25, totalItemCount: 1 } } : undefined);
     const requests = await openScreen(manager, server(banded), <ProductVariantListPage mode="view" />);
 
     expect(await screen.findByText("Premium")).toBeInTheDocument();
     expect(screen.getByRole("columnheader", { name: /Price band/ })).toBeInTheDocument();
+    await openFilters(user);
     expect(screen.getByLabelText("Price band")).toBeInTheDocument();
     expect(requests.some((request) => request.url.includes("/price-bands/options"))).toBe(true);
   });
 
   it("shows the price band in the stock on several stores", async () => {
+    const user = userEvent.setup();
     const row = { productId: "p1", productCode: "P-0001", productName: "Alpha Sandal", storeId: TEST_STORE_ID, storeName: "Main Store", sizeCode: "27", barcode: "B1", stockQuantity: 3, priceBandName: "Budget" };
     const owner = buildCompanyUserSession({ roleCode: RoleCodes.companyOwner, grantedPermissionCodes: [Products.PRODUCTS_STOCK_WITH_SIZES_ON_MULTIPLE_STORES.VIEW] });
     await openScreen(owner, server((path) => (path.startsWith("/products/stock-by-store") || path.includes("stock") ? { body: { items: [row], pageNumber: 1, pageSize: 25, totalItemCount: 1 } } : undefined)), <ProductStockOnStoresPage />);
 
     expect(await screen.findByText("Budget")).toBeInTheDocument();
+    await openFilters(user);
     expect(screen.getByLabelText("Price band")).toBeInTheDocument();
   });
 

@@ -1,10 +1,10 @@
 "use client";
 
+import { FilterToolbar } from "@/components/data/FilterToolbar";
 import { useState } from "react";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { FormResultNotice, InlineNotice } from "@/components/feedback/InlineNotice";
 import { LoadingIndicator } from "@/components/feedback/LoadingIndicator";
-import { SearchButton } from "@/components/forms/SearchButton";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionCard } from "@/components/layout/SectionCard";
 import { PrintButton, PrintedReportHeading } from "@/features/accounting/components/PrintControls";
@@ -59,21 +59,17 @@ export function ViewSalarySheetPage() {
         subtitle={translateMessage("payroll.viewSheet.subtitle")}
         actions={mayPrint && currentSheet ? <PrintButton label={translateMessage("payroll.action.print")} /> : undefined}
       />
-      <div className="print:hidden">
-        <SectionCard>
-          <form
-            className="space-y-4"
-            onSubmit={(event) => {
-              event.preventDefault();
-              setSearched({ storeId, month: monthIsoDate });
-              if (isStoreChosen) sheet.refetch();
-            }}
-          >
-            <SalaryPeriodSelectors idPrefix="view-salary-sheet" storeId={storeId} onStoreIdChange={setStoreId} salaryMonth={salaryMonth} onSalaryMonthChange={setSalaryMonth} />
-            <SearchButton isDisabled={storeId === ""} />
-          </form>
-        </SectionCard>
-      </div>
+      <FilterToolbar
+        isSubmitDisabled={storeId === ""}
+        onSubmit={() => {
+          setSearched({ storeId, month: monthIsoDate });
+          if (isStoreChosen) sheet.refetch();
+        }}
+      >
+        <div className="space-y-4">
+          <SalaryPeriodSelectors idPrefix="view-salary-sheet" storeId={storeId} onStoreIdChange={setStoreId} salaryMonth={salaryMonth} onSalaryMonthChange={setSalaryMonth} />
+        </div>
+      </FilterToolbar>
 
       {!isStoreChosen && <InlineNotice tone={ToneNames.info}>{translateMessage("payroll.filter.chooseStoreHint")}</InlineNotice>}
       {isStoreChosen && sheet.status === "loading" && <LoadingIndicator />}

@@ -39,39 +39,37 @@ export function ClaimReportPage() {
   return (
     <div className="space-y-6">
       <PageHeader title={translateMessage("inventory.report.claim.title")} subtitle={translateMessage("inventory.report.claim.subtitle")} />
-      <SectionCard>
-        <InventoryReportFilterBar
-          onShow={(filters) => setSubmitted({ filters, statusCode })}
-          extraFields={
-            <FormField label={translateMessage("inventory.detail.status")} name="claimReportStatus">
-              {(controlProps) => (
-                <NativeSelect {...controlProps} value={statusCode} onChange={(event) => setStatusCode(event.target.value)}>
-                  <option value="">{translateMessage("inventory.common.allStatuses")}</option>
-                  <option value={ProductClaimStatusCodes.requested}>{translateMessage("inventory.status.requested")}</option>
-                  <option value={ProductClaimStatusCodes.approved}>{translateMessage("inventory.status.approved")}</option>
-                  <option value={ProductClaimStatusCodes.rejected}>{translateMessage("inventory.status.rejected")}</option>
-                </NativeSelect>
+      <InventoryReportFilterBar
+        onShow={(filters) => setSubmitted({ filters, statusCode })}
+        extraFields={
+          <FormField label={translateMessage("inventory.detail.status")} name="claimReportStatus">
+            {(controlProps) => (
+              <NativeSelect {...controlProps} value={statusCode} onChange={(event) => setStatusCode(event.target.value)}>
+                <option value="">{translateMessage("inventory.common.allStatuses")}</option>
+                <option value={ProductClaimStatusCodes.requested}>{translateMessage("inventory.status.requested")}</option>
+                <option value={ProductClaimStatusCodes.approved}>{translateMessage("inventory.status.approved")}</option>
+                <option value={ProductClaimStatusCodes.rejected}>{translateMessage("inventory.status.rejected")}</option>
+              </NativeSelect>
+            )}
+          </FormField>
+        }
+        actions={
+          data && (
+            <>
+              {hasPermission(PermissionCodes.REPORTS.CLAIM_REPORT.PRINT) && <PrintButton />}
+              {hasPermission(PermissionCodes.REPORTS.CLAIM_REPORT.EXPORT) && (
+                <ExportCsvButton
+                  fileName="claim-report.csv"
+                  loadTable={async () => ({
+                    headers: ["Number", "Date", "Store", "Barcode", "Product", "Size", "Brand", "Gender", "Season", "Quantity", "Purchase price", "Reason", "Status", "Description"],
+                    rows: data.rows.map((claim) => [claim.claimNumber, claim.claimDate, claim.storeName, claim.barcode, claim.productName, claim.sizeCode, claim.brandName, claim.genderName, claim.seasonName, claim.quantity, claim.purchasePriceAmount, claim.reasonCode, claim.statusCode, claim.note]),
+                  })}
+                />
               )}
-            </FormField>
-          }
-          actions={
-            data && (
-              <>
-                {hasPermission(PermissionCodes.REPORTS.CLAIM_REPORT.PRINT) && <PrintButton />}
-                {hasPermission(PermissionCodes.REPORTS.CLAIM_REPORT.EXPORT) && (
-                  <ExportCsvButton
-                    fileName="claim-report.csv"
-                    loadTable={async () => ({
-                      headers: ["Number", "Date", "Store", "Barcode", "Product", "Size", "Brand", "Gender", "Season", "Quantity", "Purchase price", "Reason", "Status", "Description"],
-                      rows: data.rows.map((claim) => [claim.claimNumber, claim.claimDate, claim.storeName, claim.barcode, claim.productName, claim.sizeCode, claim.brandName, claim.genderName, claim.seasonName, claim.quantity, claim.purchasePriceAmount, claim.reasonCode, claim.statusCode, claim.note]),
-                    })}
-                  />
-                )}
-              </>
-            )
-          }
-        />
-      </SectionCard>
+            </>
+          )
+        }
+      />
       {submitted && (
         <SectionCard isPadded={false}>
           <PrintedReportHeading title={translateMessage("inventory.report.claim.title")} />

@@ -64,14 +64,14 @@ export function ProductStockOnStoresPage() {
           </div>
         }
       />
-      <SectionCard>
-        <div className="print:hidden">
-          <CatalogueFilterFields fields={["priceBandId"]} values={filter} onChange={setFilter} lookups={lookups} />
-        </div>
-      </SectionCard>
       <PrintedReportHeading title={translateMessage("navigation.item.productStockWithSizes")} />
       <SectionCard isPadded={false}>
         <ServerPaginatedDataGrid<ProductStockByStoreRowResponse>
+          filterFields={
+            <div className="space-y-4">
+              <CatalogueFilterFields isInDialog fields={["priceBandId"]} values={filter} onChange={setFilter} lookups={lookups} />
+            </div>
+          }
           path={ApiEndpoints.products.stockByStore}
           columns={columns}
           getRowKey={(row) => `${row.productId}|${row.storeId}|${row.barcode}`}

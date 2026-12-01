@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PermissionCodes } from "@/lib/contracts/permissionCodes";
 import type { CurrentSessionResponse } from "@/lib/types/session";
+import { openFilters } from "@/tests/support/filters";
 import { installFetchMock, type RecordedRequest } from "@/tests/support/fetchMock";
 import { TEST_STORE_ID, buildCompanyUserSession, resetBrowserStateForTests, seedVerifiedSession } from "@/tests/support/sessionFixtures";
 import type { SalaryOutstandingReportResponse, SalaryPaymentResponse, StaffSalaryReportResponse } from "../types/payrollTypes";
@@ -66,6 +67,7 @@ describe("Staff Salary Report", () => {
     const user = userEvent.setup();
     const requests = await openScreen(sessionWith(...permissions), server(salaryReport()), <StaffSalaryReportPage />);
 
+    await openFilters(user);
     await user.click(screen.getByRole("button", { name: "Show report" }));
 
     expect(await screen.findByText("Imran")).toBeInTheDocument();
@@ -81,6 +83,7 @@ describe("Staff Salary Report", () => {
     const user = userEvent.setup();
     await openScreen(sessionWith(PermissionCodes.REPORTS.STAFF_SALARY_REPORT.VIEW), server(salaryReport({ isTruncated: true })), <StaffSalaryReportPage />);
 
+    await openFilters(user);
     await user.click(screen.getByRole("button", { name: "Show report" }));
 
     expect(await screen.findByText(/The report is cut at the row limit/)).toBeInTheDocument();
@@ -91,6 +94,7 @@ describe("Staff Salary Report", () => {
     const user = userEvent.setup();
     await openScreen(sessionWith(...permissions), server(salaryReport({ rows: [], lineCount: 0, totalNetPay: 0, totalOutstanding: 0 })), <StaffSalaryReportPage />);
 
+    await openFilters(user);
     await user.click(screen.getByRole("button", { name: "Show report" }));
 
     expect(await screen.findByText("No salary lines found")).toBeInTheDocument();

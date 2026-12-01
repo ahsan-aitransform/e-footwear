@@ -1,5 +1,6 @@
 "use client";
 
+import { FilterDialog } from "@/components/data/FilterDialog";
 import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
@@ -7,7 +8,6 @@ import { ServerPaginatedDataGrid } from "@/components/data/ServerPaginatedDataGr
 import type { DataGridColumn } from "@/components/data/dataGridTypes";
 import { ConfirmDialog } from "@/components/feedback/ConfirmDialog";
 import { FormResultNotice, InlineNotice } from "@/components/feedback/InlineNotice";
-import { SearchButton } from "@/components/forms/SearchButton";
 import { WholeRupeeAmountField } from "@/components/forms/WholeRupeeAmountField";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionCard } from "@/components/layout/SectionCard";
@@ -221,20 +221,21 @@ export function ProductVariantListPage({ mode, isEmbedded = false }: Readonly<{ 
 
   const canApplyDiscountsChange = mayApply && selectedProductIds.length > 0 && (mode === "discountRemoval" ? Boolean(searchedStoreId) : newSalePrice !== null);
 
+  const filterFieldsContent = (
+    <div className="space-y-4">
+      <CatalogueFilterFields isInDialog fields={filterFields} values={filter} onChange={setFilter} lookups={lookups} />
+      <div className="flex flex-wrap items-end gap-4">
+        <div className="flex items-center gap-2 pb-1.5">
+          <Checkbox id="catalogueOnlyActive" checked={onlyActive} onCheckedChange={(next) => setOnlyActive(next === true)} />
+          <Label htmlFor="catalogueOnlyActive">{translateMessage("catalogue.filter.onlyActive")}</Label>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <div ref={containerReference} className="space-y-6">
       {!isEmbedded && <PageHeader title={translateMessage(settings.titleKey)} subtitle={translateMessage(subtitleKey)} />}
-      <SectionCard>
-        <div className="space-y-4">
-          <CatalogueFilterFields fields={filterFields} values={filter} onChange={setFilter} lookups={lookups} />
-          <div className="flex flex-wrap items-end gap-4">
-            <div className="flex items-center gap-2 pb-1.5">
-              <Checkbox id="catalogueOnlyActive" checked={onlyActive} onCheckedChange={(next) => setOnlyActive(next === true)} />
-              <Label htmlFor="catalogueOnlyActive">{translateMessage("catalogue.filter.onlyActive")}</Label>
-            </div>
-          </div>
-        </div>
-      </SectionCard>
 
       {settings.hasSelection && (
         <SectionCard title={translateMessage(mode === "discounts" ? "catalogue.productDiscounts.actionTitle" : "catalogue.removeDiscounts.actionTitle")}>
@@ -269,9 +270,11 @@ export function ProductVariantListPage({ mode, isEmbedded = false }: Readonly<{ 
       {storeIsMissing ? (
         <div className="flex flex-wrap items-center gap-3">
           <InlineNotice tone={ToneNames.info}>{translateMessage("catalogue.removeDiscounts.chooseStore")}</InlineNotice>
-          <form onSubmit={(event) => { event.preventDefault(); setSearchedStoreId(filter.storeId); }}>
-            <SearchButton isDisabled={!filter.storeId} />
-          </form>
+          <div className="ms-auto">
+            <FilterDialog onSubmit={() => setSearchedStoreId(filter.storeId)} isSubmitDisabled={!filter.storeId}>
+              {filterFieldsContent}
+            </FilterDialog>
+          </div>
         </div>
       ) : (
         <SectionCard isPadded={false}>
@@ -283,6 +286,7 @@ export function ProductVariantListPage({ mode, isEmbedded = false }: Readonly<{ 
             emptyTitle={translateMessage("catalogue.empty.title")}
             emptyText={translateMessage("catalogue.empty.text")}
             filters={gridFilters}
+            filterFields={filterFieldsContent}
             refreshKey={refreshCounter}
             onSearch={() => {
               setSearchedStoreId(filter.storeId);

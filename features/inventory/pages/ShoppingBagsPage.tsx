@@ -90,10 +90,12 @@ export function ShoppingBagsPage() {
         )}
       </SectionCard>
       <SectionCard title={translateMessage("inventory.bags.historyTitle")} isPadded={false}>
-        <div className="px-5 pt-4 sm:w-80 sm:px-6">
-          <ReportStoreSelect name="shoppingBagHistoryStore" storeId={historyStoreId} onStoreIdChange={setHistoryStoreId} />
-        </div>
         <ServerPaginatedDataGrid<ShoppingBagMovementResponse>
+          filterFields={
+            <div className="space-y-4">
+              <ReportStoreSelect name="shoppingBagHistoryStore" storeId={historyStoreId} onStoreIdChange={setHistoryStoreId} />
+            </div>
+          }
           path={ApiEndpoints.inventory.shoppingBags.movements}
           columns={historyColumns}
           getRowKey={(row) => row.id}

@@ -1,7 +1,8 @@
 "use client";
 
+import { FilterToolbar } from "@/components/data/FilterToolbar";
 import { useErrorMessage } from "@/lib/toast/useErrorMessage";
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState } from "react";
 import { DataGridTable } from "@/components/data/DataGridTable";
 import type { DataGridColumn } from "@/components/data/dataGridTypes";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
@@ -12,7 +13,6 @@ import { SearchableSelect } from "@/components/forms/SearchableSelect";
 import { TextInputField } from "@/components/forms/TextInputField";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionCard } from "@/components/layout/SectionCard";
-import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { PrintButton, PrintedReportHeading } from "@/features/accounting/components/PrintControls";
@@ -57,16 +57,20 @@ export function ProductLedgerPage() {
     return key ? translateMessage(key) : code;
   };
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    void showLedger(barcode.trim());
-  }
-
   // A typed barcode or product code wins over the picked product.
-  async function showLedger(typedBarcode: string) {
-    if (!storeId) return setErrorMessage(translateMessage("catalogue.ledger.storeRequired"));
-    if (!product && typedBarcode === "") return setErrorMessage(translateMessage("catalogue.ledger.productRequired"));
-    if (!isIsoDateRangeOrdered(fromDate, toDate)) return setErrorMessage(translateMessage("catalogue.ledger.dateOrder"));
+  // Answers false while there is nothing to show yet: a check failed, or the items of a typed product code are waiting to be chosen.
+  async function showLedger(typedBarcode: string): Promise<boolean> {
+    const problem = !storeId
+      ? "catalogue.ledger.storeRequired"
+      : !product && typedBarcode === ""
+        ? "catalogue.ledger.productRequired"
+        : !isIsoDateRangeOrdered(fromDate, toDate)
+          ? "catalogue.ledger.dateOrder"
+          : null;
+    if (problem) {
+      setErrorMessage(translateMessage(problem));
+      return false;
+    }
     setIsLoading(true);
     setErrorMessage(undefined);
     clearSizes();
@@ -74,7 +78,7 @@ export function ProductLedgerPage() {
     if (ledgerBarcode === null) {
       setLedger(null);
       setIsLoading(false);
-      return;
+      return false;
     }
     const result = await apiRequest<ProductLedgerResponse>(ApiEndpoints.products.ledger, {
       query: { storeId, productId: ledgerBarcode === undefined ? product?.productId : undefined, barcode: ledgerBarcode, fromDate, toDate, detail: isDetail },
@@ -85,6 +89,7 @@ export function ProductLedgerPage() {
       setLedger(null);
       setErrorMessage(result.problem.message);
     }
+    return result.ok;
   }
 
   const summaryColumns = useMemo<DataGridColumn<ProductLedgerSummaryLineResponse>[]>(
@@ -135,27 +140,26 @@ export function ProductLedgerPage() {
           )
         }
       />
-      <SectionCard>
-        <form onSubmit={handleSubmit} className="space-y-4 print:hidden" noValidate>
-          <div className="grid gap-4 md:grid-cols-3">
-            <FormField label={translateMessage("catalogue.filter.store")} name="catalogueLedgerStore" isRequired>
-              {(controlProps) => <SearchableSelect {...controlProps} options={lookups.storeOptions} value={storeId} onValueChange={setStoreId} />}
-            </FormField>
-            <ProductPicker path={ApiEndpoints.products.lookupForLedger} label={translateMessage("catalogue.field.productName")} name="catalogueLedgerProduct" picked={product} onPick={setProduct} />
-            <TextInputField label={translateMessage("catalogue.field.barcode")} name="catalogueLedgerBarcode" dir="ltr" value={barcode} onChange={(event) => setBarcode(event.target.value)} hint={translateMessage("catalogue.ledger.barcodeHint")} />
-            <DateField label={translateMessage("catalogue.ledger.fromDate")} name="catalogueLedgerFrom" value={fromDate} onValueChange={setFromDate} isRequired />
-            <DateField label={translateMessage("catalogue.ledger.toDate")} name="catalogueLedgerTo" value={toDate} onValueChange={setToDate} isRequired />
-            <div className="flex items-center gap-2 pt-6">
-              <Checkbox id="catalogueLedgerDetail" checked={isDetail} onCheckedChange={(next) => setIsDetail(next === true)} />
-              <Label htmlFor="catalogueLedgerDetail">{translateMessage("catalogue.ledger.detail")}</Label>
+      <FilterToolbar isNothingShownYet={ledger === null} submitLabel={translateMessage("catalogue.ledger.show")} isSubmitDisabled={isLoading} onSubmit={() => showLedger(barcode.trim())}>
+        {(close) => (
+          <div className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField label={translateMessage("catalogue.filter.store")} name="catalogueLedgerStore" isRequired>
+                {(controlProps) => <SearchableSelect {...controlProps} options={lookups.storeOptions} value={storeId} onValueChange={setStoreId} />}
+              </FormField>
+              <ProductPicker path={ApiEndpoints.products.lookupForLedger} label={translateMessage("catalogue.field.productName")} name="catalogueLedgerProduct" picked={product} onPick={setProduct} />
+              <TextInputField label={translateMessage("catalogue.field.barcode")} name="catalogueLedgerBarcode" dir="ltr" value={barcode} onChange={(event) => setBarcode(event.target.value)} hint={translateMessage("catalogue.ledger.barcodeHint")} />
+              <DateField label={translateMessage("catalogue.ledger.fromDate")} name="catalogueLedgerFrom" value={fromDate} onValueChange={setFromDate} isRequired />
+              <DateField label={translateMessage("catalogue.ledger.toDate")} name="catalogueLedgerTo" value={toDate} onValueChange={setToDate} isRequired />
+              <div className="flex items-center gap-2 pt-6">
+                <Checkbox id="catalogueLedgerDetail" checked={isDetail} onCheckedChange={(next) => setIsDetail(next === true)} />
+                <Label htmlFor="catalogueLedgerDetail">{translateMessage("catalogue.ledger.detail")}</Label>
+              </div>
             </div>
+            <ProductSizeChoices sizes={sizes} onChosen={(chosen) => void showLedger(chosen).then((isShown) => { if (isShown) close(); })} />
           </div>
-          <Button type="submit" disabled={isLoading}>
-            {translateMessage("catalogue.ledger.show")}
-          </Button>
-          <ProductSizeChoices sizes={sizes} onChosen={(chosen) => void showLedger(chosen)} />
-        </form>
-      </SectionCard>
+        )}
+      </FilterToolbar>
       <FormResultNotice errorMessage={errorMessage} />
       {ledger && (
         <div className="space-y-4">

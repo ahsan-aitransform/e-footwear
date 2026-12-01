@@ -94,20 +94,22 @@ export function TransferDiscrepanciesPage() {
       <PageHeader title={translateMessage("inventory.discrepancy.title")} subtitle={translateMessage("inventory.discrepancy.subtitle")} />
       {!mayDecide && <InlineNotice tone={ToneNames.info}>{translateMessage("inventory.discrepancy.viewOnly")}</InlineNotice>}
       <SectionCard isPadded={false}>
-        <div className="border-b p-4 sm:w-72">
-          <FormField label={translateMessage("inventory.detail.status")} name="discrepancyStatus">
-            {(controlProps) => (
-              <NativeSelect {...controlProps} value={statusCode} onChange={(event) => setStatusCode(event.target.value)}>
-                <option value="">{translateMessage("inventory.common.allStatuses")}</option>
-                <option value={TransferLossCaseStatusCodes.open}>{translateMessage("inventory.status.open")}</option>
-                <option value={TransferLossCaseStatusCodes.found}>{translateMessage("inventory.status.found")}</option>
-                <option value={TransferLossCaseStatusCodes.assigned}>{translateMessage("inventory.status.assigned")}</option>
-                <option value={TransferLossCaseStatusCodes.writtenOff}>{translateMessage("inventory.status.writtenOff")}</option>
-              </NativeSelect>
-            )}
-          </FormField>
-        </div>
         <ServerPaginatedDataGrid<TransferLossCaseResponse>
+          filterFields={
+            <div className="space-y-4">
+              <FormField label={translateMessage("inventory.detail.status")} name="discrepancyStatus">
+                {(controlProps) => (
+                  <NativeSelect {...controlProps} value={statusCode} onChange={(event) => setStatusCode(event.target.value)}>
+                    <option value="">{translateMessage("inventory.common.allStatuses")}</option>
+                    <option value={TransferLossCaseStatusCodes.open}>{translateMessage("inventory.status.open")}</option>
+                    <option value={TransferLossCaseStatusCodes.found}>{translateMessage("inventory.status.found")}</option>
+                    <option value={TransferLossCaseStatusCodes.assigned}>{translateMessage("inventory.status.assigned")}</option>
+                    <option value={TransferLossCaseStatusCodes.writtenOff}>{translateMessage("inventory.status.writtenOff")}</option>
+                  </NativeSelect>
+                )}
+              </FormField>
+            </div>
+          }
           refreshKey={gridVersion}
           path={ApiEndpoints.inventory.transferDiscrepancies.list}
           filters={{ statusCode: statusCode || undefined }}

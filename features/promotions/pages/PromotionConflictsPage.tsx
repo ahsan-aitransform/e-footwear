@@ -78,14 +78,16 @@ export function PromotionConflictsPage() {
   return (
     <div className="space-y-6">
       <PageHeader title={translateMessage("promotions.conflicts.title")} subtitle={translateMessage("promotions.conflicts.subtitle")} />
-      <SectionCard>
-        <div className="grid items-end gap-4 sm:grid-cols-3">
-          <StoreFilterSelect name="promotion-conflicts-store" label={translateMessage("promotions.conflicts.store")} allStoresLabel={translateMessage("promotions.conflicts.allStores")} storeId={storeId} onStoreIdChange={setStoreId} />
-        </div>
-      </SectionCard>
       <FormResultNotice errorMessage={message} />
       <SectionCard isPadded={false}>
         <ServerPaginatedDataGrid<PromotionConflictResponse>
+          filterFields={
+            <div className="space-y-4">
+              <div className="grid items-end gap-4 sm:grid-cols-2">
+                <StoreFilterSelect name="promotion-conflicts-store" label={translateMessage("promotions.conflicts.store")} allStoresLabel={translateMessage("promotions.conflicts.allStores")} storeId={storeId} onStoreIdChange={setStoreId} />
+              </div>
+            </div>
+          }
           path={ApiEndpoints.promotions.conflicts}
           columns={columns}
           getRowKey={(conflict) => conflict.groupId}

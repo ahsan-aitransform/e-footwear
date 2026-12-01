@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PermissionCodes } from "@/lib/contracts/permissionCodes";
 import type { CurrentSessionResponse } from "@/lib/types/session";
+import { openFilters } from "@/tests/support/filters";
 import { installFetchMock, type RecordedRequest } from "@/tests/support/fetchMock";
 import { TEST_STORE_ID, buildCompanyUserSession, resetBrowserStateForTests, seedVerifiedSession } from "@/tests/support/sessionFixtures";
 import type {
@@ -280,6 +281,7 @@ describe("Commission reports", () => {
       <CommissionReportPage />,
     );
 
+    await openFilters(user);
     await user.click(screen.getByRole("button", { name: "Show report" }));
 
     expect(await screen.findByText("Zaman Salesman")).toBeInTheDocument();
@@ -291,6 +293,7 @@ describe("Commission reports", () => {
   it("does not offer Print without the Print permission", async () => {
     const user = userEvent.setup();
     await openScreen(sessionWith(PermissionCodes.REPORTS.COMMISSION_REPORT.VIEW), server(), <CommissionReportPage />);
+    await openFilters(user);
     await user.click(screen.getByRole("button", { name: "Show report" }));
     await screen.findByText("Zaman Salesman");
     expect(screen.queryByRole("button", { name: "Print" })).not.toBeInTheDocument();
@@ -299,6 +302,7 @@ describe("Commission reports", () => {
   it("says when nothing was earned in the period", async () => {
     const user = userEvent.setup();
     await openScreen(sessionWith(PermissionCodes.REPORTS.COMMISSION_REPORT.VIEW), server({ ...summary, rows: [], staffCount: 0, totalNetAmount: 0 }), <CommissionReportPage />);
+    await openFilters(user);
     await user.click(screen.getByRole("button", { name: "Show report" }));
     expect(await screen.findByText("No commission in this period")).toBeInTheDocument();
   });
@@ -306,6 +310,7 @@ describe("Commission reports", () => {
   it("warns when the report was cut at the row limit", async () => {
     const user = userEvent.setup();
     await openScreen(sessionWith(PermissionCodes.REPORTS.COMMISSION_REPORT.VIEW), server({ ...summary, isRowLimitReached: true }), <CommissionReportPage />);
+    await openFilters(user);
     await user.click(screen.getByRole("button", { name: "Show report" }));
     expect(await screen.findByText(/Only the first rows are shown/)).toBeInTheDocument();
   });
@@ -313,6 +318,7 @@ describe("Commission reports", () => {
   it("shows the accrual and payment report for the period", async () => {
     const user = userEvent.setup();
     await openScreen(sessionWith(PermissionCodes.REPORTS.COMMISSION_ACCRUAL_AND_PAYMENT_REPORT.VIEW), server(), <CommissionAccrualAndPaymentReportPage />);
+    await openFilters(user);
     await user.click(screen.getByRole("button", { name: "Show report" }));
     expect(await screen.findByText("Zaman Salesman")).toBeInTheDocument();
     expect(screen.getByTestId("commission-accrual-report-total-paid")).toHaveTextContent("10");

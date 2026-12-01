@@ -46,9 +46,7 @@ export function StockAuditReportPage() {
   return (
     <div className="space-y-6">
       <PageHeader title={translateMessage("inventory.audit.reportPage.title")} subtitle={translateMessage("inventory.audit.reportPage.subtitle")} />
-      <SectionCard>
-        <InventoryReportFilterBar onShow={(next) => { setFilters(next); setSelectedAuditId(undefined); }} />
-      </SectionCard>
+      <InventoryReportFilterBar onShow={(next) => { setFilters(next); setSelectedAuditId(undefined); }} />
       {selectedAuditId && <AuditReportDetail auditId={selectedAuditId} onClosed={() => setSelectedAuditId(undefined)} />}
       {filters && (
         <SectionCard isPadded={false}>

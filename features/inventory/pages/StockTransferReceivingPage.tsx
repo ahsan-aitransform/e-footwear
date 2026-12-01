@@ -41,20 +41,22 @@ export function StockTransferReceivingPage() {
             />
           )}
           <SectionCard isPadded={false}>
-            <div className="border-b p-4 sm:w-72">
-              <FormField label={translateMessage("inventory.detail.status")} name="receivingStatus">
-                {(controlProps) => (
-                  <NativeSelect {...controlProps} value={statusCode} onChange={(event) => setStatusCode(event.target.value)}>
-                    <option value="">{translateMessage("inventory.common.allStatuses")}</option>
-                    <option value={StockTransferStatusCodes.shipped}>{translateMessage("inventory.status.shipped")}</option>
-                    <option value={StockTransferStatusCodes.receiving}>{translateMessage("inventory.status.receiving")}</option>
-                    <option value={StockTransferStatusCodes.completed}>{translateMessage("inventory.status.completed")}</option>
-                    <option value={StockTransferStatusCodes.completedWithMissing}>{translateMessage("inventory.status.completedWithMissing")}</option>
-                  </NativeSelect>
-                )}
-              </FormField>
-            </div>
             <ServerPaginatedDataGrid<StockTransferListItemResponse>
+              filterFields={
+                <div className="space-y-4">
+                  <FormField label={translateMessage("inventory.detail.status")} name="receivingStatus">
+                    {(controlProps) => (
+                      <NativeSelect {...controlProps} value={statusCode} onChange={(event) => setStatusCode(event.target.value)}>
+                        <option value="">{translateMessage("inventory.common.allStatuses")}</option>
+                        <option value={StockTransferStatusCodes.shipped}>{translateMessage("inventory.status.shipped")}</option>
+                        <option value={StockTransferStatusCodes.receiving}>{translateMessage("inventory.status.receiving")}</option>
+                        <option value={StockTransferStatusCodes.completed}>{translateMessage("inventory.status.completed")}</option>
+                        <option value={StockTransferStatusCodes.completedWithMissing}>{translateMessage("inventory.status.completedWithMissing")}</option>
+                      </NativeSelect>
+                    )}
+                  </FormField>
+                </div>
+              }
               key={storeId}
               path={ApiEndpoints.inventory.stockTransferReceiving.list}
               fixedFilters={{ storeId }}

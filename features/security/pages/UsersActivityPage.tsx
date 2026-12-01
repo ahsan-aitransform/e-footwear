@@ -79,40 +79,41 @@ export function UsersActivityPage() {
     <div className="space-y-6">
       <PageHeader title={translateMessage("securityManagement.activity.title")} subtitle={translateMessage("securityManagement.activity.subtitle")} />
 
-      <SectionCard>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <label className="space-y-1.5 text-sm font-medium">
-            {translateMessage("securityManagement.activity.fromLabel")}
-            <Input type="date" value={fromDate} onChange={(event) => setFromDate(event.target.value)} />
-          </label>
-          <label className="space-y-1.5 text-sm font-medium">
-            {translateMessage("securityManagement.activity.toLabel")}
-            <Input type="date" value={toDate} onChange={(event) => setToDate(event.target.value)} />
-          </label>
-          <label className="space-y-1.5 text-sm font-medium">
-            {translateMessage("securityManagement.activity.userFilterLabel")}
-            <NativeSelect value={userId} onChange={(event) => setUserId(event.target.value)}>
-              <option value="">{translateMessage("securityManagement.activity.allUsers")}</option>
-              {(usersQuery.data ?? []).map((user) => (
-                <option key={user.id} value={user.id}>
-                  {user.fullName}
-                </option>
-              ))}
-            </NativeSelect>
-          </label>
-          <label className="space-y-1.5 text-sm font-medium">
-            {translateMessage("securityManagement.activity.kindFilterLabel")}
-            <NativeSelect value={entryKind} onChange={(event) => setEntryKind(event.target.value)}>
-              <option value="">{translateMessage("securityManagement.activity.allKinds")}</option>
-              <option value={UserActivityEntryKinds.businessChange}>{translateMessage("securityManagement.activity.kindChange")}</option>
-              <option value={UserActivityEntryKinds.signIn}>{translateMessage("securityManagement.activity.kindSignIn")}</option>
-            </NativeSelect>
-          </label>
-        </div>
-      </SectionCard>
-
       <SectionCard isPadded={false}>
         <ServerPaginatedDataGrid<UserActivityEntryResponse>
+          filterFields={
+            <div className="space-y-4">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="space-y-1.5 text-sm font-medium">
+                  {translateMessage("securityManagement.activity.fromLabel")}
+                  <Input type="date" value={fromDate} onChange={(event) => setFromDate(event.target.value)} />
+                </label>
+                <label className="space-y-1.5 text-sm font-medium">
+                  {translateMessage("securityManagement.activity.toLabel")}
+                  <Input type="date" value={toDate} onChange={(event) => setToDate(event.target.value)} />
+                </label>
+                <label className="space-y-1.5 text-sm font-medium">
+                  {translateMessage("securityManagement.activity.userFilterLabel")}
+                  <NativeSelect value={userId} onChange={(event) => setUserId(event.target.value)}>
+                    <option value="">{translateMessage("securityManagement.activity.allUsers")}</option>
+                    {(usersQuery.data ?? []).map((user) => (
+                      <option key={user.id} value={user.id}>
+                        {user.fullName}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                </label>
+                <label className="space-y-1.5 text-sm font-medium">
+                  {translateMessage("securityManagement.activity.kindFilterLabel")}
+                  <NativeSelect value={entryKind} onChange={(event) => setEntryKind(event.target.value)}>
+                    <option value="">{translateMessage("securityManagement.activity.allKinds")}</option>
+                    <option value={UserActivityEntryKinds.businessChange}>{translateMessage("securityManagement.activity.kindChange")}</option>
+                    <option value={UserActivityEntryKinds.signIn}>{translateMessage("securityManagement.activity.kindSignIn")}</option>
+                  </NativeSelect>
+                </label>
+              </div>
+            </div>
+          }
           path={ApiEndpoints.users.activity}
           columns={columns}
           getRowKey={(entry) => entry.entryId}

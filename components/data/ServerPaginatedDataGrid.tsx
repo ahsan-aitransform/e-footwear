@@ -1,6 +1,5 @@
 "use client";
 
-import { RefreshCw } from "lucide-react";
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { InlineNotice } from "@/components/feedback/InlineNotice";
 import { SearchButton } from "@/components/forms/SearchButton";
@@ -13,6 +12,7 @@ import { ToneNames } from "@/lib/design/semanticTones";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import type { PageRequest, SortState } from "@/lib/types/pagination";
 import { DataGridTable, type DataGridSelection } from "./DataGridTable";
+import { FilterDialog } from "./FilterDialog";
 import type { DataGridColumn } from "./dataGridTypes";
 
 export type ServerPaginatedDataGridProps<TRow> = {
@@ -25,6 +25,12 @@ export type ServerPaginatedDataGridProps<TRow> = {
   emptyText?: string;
   // The filters the person chooses on this screen (store, date range, status ...). They reach the server only when Search is pressed.
   filters?: QueryStringParameters;
+  // The fields that choose those filters. They are shown in a dialog, opened by the "Filters" button at the end of the toolbar.
+  filterFields?: ReactNode;
+  // Offers "Clear filters" in that dialog.
+  onClearFilters?: () => void;
+  // For a screen that sends its filters as fixedFilters: how many are in force. Counted from `filters` when not given.
+  activeFilterCount?: number;
   // Parameters that apply at once, because the screen itself sets them: the store being worked in, or filters the screen has already applied with
   // its own Search form. Changing them goes back to page 1.
   fixedFilters?: QueryStringParameters;
@@ -51,8 +57,8 @@ export type ServerPaginatedDataGridProps<TRow> = {
 
 // A list screen in one component: search box, Search button, sortable columns, server paging, totals row, selection, double-click to
 // open, loading/empty/error states, and the saved copy when offline. The server does the sorting, searching and paging.
-// Typing in the search box or choosing a filter asks nothing of the server until Search (or Enter) is pressed; paging, sorting and
-// Refresh work on what was last searched.
+// Typing in the search box or choosing a filter asks nothing of the server until Search (or Enter) is pressed, which also asks again when nothing
+// changed; paging and sorting work on what was last searched.
 export function ServerPaginatedDataGrid<TRow>({
   path,
   columns,
@@ -61,6 +67,9 @@ export function ServerPaginatedDataGrid<TRow>({
   emptyTitle,
   emptyText,
   filters,
+  filterFields,
+  onClearFilters,
+  activeFilterCount,
   fixedFilters,
   refreshKey,
   onSearch,
@@ -105,9 +114,8 @@ export function ServerPaginatedDataGrid<TRow>({
   );
   const state = usePaginatedQuery<TRow>(path, { pageRequest, filters: requestFilters, offlineCacheName });
 
-  function handleSearch(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (isSearchDisabled) return;
+  function applySearch() {
+    if (isSearchDisabled) return false;
     setAppliedSearch(searchText);
     setAppliedFilters(filters);
     setPage(DEFAULT_PAGE_NUMBER);
@@ -117,7 +125,14 @@ export function ServerPaginatedDataGrid<TRow>({
     // Pressing Search again with nothing changed still asks the server (the changes above and this make one request).
     state.refetch();
   }
-  const hasSearchButton = isSearchEnabled || filters !== undefined || onSearch !== undefined;
+  function handleSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    applySearch();
+  }
+  // Filters in a dialog bring their own Search button, so a table without a search box needs none beside them.
+  const hasSearchButton = isSearchEnabled || (filterFields === undefined && (filters !== undefined || onSearch !== undefined));
+  // How many filters the shown rows were searched with.
+  const searchedFilterCount = Object.values({ ...appliedFilters }).filter((value) => value !== undefined && value !== null && value !== "" && value !== false).length;
 
   const totalsCells = buildTotalsRow ? buildTotalsRow(state.items, state.totalCount) : undefined;
   const columnsWithTotals = useMemo(
@@ -140,7 +155,7 @@ export function ServerPaginatedDataGrid<TRow>({
 
   return (
     <div className="space-y-3">
-      {(hasSearchButton || toolbarActions) && (
+      {(hasSearchButton || toolbarActions || filterFields) && (
         <div className="flex flex-wrap items-center gap-2 px-5 pt-4 sm:px-6">
           {hasSearchButton && (
             <form role="search" onSubmit={handleSearch} className="flex flex-wrap items-center gap-2">
@@ -157,17 +172,14 @@ export function ServerPaginatedDataGrid<TRow>({
               <SearchButton isDisabled={isSearchDisabled} />
             </form>
           )}
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            onClick={state.refetch}
-            aria-label={translateMessage("dataGrid.refresh")}
-            disabled={state.isRefreshing}
-          >
-            <RefreshCw className={state.isRefreshing ? "animate-spin" : undefined} />
-          </Button>
-          <div className="ms-auto flex items-center gap-2">{toolbarActions}</div>
+          <div className="ms-auto flex flex-wrap items-center gap-2">
+            {toolbarActions}
+            {filterFields && (
+              <FilterDialog onSubmit={applySearch} isSubmitDisabled={isSearchDisabled} activeCount={activeFilterCount ?? searchedFilterCount} onClear={onClearFilters}>
+                {filterFields}
+              </FilterDialog>
+            )}
+          </div>
         </div>
       )}
 

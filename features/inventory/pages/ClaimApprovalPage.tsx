@@ -74,26 +74,28 @@ export function ClaimApprovalPage() {
   return (
     <div className="space-y-6">
       <PageHeader title={translateMessage("inventory.approval.title")} subtitle={translateMessage("inventory.approval.subtitle")} />
-      <SectionCard>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <ReportStoreSelect name="approvalStore" storeId={filters.storeId} onStoreIdChange={(storeId) => setFilters((current) => ({ ...current, storeId }))} />
-          <DateField label={translateMessage("inventory.common.fromDate")} name="approvalFromDate" value={filters.fromDate} onValueChange={(fromDate) => setFilters((current) => ({ ...current, fromDate }))} />
-          <DateField label={translateMessage("inventory.common.toDate")} name="approvalToDate" value={filters.toDate} onValueChange={(toDate) => setFilters((current) => ({ ...current, toDate }))} />
-          <FormField label={translateMessage("inventory.detail.status")} name="approvalStatus">
-            {(controlProps) => (
-              <NativeSelect {...controlProps} value={filters.statusCode} onChange={(event) => setFilters((current) => ({ ...current, statusCode: event.target.value }))}>
-                <option value="">{translateMessage("inventory.common.allStatuses")}</option>
-                <option value={ProductClaimStatusCodes.requested}>{translateMessage("inventory.status.requested")}</option>
-                <option value={ProductClaimStatusCodes.approved}>{translateMessage("inventory.status.approved")}</option>
-                <option value={ProductClaimStatusCodes.rejected}>{translateMessage("inventory.status.rejected")}</option>
-              </NativeSelect>
-            )}
-          </FormField>
-        </div>
-      </SectionCard>
       <FormResultNotice errorMessage={errorMessage} />
       <SectionCard isPadded={false}>
         <ServerPaginatedDataGrid<ProductClaimResponse>
+          filterFields={
+            <div className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <ReportStoreSelect name="approvalStore" storeId={filters.storeId} onStoreIdChange={(storeId) => setFilters((current) => ({ ...current, storeId }))} />
+                <DateField label={translateMessage("inventory.common.fromDate")} name="approvalFromDate" value={filters.fromDate} onValueChange={(fromDate) => setFilters((current) => ({ ...current, fromDate }))} />
+                <DateField label={translateMessage("inventory.common.toDate")} name="approvalToDate" value={filters.toDate} onValueChange={(toDate) => setFilters((current) => ({ ...current, toDate }))} />
+                <FormField label={translateMessage("inventory.detail.status")} name="approvalStatus">
+                  {(controlProps) => (
+                    <NativeSelect {...controlProps} value={filters.statusCode} onChange={(event) => setFilters((current) => ({ ...current, statusCode: event.target.value }))}>
+                      <option value="">{translateMessage("inventory.common.allStatuses")}</option>
+                      <option value={ProductClaimStatusCodes.requested}>{translateMessage("inventory.status.requested")}</option>
+                      <option value={ProductClaimStatusCodes.approved}>{translateMessage("inventory.status.approved")}</option>
+                      <option value={ProductClaimStatusCodes.rejected}>{translateMessage("inventory.status.rejected")}</option>
+                    </NativeSelect>
+                  )}
+                </FormField>
+              </div>
+            </div>
+          }
           refreshKey={gridVersion}
           path={ApiEndpoints.inventory.claimApprovals.list}
           filters={{ storeId: filters.storeId || undefined, fromDate: filters.fromDate || undefined, toDate: filters.toDate || undefined, statusCode: filters.statusCode || undefined }}

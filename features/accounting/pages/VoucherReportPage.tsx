@@ -1,7 +1,8 @@
 "use client";
 
+import { FilterToolbar } from "@/components/data/FilterToolbar";
 import { useErrorMessage } from "@/lib/toast/useErrorMessage";
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { FormResultNotice, InlineNotice } from "@/components/feedback/InlineNotice";
 import { LoadingIndicator } from "@/components/feedback/LoadingIndicator";
@@ -12,7 +13,6 @@ import { NativeSelect } from "@/components/forms/NativeSelect";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionCard } from "@/components/layout/SectionCard";
 import { PermissionGate } from "@/components/permissions/PermissionGate";
-import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useApiQuery } from "@/lib/api/hooks/useApiQuery";
 import { ApiEndpoints } from "@/lib/constants/apiEndpoints";
@@ -47,11 +47,16 @@ export function VoucherReportPage() {
     enabled: submitted !== null,
   });
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  function handleSubmit() {
     setMessage(undefined);
-    if (!isValidIsoDate(filters.fromDate) || !isValidIsoDate(filters.toDate)) return setMessage(translateMessage("fields.invalidDate"));
-    if (!isIsoDateRangeOrdered(filters.fromDate, filters.toDate)) return setMessage(translateMessage("accounting.reports.error.dateOrder"));
+    if (!isValidIsoDate(filters.fromDate) || !isValidIsoDate(filters.toDate)) {
+      setMessage(translateMessage("fields.invalidDate"));
+      return false;
+    }
+    if (!isIsoDateRangeOrdered(filters.fromDate, filters.toDate)) {
+      setMessage(translateMessage("accounting.reports.error.dateOrder"));
+      return false;
+    }
     setSubmitted({ ...filters });
   }
 
@@ -62,28 +67,25 @@ export function VoucherReportPage() {
   return (
     <div className="space-y-6">
       <PageHeader title={translateMessage("accounting.voucherReport.title")} subtitle={translateMessage("accounting.voucherReport.subtitle")} />
-      <div className="print:hidden">
-        <SectionCard>
-          <form onSubmit={handleSubmit} className="grid items-end gap-4 sm:grid-cols-5">
-            <FormField label={translateMessage("accounting.voucherReport.type")} name="voucher-report-type">
-              {(controlProps) => (
-                <NativeSelect {...controlProps} value={filters.voucherTypeCode} onChange={(event) => setFilters((current) => ({ ...current, voucherTypeCode: event.target.value }))}>
-                  <option value="">{translateMessage("accounting.voucherReport.allTypes")}</option>
-                  {Object.values(VoucherTypeCodes).map((code) => (
-                    <option key={code} value={code}>
-                      {translateMessage(voucherTypeTitleMessageKeys[code])}
-                    </option>
-                  ))}
-                </NativeSelect>
-              )}
-            </FormField>
-            <DateField label={translateMessage("accounting.common.from")} name="voucher-report-from" value={filters.fromDate} onValueChange={(fromDate) => setFilters((current) => ({ ...current, fromDate }))} isRequired />
-            <DateField label={translateMessage("accounting.common.to")} name="voucher-report-to" value={filters.toDate} onValueChange={(toDate) => setFilters((current) => ({ ...current, toDate }))} isRequired />
-            <ReportStoreSelect name="voucher-report-store" storeId={filters.storeId} onStoreIdChange={(storeId) => setFilters((current) => ({ ...current, storeId }))} />
-            <Button type="submit">{translateMessage("accounting.common.showReport")}</Button>
-          </form>
-        </SectionCard>
-      </div>
+      <FilterToolbar isNothingShownYet={submitted === null} submitLabel={translateMessage("accounting.common.showReport")} onSubmit={handleSubmit}>
+        <div className="grid items-end gap-4 sm:grid-cols-2">
+          <FormField label={translateMessage("accounting.voucherReport.type")} name="voucher-report-type">
+            {(controlProps) => (
+              <NativeSelect {...controlProps} value={filters.voucherTypeCode} onChange={(event) => setFilters((current) => ({ ...current, voucherTypeCode: event.target.value }))}>
+                <option value="">{translateMessage("accounting.voucherReport.allTypes")}</option>
+                {Object.values(VoucherTypeCodes).map((code) => (
+                  <option key={code} value={code}>
+                    {translateMessage(voucherTypeTitleMessageKeys[code])}
+                  </option>
+                ))}
+              </NativeSelect>
+            )}
+          </FormField>
+          <DateField label={translateMessage("accounting.common.from")} name="voucher-report-from" value={filters.fromDate} onValueChange={(fromDate) => setFilters((current) => ({ ...current, fromDate }))} isRequired />
+          <DateField label={translateMessage("accounting.common.to")} name="voucher-report-to" value={filters.toDate} onValueChange={(toDate) => setFilters((current) => ({ ...current, toDate }))} isRequired />
+          <ReportStoreSelect name="voucher-report-store" storeId={filters.storeId} onStoreIdChange={(storeId) => setFilters((current) => ({ ...current, storeId }))} />
+        </div>
+      </FilterToolbar>
       <FormResultNotice errorMessage={message} />
 
       {submitted !== null && report.status === "loading" && <LoadingIndicator />}

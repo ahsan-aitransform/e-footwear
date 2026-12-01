@@ -1,7 +1,8 @@
 "use client";
 
+import { FilterToolbar } from "@/components/data/FilterToolbar";
 import { useErrorMessage } from "@/lib/toast/useErrorMessage";
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
 import { LoadingIndicator } from "@/components/feedback/LoadingIndicator";
@@ -50,11 +51,16 @@ export function GeneralJournalPage() {
     enabled: submitted !== null,
   });
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  function handleSubmit() {
     setMessage(undefined);
-    if (!isValidIsoDate(filters.fromDate) || !isValidIsoDate(filters.toDate)) return setMessage(translateMessage("fields.invalidDate"));
-    if (!isIsoDateRangeOrdered(filters.fromDate, filters.toDate)) return setMessage(translateMessage("accounting.reports.error.dateOrder"));
+    if (!isValidIsoDate(filters.fromDate) || !isValidIsoDate(filters.toDate)) {
+      setMessage(translateMessage("fields.invalidDate"));
+      return false;
+    }
+    if (!isIsoDateRangeOrdered(filters.fromDate, filters.toDate)) {
+      setMessage(translateMessage("accounting.reports.error.dateOrder"));
+      return false;
+    }
     setPageNumber(1);
     setSubmitted({ ...filters });
   }
@@ -63,40 +69,37 @@ export function GeneralJournalPage() {
   return (
     <div className="space-y-6">
       <PageHeader title={translateMessage("accounting.reports.journal.title")} subtitle={translateMessage("accounting.reports.journal.subtitle")} />
-      <div className="print:hidden">
-        <SectionCard>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="grid items-end gap-4 sm:grid-cols-4">
-              <DateField label={translateMessage("accounting.common.from")} name="journal-from" value={filters.fromDate} onValueChange={(fromDate) => setFilters((current) => ({ ...current, fromDate }))} isRequired />
-              <DateField label={translateMessage("accounting.common.to")} name="journal-to" value={filters.toDate} onValueChange={(toDate) => setFilters((current) => ({ ...current, toDate }))} isRequired />
-              <ReportStoreSelect name="journal-store" storeId={filters.storeId} onStoreIdChange={(storeId) => setFilters((current) => ({ ...current, storeId }))} />
-              <FormField label={translateMessage("accounting.reports.journal.entryType")} name="journal-type">
-                {(controlProps) => (
-                  <NativeSelect {...controlProps} value={filters.typeCode} onChange={(event) => setFilters((current) => ({ ...current, typeCode: event.target.value }))}>
-                    <option value="">{translateMessage("accounting.reports.journal.allTypes")}</option>
-                    {Object.values(VoucherTypeCodes).map((code) => (
-                      <option key={code} value={code}>
-                        {translateMessage(voucherTypeTitleMessageKeys[code as VoucherTypeCode])}
-                      </option>
-                    ))}
-                  </NativeSelect>
-                )}
-              </FormField>
-            </div>
-            <fieldset className="flex flex-wrap items-center gap-4">
-              <label className="flex items-center gap-2 text-sm">
-                <input type="radio" name="journal-view" checked={!isDetailed} onChange={() => setIsDetailed(false)} />
-                {translateMessage("accounting.reports.journal.viewSummary")}
-              </label>
-              <label className="flex items-center gap-2 text-sm">
-                <input type="radio" name="journal-view" checked={isDetailed} onChange={() => setIsDetailed(true)} />
-                {translateMessage("accounting.reports.journal.viewDetail")}
-              </label>
-            </fieldset>
-            <Button type="submit">{translateMessage("accounting.common.showReport")}</Button>
-          </form>
-        </SectionCard>
-      </div>
+      <FilterToolbar isNothingShownYet={submitted === null} submitLabel={translateMessage("accounting.common.showReport")} onSubmit={handleSubmit}>
+        <div className="space-y-4">
+          <div className="grid items-end gap-4 sm:grid-cols-2">
+            <DateField label={translateMessage("accounting.common.from")} name="journal-from" value={filters.fromDate} onValueChange={(fromDate) => setFilters((current) => ({ ...current, fromDate }))} isRequired />
+            <DateField label={translateMessage("accounting.common.to")} name="journal-to" value={filters.toDate} onValueChange={(toDate) => setFilters((current) => ({ ...current, toDate }))} isRequired />
+            <ReportStoreSelect name="journal-store" storeId={filters.storeId} onStoreIdChange={(storeId) => setFilters((current) => ({ ...current, storeId }))} />
+            <FormField label={translateMessage("accounting.reports.journal.entryType")} name="journal-type">
+              {(controlProps) => (
+                <NativeSelect {...controlProps} value={filters.typeCode} onChange={(event) => setFilters((current) => ({ ...current, typeCode: event.target.value }))}>
+                  <option value="">{translateMessage("accounting.reports.journal.allTypes")}</option>
+                  {Object.values(VoucherTypeCodes).map((code) => (
+                    <option key={code} value={code}>
+                      {translateMessage(voucherTypeTitleMessageKeys[code as VoucherTypeCode])}
+                    </option>
+                  ))}
+                </NativeSelect>
+              )}
+            </FormField>
+          </div>
+          <fieldset className="flex flex-wrap items-center gap-4">
+            <label className="flex items-center gap-2 text-sm">
+              <input type="radio" name="journal-view" checked={!isDetailed} onChange={() => setIsDetailed(false)} />
+              {translateMessage("accounting.reports.journal.viewSummary")}
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="radio" name="journal-view" checked={isDetailed} onChange={() => setIsDetailed(true)} />
+              {translateMessage("accounting.reports.journal.viewDetail")}
+            </label>
+          </fieldset>
+        </div>
+      </FilterToolbar>
       <FormResultNotice errorMessage={message} />
 
       {submitted !== null && journal.status === "loading" && <LoadingIndicator />}

@@ -1,7 +1,8 @@
 "use client";
 
+import { FilterToolbar } from "@/components/data/FilterToolbar";
 import { useErrorMessage } from "@/lib/toast/useErrorMessage";
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { FormResultNotice, InlineNotice } from "@/components/feedback/InlineNotice";
 import { LoadingIndicator } from "@/components/feedback/LoadingIndicator";
@@ -9,7 +10,6 @@ import { DateField, isValidIsoDate } from "@/components/forms/DateField";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionCard } from "@/components/layout/SectionCard";
 import { PermissionGate } from "@/components/permissions/PermissionGate";
-import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -44,10 +44,12 @@ export function TrialBalancePage({ isDetailed }: { isDetailed: boolean }) {
     { query: submitted ?? {}, enabled: submitted !== null },
   );
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  function handleSubmit() {
     setMessage(undefined);
-    if (!isValidIsoDate(asOfDate)) return setMessage(translateMessage("fields.invalidDate"));
+    if (!isValidIsoDate(asOfDate)) {
+      setMessage(translateMessage("fields.invalidDate"));
+      return false;
+    }
     setSubmitted({ asOfDate, storeId, includeZeroBalances });
   }
 
@@ -58,19 +60,16 @@ export function TrialBalancePage({ isDetailed }: { isDetailed: boolean }) {
         title={translateMessage(isDetailed ? "accounting.reports.trial.detailTitle" : "accounting.reports.trial.title")}
         subtitle={translateMessage(isDetailed ? "accounting.reports.trial.detailSubtitle" : "accounting.reports.trial.subtitle")}
       />
-      <div className="print:hidden">
-        <SectionCard>
-          <form onSubmit={handleSubmit} className="grid items-end gap-4 sm:grid-cols-4">
-            <DateField label={translateMessage("accounting.reports.trial.asOf")} name="trial-as-of" value={asOfDate} onValueChange={setAsOfDate} isRequired />
-            <ReportStoreSelect name="trial-store" storeId={storeId} onStoreIdChange={setStoreId} />
-            <div className="flex items-center gap-2 pb-1">
-              <Checkbox id="trial-include-zero" checked={includeZeroBalances} onCheckedChange={(checked) => setIncludeZeroBalances(checked === true)} />
-              <Label htmlFor="trial-include-zero">{translateMessage("accounting.reports.trial.includeZero")}</Label>
-            </div>
-            <Button type="submit">{translateMessage("accounting.common.showReport")}</Button>
-          </form>
-        </SectionCard>
-      </div>
+      <FilterToolbar isNothingShownYet={submitted === null} submitLabel={translateMessage("accounting.common.showReport")} onSubmit={handleSubmit}>
+        <div className="grid items-end gap-4 sm:grid-cols-2">
+          <DateField label={translateMessage("accounting.reports.trial.asOf")} name="trial-as-of" value={asOfDate} onValueChange={setAsOfDate} isRequired />
+          <ReportStoreSelect name="trial-store" storeId={storeId} onStoreIdChange={setStoreId} />
+          <div className="flex items-center gap-2 pb-1">
+            <Checkbox id="trial-include-zero" checked={includeZeroBalances} onCheckedChange={(checked) => setIncludeZeroBalances(checked === true)} />
+            <Label htmlFor="trial-include-zero">{translateMessage("accounting.reports.trial.includeZero")}</Label>
+          </div>
+        </div>
+      </FilterToolbar>
       <FormResultNotice errorMessage={message} />
 
       {submitted !== null && report.status === "loading" && <LoadingIndicator />}

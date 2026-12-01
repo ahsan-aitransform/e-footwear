@@ -1,7 +1,8 @@
 "use client";
 
+import { FilterToolbar } from "@/components/data/FilterToolbar";
 import { useErrorMessage } from "@/lib/toast/useErrorMessage";
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
 import { LoadingIndicator } from "@/components/feedback/LoadingIndicator";
@@ -10,7 +11,6 @@ import { DateField, isValidIsoDate } from "@/components/forms/DateField";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionCard } from "@/components/layout/SectionCard";
 import { PermissionGate } from "@/components/permissions/PermissionGate";
-import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useApiQuery } from "@/lib/api/hooks/useApiQuery";
 import { ApiEndpoints } from "@/lib/constants/apiEndpoints";
@@ -42,10 +42,12 @@ export function CashAndBankBalancesPage() {
     enabled: submitted !== null,
   });
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  function handleSubmit() {
     setMessage(undefined);
-    if (!isValidIsoDate(asOfDate)) return setMessage(translateMessage("fields.invalidDate"));
+    if (!isValidIsoDate(asOfDate)) {
+      setMessage(translateMessage("fields.invalidDate"));
+      return false;
+    }
     setSubmitted({ asOfDate, storeId });
   }
 
@@ -53,15 +55,12 @@ export function CashAndBankBalancesPage() {
   return (
     <div className="space-y-6">
       <PageHeader title={translateMessage("cashManagement.balances.title")} subtitle={translateMessage("cashManagement.balances.subtitle")} />
-      <div className="print:hidden">
-        <SectionCard>
-          <form onSubmit={handleSubmit} className="grid items-end gap-4 sm:grid-cols-4">
-            <DateField label={translateMessage("cashManagement.balances.asOf")} name="cash-bank-as-of" value={asOfDate} onValueChange={setAsOfDate} isRequired />
-            <ReportStoreSelect name="cash-bank-store" storeId={storeId} onStoreIdChange={setStoreId} />
-            <Button type="submit">{translateMessage("accounting.common.showReport")}</Button>
-          </form>
-        </SectionCard>
-      </div>
+      <FilterToolbar submitLabel={translateMessage("accounting.common.showReport")} onSubmit={handleSubmit}>
+        <div className="grid items-end gap-4 sm:grid-cols-2">
+          <DateField label={translateMessage("cashManagement.balances.asOf")} name="cash-bank-as-of" value={asOfDate} onValueChange={setAsOfDate} isRequired />
+          <ReportStoreSelect name="cash-bank-store" storeId={storeId} onStoreIdChange={setStoreId} />
+        </div>
+      </FilterToolbar>
       <FormResultNotice errorMessage={message} />
 
       {balances.status === "loading" && <LoadingIndicator />}

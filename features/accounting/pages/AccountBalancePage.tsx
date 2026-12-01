@@ -1,7 +1,8 @@
 "use client";
 
+import { FilterToolbar } from "@/components/data/FilterToolbar";
 import { useErrorMessage } from "@/lib/toast/useErrorMessage";
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
 import { LoadingIndicator } from "@/components/feedback/LoadingIndicator";
@@ -11,7 +12,6 @@ import { NativeSelect } from "@/components/forms/NativeSelect";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionCard } from "@/components/layout/SectionCard";
 import { PermissionGate } from "@/components/permissions/PermissionGate";
-import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useApiQuery } from "@/lib/api/hooks/useApiQuery";
 import { ApiEndpoints } from "@/lib/constants/apiEndpoints";
@@ -45,11 +45,13 @@ export function AccountBalancePage() {
     enabled: submitted !== null,
   });
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  function handleSubmit() {
     setMessage(undefined);
-    if (!isValidIsoDate(asOfDate)) return setMessage(translateMessage("fields.invalidDate"));
-    if (accountTypeFilter === "") return;
+    if (!isValidIsoDate(asOfDate)) {
+      setMessage(translateMessage("fields.invalidDate"));
+      return false;
+    }
+    if (accountTypeFilter === "") return false;
     setSubmitted({ asOfDate, storeId, accountTypeFilter, amountTypeFilter });
   }
 
@@ -57,35 +59,32 @@ export function AccountBalancePage() {
   return (
     <div className="space-y-6">
       <PageHeader title={translateMessage("accounting.reports.balance.title")} subtitle={translateMessage("accounting.reports.balance.subtitle")} />
-      <div className="print:hidden">
-        <SectionCard>
-          <form onSubmit={handleSubmit} className="grid items-end gap-4 sm:grid-cols-5">
-            <DateField label={translateMessage("accounting.reports.balance.asOf")} name="balance-as-of" value={asOfDate} onValueChange={setAsOfDate} isRequired />
-            <ReportStoreSelect name="balance-store" storeId={storeId} onStoreIdChange={setStoreId} />
-            <FormField label={translateMessage("accounting.reports.balance.accountType")} name="balance-account-type">
-              {(controlProps) => (
-                <NativeSelect {...controlProps} value={accountTypeFilter} onChange={(event) => setChosenTypeFilter(event.target.value)}>
-                  {(typeOptions.data ?? []).map((option) => (
-                    <option key={option.filterCode} value={option.filterCode}>
-                      {option.title}
-                    </option>
-                  ))}
-                </NativeSelect>
-              )}
-            </FormField>
-            <FormField label={translateMessage("accounting.reports.balance.amountType")} name="balance-amount-type">
-              {(controlProps) => (
-                <NativeSelect {...controlProps} value={amountTypeFilter} onChange={(event) => setAmountTypeFilter(event.target.value)}>
-                  <option value={BalanceSideCodes.all}>{translateMessage("accounting.reports.balance.amountType.all")}</option>
-                  <option value={BalanceSideCodes.debit}>{translateMessage("accounting.reports.balance.amountType.debit")}</option>
-                  <option value={BalanceSideCodes.credit}>{translateMessage("accounting.reports.balance.amountType.credit")}</option>
-                </NativeSelect>
-              )}
-            </FormField>
-            <Button type="submit">{translateMessage("accounting.common.showReport")}</Button>
-          </form>
-        </SectionCard>
-      </div>
+      <FilterToolbar isNothingShownYet={submitted === null} submitLabel={translateMessage("accounting.common.showReport")} onSubmit={handleSubmit}>
+        <div className="grid items-end gap-4 sm:grid-cols-2">
+          <DateField label={translateMessage("accounting.reports.balance.asOf")} name="balance-as-of" value={asOfDate} onValueChange={setAsOfDate} isRequired />
+          <ReportStoreSelect name="balance-store" storeId={storeId} onStoreIdChange={setStoreId} />
+          <FormField label={translateMessage("accounting.reports.balance.accountType")} name="balance-account-type">
+            {(controlProps) => (
+              <NativeSelect {...controlProps} value={accountTypeFilter} onChange={(event) => setChosenTypeFilter(event.target.value)}>
+                {(typeOptions.data ?? []).map((option) => (
+                  <option key={option.filterCode} value={option.filterCode}>
+                    {option.title}
+                  </option>
+                ))}
+              </NativeSelect>
+            )}
+          </FormField>
+          <FormField label={translateMessage("accounting.reports.balance.amountType")} name="balance-amount-type">
+            {(controlProps) => (
+              <NativeSelect {...controlProps} value={amountTypeFilter} onChange={(event) => setAmountTypeFilter(event.target.value)}>
+                <option value={BalanceSideCodes.all}>{translateMessage("accounting.reports.balance.amountType.all")}</option>
+                <option value={BalanceSideCodes.debit}>{translateMessage("accounting.reports.balance.amountType.debit")}</option>
+                <option value={BalanceSideCodes.credit}>{translateMessage("accounting.reports.balance.amountType.credit")}</option>
+              </NativeSelect>
+            )}
+          </FormField>
+        </div>
+      </FilterToolbar>
       <FormResultNotice errorMessage={message} />
 
       {submitted !== null && report.status === "loading" && <LoadingIndicator />}

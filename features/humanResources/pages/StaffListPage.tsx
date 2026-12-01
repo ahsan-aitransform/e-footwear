@@ -68,23 +68,25 @@ export function StaffListPage() {
           </PermissionGate>
         }
       />
-      <SectionCard>
-        <div className="grid items-end gap-4 sm:grid-cols-3">
-          <StoreFilterSelect
-            name="staff-store"
-            label={translateMessage("humanResources.staff.filter.store")}
-            allStoresLabel={translateMessage("humanResources.staff.filter.allStores")}
-            storeId={storeId}
-            onStoreIdChange={setStoreId}
-          />
-          <div className="flex items-center gap-2 pb-2">
-            <Switch id="staff-show-former" checked={includeFormerStaff} onCheckedChange={setIncludeFormerStaff} />
-            <Label htmlFor="staff-show-former">{translateMessage("humanResources.staff.filter.showFormer")}</Label>
-          </div>
-        </div>
-      </SectionCard>
       <SectionCard isPadded={false}>
         <ServerPaginatedDataGrid<StaffListItemResponse>
+          filterFields={
+            <div className="space-y-4">
+              <div className="grid items-end gap-4 sm:grid-cols-2">
+                <StoreFilterSelect
+                  name="staff-store"
+                  label={translateMessage("humanResources.staff.filter.store")}
+                  allStoresLabel={translateMessage("humanResources.staff.filter.allStores")}
+                  storeId={storeId}
+                  onStoreIdChange={setStoreId}
+                />
+                <div className="flex items-center gap-2 pb-2">
+                  <Switch id="staff-show-former" checked={includeFormerStaff} onCheckedChange={setIncludeFormerStaff} />
+                  <Label htmlFor="staff-show-former">{translateMessage("humanResources.staff.filter.showFormer")}</Label>
+                </div>
+              </div>
+            </div>
+          }
           path={ApiEndpoints.staff.list}
           columns={columns}
           getRowKey={(staff) => staff.staffId}

@@ -58,39 +58,41 @@ export function PlatformAuditLogPage() {
   return (
     <>
       <PageHeader title={translateMessage("platform.auditLog.title")} subtitle={translateMessage("platform.auditLog.subtitle")} />
-      <div className="grid gap-4 sm:grid-cols-4">
-        <FormField label={translateMessage("platform.auditLog.company")} name="auditCompany">
-          {(controlProps) => (
-            <NativeSelect {...controlProps} value={companyId} onChange={(event) => setCompanyId(event.target.value)}>
-              <option value="">{translateMessage("platform.auditLog.anyCompany")}</option>
-              {(companies.data ?? []).map((company) => (
-                <option key={company.id} value={company.id}>
-                  {company.name}
-                </option>
-              ))}
-            </NativeSelect>
-          )}
-        </FormField>
-        <FormField label={translateMessage("platform.auditLog.action")} name="auditAction">
-          {(controlProps) => (
-            <NativeSelect {...controlProps} value={actionCode} onChange={(event) => setActionCode(event.target.value)}>
-              <option value="">{translateMessage("platform.auditLog.anyAction")}</option>
-              {AdministratorActionCodes.map((code) => (
-                <option key={code} value={code}>
-                  {translateMessage(`platform.auditLog.action.${code}`)}
-                </option>
-              ))}
-            </NativeSelect>
-          )}
-        </FormField>
-        <FormField label={translateMessage("platform.auditLog.fromDate")} name="auditFrom">
-          {(controlProps) => <Input {...controlProps} type="date" value={fromDate} onChange={(event) => setFromDate(event.target.value)} />}
-        </FormField>
-        <FormField label={translateMessage("platform.auditLog.toDate")} name="auditTo">
-          {(controlProps) => <Input {...controlProps} type="date" value={toDate} onChange={(event) => setToDate(event.target.value)} />}
-        </FormField>
-      </div>
       <ServerPaginatedDataGrid<AdministratorAuditEntryResponse>
+        filterFields={
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField label={translateMessage("platform.auditLog.company")} name="auditCompany">
+              {(controlProps) => (
+                <NativeSelect {...controlProps} value={companyId} onChange={(event) => setCompanyId(event.target.value)}>
+                  <option value="">{translateMessage("platform.auditLog.anyCompany")}</option>
+                  {(companies.data ?? []).map((company) => (
+                    <option key={company.id} value={company.id}>
+                      {company.name}
+                    </option>
+                  ))}
+                </NativeSelect>
+              )}
+            </FormField>
+            <FormField label={translateMessage("platform.auditLog.action")} name="auditAction">
+              {(controlProps) => (
+                <NativeSelect {...controlProps} value={actionCode} onChange={(event) => setActionCode(event.target.value)}>
+                  <option value="">{translateMessage("platform.auditLog.anyAction")}</option>
+                  {AdministratorActionCodes.map((code) => (
+                    <option key={code} value={code}>
+                      {translateMessage(`platform.auditLog.action.${code}`)}
+                    </option>
+                  ))}
+                </NativeSelect>
+              )}
+            </FormField>
+            <FormField label={translateMessage("platform.auditLog.fromDate")} name="auditFrom">
+              {(controlProps) => <Input {...controlProps} type="date" value={fromDate} onChange={(event) => setFromDate(event.target.value)} />}
+            </FormField>
+            <FormField label={translateMessage("platform.auditLog.toDate")} name="auditTo">
+              {(controlProps) => <Input {...controlProps} type="date" value={toDate} onChange={(event) => setToDate(event.target.value)} />}
+            </FormField>
+          </div>
+        }
         path={ApiEndpoints.platformAuditLog.list}
         columns={columns}
         getRowKey={(entry) => entry.id}

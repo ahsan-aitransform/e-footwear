@@ -87,18 +87,6 @@ export function CommissionEntriesPage() {
           </PermissionGate>
         }
       />
-      <SectionCard>
-        <div className="grid items-end gap-4 sm:grid-cols-3 lg:grid-cols-5">
-          <StoreFilterSelect name="commission-entries-store" label={translateMessage("commissions.entries.filter.store")} allStoresLabel={translateMessage("commissions.entries.filter.allStores")} storeId={storeId} onStoreIdChange={setStoreId} />
-          <CommissionStaffFilterSelect name="commission-entries-staff" label={translateMessage("commissions.entries.filter.staff")} allStaffLabel={translateMessage("commissions.entries.filter.allStaff")} staffId={staffId} onStaffIdChange={setStaffId} />
-          <FormField label={translateMessage("commissions.entries.filter.status")} name="commission-entries-status">
-            {(controlProps) => <OptionSelect {...controlProps} options={statusOptions} value={statusCode} onValueChange={setStatusCode} emptyOptionLabel={translateMessage("commissions.entries.filter.allStatuses")} />}
-          </FormField>
-          <DateField label={translateMessage("commissions.entries.filter.fromDate")} name="commission-entries-from" value={fromDate} onValueChange={setFromDate} />
-          <DateField label={translateMessage("commissions.entries.filter.toDate")} name="commission-entries-to" value={toDate} onValueChange={setToDate} />
-        </div>
-        {isDateOrderWrong && <InlineNotice tone={ToneNames.warning}>{translateMessage("commissions.entries.filter.dateOrder")}</InlineNotice>}
-      </SectionCard>
 
       {totals.data && (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -111,6 +99,20 @@ export function CommissionEntriesPage() {
 
       <SectionCard isPadded={false}>
         <ServerPaginatedDataGrid<CommissionEntryResponse>
+          filterFields={
+            <div className="space-y-4">
+              <div className="grid items-end gap-4 sm:grid-cols-2">
+                <StoreFilterSelect name="commission-entries-store" label={translateMessage("commissions.entries.filter.store")} allStoresLabel={translateMessage("commissions.entries.filter.allStores")} storeId={storeId} onStoreIdChange={setStoreId} />
+                <CommissionStaffFilterSelect name="commission-entries-staff" label={translateMessage("commissions.entries.filter.staff")} allStaffLabel={translateMessage("commissions.entries.filter.allStaff")} staffId={staffId} onStaffIdChange={setStaffId} />
+                <FormField label={translateMessage("commissions.entries.filter.status")} name="commission-entries-status">
+                  {(controlProps) => <OptionSelect {...controlProps} options={statusOptions} value={statusCode} onValueChange={setStatusCode} emptyOptionLabel={translateMessage("commissions.entries.filter.allStatuses")} />}
+                </FormField>
+                <DateField label={translateMessage("commissions.entries.filter.fromDate")} name="commission-entries-from" value={fromDate} onValueChange={setFromDate} />
+                <DateField label={translateMessage("commissions.entries.filter.toDate")} name="commission-entries-to" value={toDate} onValueChange={setToDate} />
+              </div>
+              {isDateOrderWrong && <InlineNotice tone={ToneNames.warning}>{translateMessage("commissions.entries.filter.dateOrder")}</InlineNotice>}
+            </div>
+          }
           path={ApiEndpoints.commissions.entries}
           columns={columns}
           getRowKey={(entry) => entry.id}

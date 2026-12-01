@@ -39,6 +39,7 @@ export function CatalogueFilterFields({
   onChange,
   lookups,
   multipleSelections = {},
+  isInDialog = false,
 }: {
   fields: readonly CatalogueFilterFieldName[];
   values: ProductListFilterValues;
@@ -46,10 +47,12 @@ export function CatalogueFilterFields({
   lookups: CatalogueLookups;
   // A field listed here takes several choices, kept by the screen instead of in `values`.
   multipleSelections?: Partial<Record<CatalogueFilterFieldName, { values: readonly string[]; onValuesChange: (values: string[]) => void }>>;
+  // A dialog has room for two fields beside each other, whatever the width of the screen.
+  isInDialog?: boolean;
 }) {
   const { translateMessage } = useTranslation();
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className={isInDialog ? "grid gap-4 sm:grid-cols-2" : "grid gap-4 sm:grid-cols-2 lg:grid-cols-4"}>
       {fields.map((field) => (
         <FormField key={field} label={translateMessage(labelByField[field])} name={`catalogue-filter-${field}`}>
           {(controlProps) => {

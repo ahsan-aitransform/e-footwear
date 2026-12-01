@@ -1,5 +1,6 @@
 "use client";
 
+import { FilterToolbar } from "@/components/data/FilterToolbar";
 import { Printer } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -8,7 +9,6 @@ import { LoadingIndicator } from "@/components/feedback/LoadingIndicator";
 import { DateField } from "@/components/forms/DateField";
 import { FormField } from "@/components/forms/FormField";
 import { NativeSelect } from "@/components/forms/NativeSelect";
-import { SearchButton } from "@/components/forms/SearchButton";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionCard } from "@/components/layout/SectionCard";
 import { Button } from "@/components/ui/button";
@@ -74,16 +74,14 @@ export function ContactAccountDetailPage({ config }: { config: ContactScreenConf
           ) : undefined
         }
       />
-      <SectionCard>
-        <form
-          className="grid items-end gap-4 md:grid-cols-5 print:hidden"
-          onSubmit={(event) => {
-            event.preventDefault();
-            setSearched({ contactId, fromDate, toDate });
-            setPageNumber(1);
-            if (searched.contactId !== "") ledger.refetch();
-          }}
-        >
+      <FilterToolbar
+        onSubmit={() => {
+          setSearched({ contactId, fromDate, toDate });
+          setPageNumber(1);
+          if (searched.contactId !== "") ledger.refetch();
+        }}
+      >
+        <div className="grid items-end gap-4 sm:grid-cols-2">
           <FormField label={text("ledger.find")} name="ledgerContactSearch" hint={search.isTooShort ? translateMessage("common.typeMoreToSearch", { count: SUGGESTION_MINIMUM_LENGTH }) : undefined}>
             {(controlProps) => <Input {...controlProps} type="search" value={searchText} onChange={(event) => setSearchText(event.target.value)} />}
           </FormField>
@@ -106,9 +104,8 @@ export function ContactAccountDetailPage({ config }: { config: ContactScreenConf
           </FormField>
           <DateField label={text("ledger.from")} name="ledgerFrom" value={fromDate} onValueChange={setFromDate} />
           <DateField label={text("ledger.to")} name="ledgerTo" value={toDate} onValueChange={setToDate} />
-          <SearchButton className="w-fit" />
-        </form>
-      </SectionCard>
+        </div>
+      </FilterToolbar>
 
       {searched.contactId === "" && <p className="text-sm text-muted-foreground">{text("ledger.chooseFirst")}</p>}
       {ledger.status === "loading" && searched.contactId !== "" && <LoadingIndicator />}

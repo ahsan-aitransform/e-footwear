@@ -58,21 +58,23 @@ export function StaffTransfersPage() {
           </PermissionGate>
         }
       />
-      <SectionCard>
-        <div className="grid items-end gap-4 sm:grid-cols-3">
-          <StoreFilterSelect
-            name="staff-transfers-store"
-            label={translateMessage("humanResources.transfers.filter.store")}
-            allStoresLabel={translateMessage("humanResources.staff.filter.allStores")}
-            storeId={storeId}
-            onStoreIdChange={setStoreId}
-          />
-          <DateField label={translateMessage("humanResources.transfers.filter.from")} name="staff-transfers-from" value={fromDate} onValueChange={setFromDate} />
-          <DateField label={translateMessage("humanResources.transfers.filter.to")} name="staff-transfers-to" value={toDate} onValueChange={setToDate} />
-        </div>
-      </SectionCard>
       <SectionCard isPadded={false}>
         <ServerPaginatedDataGrid<StaffTransferListItemResponse>
+          filterFields={
+            <div className="space-y-4">
+              <div className="grid items-end gap-4 sm:grid-cols-2">
+                <StoreFilterSelect
+                  name="staff-transfers-store"
+                  label={translateMessage("humanResources.transfers.filter.store")}
+                  allStoresLabel={translateMessage("humanResources.staff.filter.allStores")}
+                  storeId={storeId}
+                  onStoreIdChange={setStoreId}
+                />
+                <DateField label={translateMessage("humanResources.transfers.filter.from")} name="staff-transfers-from" value={fromDate} onValueChange={setFromDate} />
+                <DateField label={translateMessage("humanResources.transfers.filter.to")} name="staff-transfers-to" value={toDate} onValueChange={setToDate} />
+              </div>
+            </div>
+          }
           path={ApiEndpoints.staff.transfers}
           columns={columns}
           getRowKey={(move) => move.id}

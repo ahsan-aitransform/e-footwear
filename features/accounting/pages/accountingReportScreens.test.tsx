@@ -2,6 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PermissionCodes } from "@/lib/contracts/permissionCodes";
+import { openFilters } from "@/tests/support/filters";
 import { installFetchMock, type RecordedRequest } from "@/tests/support/fetchMock";
 import { TEST_STORE_ID, buildCompanyUserSession, resetBrowserStateForTests, seedVerifiedSession } from "@/tests/support/sessionFixtures";
 import type { CurrentSessionResponse } from "@/lib/types/session";
@@ -65,6 +66,7 @@ describe("trial balance screen", () => {
     const user = userEvent.setup();
     await openScreen(sessionWith(...permissions), serverReturning(trialBalance()), <TrialBalancePage isDetailed />);
 
+    await openFilters(user);
     await user.click(screen.getByRole("button", { name: "Show report" }));
 
     expect(await screen.findByText("The books balance: total debit equals total credit.")).toBeInTheDocument();
@@ -78,6 +80,7 @@ describe("trial balance screen", () => {
     const user = userEvent.setup();
     await openScreen(sessionWith(...permissions), serverReturning(trialBalance({ totalCreditAmount: 80_000, isBalanced: false })), <TrialBalancePage isDetailed />);
 
+    await openFilters(user);
     await user.click(screen.getByRole("button", { name: "Show report" }));
 
     expect(await screen.findByText(/Total debit and total credit differ/)).toBeInTheDocument();
@@ -87,6 +90,7 @@ describe("trial balance screen", () => {
     const user = userEvent.setup();
     await openScreen(sessionWith(PermissionCodes.REPORTS.DETAIL_TRIAL_BALANCE.VIEW), serverReturning(trialBalance()), <TrialBalancePage isDetailed />);
 
+    await openFilters(user);
     await user.click(screen.getByRole("button", { name: "Show report" }));
     await screen.findByText("Cash in hand");
 

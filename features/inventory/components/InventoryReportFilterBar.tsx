@@ -1,18 +1,18 @@
 "use client";
 
+import { FilterToolbar } from "@/components/data/FilterToolbar";
 import { useErrorMessage } from "@/lib/toast/useErrorMessage";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
 import { DateField, isValidIsoDate } from "@/components/forms/DateField";
-import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { ReportStoreSelect } from "@/features/accounting/components/ReportStoreSelect";
 import { firstDayOfCurrentMonthAsIsoDate, isIsoDateRangeOrdered, todayAsIsoDate } from "@/features/accounting/logic/reportDates";
 
 export type InventoryReportFilters = { storeId: string; fromDate: string; toDate: string };
 
-// The filter form every inventory report shares (docx 8.20 to 8.31): Store, From, To and the Show button; a report adds its own fields as children. The dates are
-// checked here so the person sees the problem next to the form. The form never prints (print:hidden).
+// The filters every inventory report shares (docx 8.20 to 8.31): Store, From, To and the Show button, in the filter dialog; a report adds its own fields. The
+// dates are checked here. The toolbar never prints.
 export function InventoryReportFilterBar({
   onShow,
   extraFields,
@@ -28,27 +28,31 @@ export function InventoryReportFilterBar({
   const [filters, setFilters] = useState<InventoryReportFilters>({ storeId: "", fromDate: firstDayOfCurrentMonthAsIsoDate(), toDate: todayAsIsoDate() });
   const [errorMessage, setErrorMessage] = useErrorMessage();
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  function handleSubmit() {
     setErrorMessage(undefined);
-    if (!isValidIsoDate(filters.fromDate) || !isValidIsoDate(filters.toDate)) return setErrorMessage(translateMessage("fields.invalidDate"));
-    if (!isIsoDateRangeOrdered(filters.fromDate, filters.toDate)) return setErrorMessage(translateMessage("inventory.report.dateOrder"));
+    if (!isValidIsoDate(filters.fromDate) || !isValidIsoDate(filters.toDate)) {
+      setErrorMessage(translateMessage("fields.invalidDate"));
+      return false;
+    }
+    if (!isIsoDateRangeOrdered(filters.fromDate, filters.toDate)) {
+      setErrorMessage(translateMessage("inventory.report.dateOrder"));
+      return false;
+    }
     onShow(filters);
+    return true;
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 print:hidden">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {isStoreEnabled && <ReportStoreSelect name="inventoryReportStore" storeId={filters.storeId} onStoreIdChange={(storeId) => setFilters((current) => ({ ...current, storeId }))} />}
-        <DateField label={translateMessage("inventory.common.fromDate")} name="inventoryReportFrom" value={filters.fromDate} onValueChange={(fromDate) => setFilters((current) => ({ ...current, fromDate }))} />
-        <DateField label={translateMessage("inventory.common.toDate")} name="inventoryReportTo" value={filters.toDate} onValueChange={(toDate) => setFilters((current) => ({ ...current, toDate }))} />
-        {extraFields}
-      </div>
+    <>
+      <FilterToolbar submitLabel={translateMessage("inventory.report.show")} onSubmit={handleSubmit} actions={actions}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {isStoreEnabled && <ReportStoreSelect name="inventoryReportStore" storeId={filters.storeId} onStoreIdChange={(storeId) => setFilters((current) => ({ ...current, storeId }))} />}
+          <DateField label={translateMessage("inventory.common.fromDate")} name="inventoryReportFrom" value={filters.fromDate} onValueChange={(fromDate) => setFilters((current) => ({ ...current, fromDate }))} />
+          <DateField label={translateMessage("inventory.common.toDate")} name="inventoryReportTo" value={filters.toDate} onValueChange={(toDate) => setFilters((current) => ({ ...current, toDate }))} />
+          {extraFields}
+        </div>
+      </FilterToolbar>
       <FormResultNotice errorMessage={errorMessage} />
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit">{translateMessage("inventory.report.show")}</Button>
-        {actions}
-      </div>
-    </form>
+    </>
   );
 }

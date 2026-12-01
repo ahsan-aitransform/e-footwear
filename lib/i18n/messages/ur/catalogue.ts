@@ -247,7 +247,7 @@ export const catalogueUrduMessages: Record<keyof typeof catalogueEnglishMessages
   "catalogue.productDiscountsOnStores.confirmText": "ہر نشان زدہ اسٹور کو اس پروڈکٹ کے لیے اپنا رعایتی اصول ملے گا۔ اس اسٹور میں پروڈکٹ کی پچھلی رعایت بدل جائے گی۔",
   "catalogue.result.discountOnStores": "{stores} اسٹورز میں رعایت دی گئی۔",
   "catalogue.removeDiscounts.subtitle": "اسٹور چنیں، پروڈکٹس پر نشان لگائیں اور ان کی رعایت ہٹائیں۔ پچھلی فروخت قیمت بھی واپس کی جا سکتی ہے۔",
-  "catalogue.removeDiscounts.chooseStore": "اس کی پروڈکٹس دیکھنے کے لیے اوپر اسٹور چنیں۔",
+  "catalogue.removeDiscounts.chooseStore": "اس کی پروڈکٹس دیکھنے کے لیے فلٹرز دبا کر اسٹور چنیں۔",
   "catalogue.removeDiscounts.actionTitle": "نشان زدہ پروڈکٹس کی رعایت ہٹائیں",
   "catalogue.removeDiscounts.restorePrice": "پچھلی فروخت قیمت بھی واپس کریں",
   "catalogue.removeDiscounts.apply": "رعایتیں ہٹائیں",

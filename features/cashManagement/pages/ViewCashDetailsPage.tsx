@@ -40,14 +40,16 @@ export function ViewCashDetailsPage() {
   return (
     <div className="space-y-6">
       <PageHeader title={translateMessage("navigation.item.viewCashDetails")} subtitle={translateMessage("cash.view.subtitle")} />
-      <SectionCard>
-        <div className="grid gap-4 md:grid-cols-2">
-          <DateField label={translateMessage("customers.ledger.from")} name="cashViewFrom" value={fromDate} onValueChange={setFromDate} />
-          <DateField label={translateMessage("customers.ledger.to")} name="cashViewTo" value={toDate} onValueChange={setToDate} />
-        </div>
-      </SectionCard>
       <SectionCard isPadded={false}>
         <ServerPaginatedDataGrid<CashCountListItemResponse>
+          filterFields={
+            <div className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <DateField label={translateMessage("customers.ledger.from")} name="cashViewFrom" value={fromDate} onValueChange={setFromDate} />
+                <DateField label={translateMessage("customers.ledger.to")} name="cashViewTo" value={toDate} onValueChange={setToDate} />
+              </div>
+            </div>
+          }
           path={ApiEndpoints.cashCounts.list}
           columns={columns}
           getRowKey={(row) => row.id}

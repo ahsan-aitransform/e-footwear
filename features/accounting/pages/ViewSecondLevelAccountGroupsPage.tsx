@@ -1,5 +1,6 @@
 "use client";
 
+import { FilterToolbar } from "@/components/data/FilterToolbar";
 import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
@@ -8,7 +9,6 @@ import { FormResultNotice } from "@/components/feedback/InlineNotice";
 import { LoadingIndicator } from "@/components/feedback/LoadingIndicator";
 import { FormField } from "@/components/forms/FormField";
 import { NativeSelect } from "@/components/forms/NativeSelect";
-import { SearchButton } from "@/components/forms/SearchButton";
 import { TextInputField } from "@/components/forms/TextInputField";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionCard } from "@/components/layout/SectionCard";
@@ -71,28 +71,27 @@ export function ViewSecondLevelAccountGroupsPage() {
       <PageHeader title={translateMessage("navigation.item.viewSecondLevelAccountGroups")} subtitle={translateMessage("accounting.groups.viewSubtitle")} />
       <SectionCard isPadded={false}>
         <div className="space-y-4 p-4">
-          <form
-            className="flex flex-wrap items-end gap-3"
-            onSubmit={(event) => {
-              event.preventDefault();
+          <FilterToolbar
+            onSubmit={() => {
               setSearchedMainTypeCode(mainTypeCode);
               groups.refetch();
             }}
           >
-          <FormField label={translateMessage("accounting.column.mainType")} name="mainTypeFilter">
-            {(controlProps) => (
-              <NativeSelect {...controlProps} value={mainTypeCode} onChange={(event) => setMainTypeCode(event.target.value)}>
-                <option value="">{translateMessage("accounting.groups.allMainTypes")}</option>
-                {(mainTypes.data ?? []).map((mainType) => (
-                  <option key={mainType.code} value={mainType.code}>
-                    {mainType.displayName}
-                  </option>
-                ))}
-              </NativeSelect>
-            )}
-          </FormField>
-          <SearchButton />
-          </form>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField label={translateMessage("accounting.column.mainType")} name="mainTypeFilter">
+                {(controlProps) => (
+                  <NativeSelect {...controlProps} value={mainTypeCode} onChange={(event) => setMainTypeCode(event.target.value)}>
+                    <option value="">{translateMessage("accounting.groups.allMainTypes")}</option>
+                    {(mainTypes.data ?? []).map((mainType) => (
+                      <option key={mainType.code} value={mainType.code}>
+                        {mainType.displayName}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                )}
+              </FormField>
+            </div>
+          </FilterToolbar>
           <FormResultNotice errorMessage={message} />
           {editingGroup && (
             <div className="flex items-end gap-2">

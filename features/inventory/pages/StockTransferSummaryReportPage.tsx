@@ -47,27 +47,25 @@ export function StockTransferSummaryReportPage() {
   return (
     <div className="space-y-6">
       <PageHeader title={translateMessage("inventory.report.summary.title")} subtitle={translateMessage("inventory.report.summary.subtitle")} />
-      <SectionCard>
-        <InventoryReportFilterBar
-          onShow={setFilters}
-          actions={
-            data && (
-              <>
-                {hasPermission(PermissionCodes.REPORTS.STOCK_TRANSFER_SUMMARY.PRINT) && <PrintButton />}
-                {hasPermission(PermissionCodes.REPORTS.STOCK_TRANSFER_SUMMARY.EXPORT) && (
-                  <ExportCsvButton
-                    fileName="stock-transfer-summary.csv"
-                    loadTable={async () => ({
-                      headers: ["From", "To", "Transfers", "Sent", "Received", "Missing", "Value"],
-                      rows: data.rows.map((row) => [row.fromStoreName, row.toStoreName, row.transferCount, row.quantityShipped, row.quantityReceived, row.quantityMissing, row.valueAmount]),
-                    })}
-                  />
-                )}
-              </>
-            )
-          }
-        />
-      </SectionCard>
+      <InventoryReportFilterBar
+        onShow={setFilters}
+        actions={
+          data && (
+            <>
+              {hasPermission(PermissionCodes.REPORTS.STOCK_TRANSFER_SUMMARY.PRINT) && <PrintButton />}
+              {hasPermission(PermissionCodes.REPORTS.STOCK_TRANSFER_SUMMARY.EXPORT) && (
+                <ExportCsvButton
+                  fileName="stock-transfer-summary.csv"
+                  loadTable={async () => ({
+                    headers: ["From", "To", "Transfers", "Sent", "Received", "Missing", "Value"],
+                    rows: data.rows.map((row) => [row.fromStoreName, row.toStoreName, row.transferCount, row.quantityShipped, row.quantityReceived, row.quantityMissing, row.valueAmount]),
+                  })}
+                />
+              )}
+            </>
+          )
+        }
+      />
       {filters && (
         <SectionCard isPadded={false}>
           <PrintedReportHeading title={translateMessage("inventory.report.summary.title")} />

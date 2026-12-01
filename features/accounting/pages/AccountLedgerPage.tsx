@@ -1,7 +1,8 @@
 "use client";
 
+import { FilterToolbar } from "@/components/data/FilterToolbar";
 import { useErrorMessage } from "@/lib/toast/useErrorMessage";
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState } from "react";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
 import { LoadingIndicator } from "@/components/feedback/LoadingIndicator";
@@ -85,13 +86,21 @@ export function AccountLedgerPage() {
     enabled: submitted !== null,
   });
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  function handleSubmit() {
     setMessage(undefined);
-    if (!isValidIsoDate(fromDate) || !isValidIsoDate(toDate)) return setMessage(translateMessage("fields.invalidDate"));
-    if (!isIsoDateRangeOrdered(fromDate, toDate)) return setMessage(translateMessage("accounting.reports.error.dateOrder"));
+    if (!isValidIsoDate(fromDate) || !isValidIsoDate(toDate)) {
+      setMessage(translateMessage("fields.invalidDate"));
+      return false;
+    }
+    if (!isIsoDateRangeOrdered(fromDate, toDate)) {
+      setMessage(translateMessage("accounting.reports.error.dateOrder"));
+      return false;
+    }
     const hasAccount = isAccountNumberMode ? accountNumber.trim() !== "" : chosenAccount !== null;
-    if (!hasAccount) return setMessage(translateMessage("accounting.reports.error.chooseAccount"));
+    if (!hasAccount) {
+      setMessage(translateMessage("accounting.reports.error.chooseAccount"));
+      return false;
+    }
     setPageNumber(1);
     setSubmitted({
       accountId: isAccountNumberMode ? "" : (chosenAccount?.accountId ?? ""),
@@ -109,54 +118,51 @@ export function AccountLedgerPage() {
   return (
     <div className="space-y-6">
       <PageHeader title={translateMessage("accounting.reports.ledger.title")} subtitle={translateMessage("accounting.reports.ledger.subtitle")} />
-      <div className="print:hidden">
-        <SectionCard>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="flex items-center gap-2">
-              <Checkbox id="ledger-use-account-number" checked={isAccountNumberMode} onCheckedChange={(checked) => setIsAccountNumberMode(checked === true)} />
-              <Label htmlFor="ledger-use-account-number">{translateMessage("accounting.reports.ledger.useAccountNumber")}</Label>
+      <FilterToolbar isNothingShownYet={submitted === null} submitLabel={translateMessage("accounting.common.showReport")} onSubmit={handleSubmit}>
+        <div className="space-y-4">
+          <div className="flex items-center gap-2">
+            <Checkbox id="ledger-use-account-number" checked={isAccountNumberMode} onCheckedChange={(checked) => setIsAccountNumberMode(checked === true)} />
+            <Label htmlFor="ledger-use-account-number">{translateMessage("accounting.reports.ledger.useAccountNumber")}</Label>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {isAccountNumberMode ? (
+              <TextInputField
+                label={translateMessage("accounting.reports.ledger.accountNumber")}
+                name="ledger-account-number"
+                value={accountNumber}
+                onChange={(event) => setAccountNumber(event.target.value)}
+                dir="ltr"
+              />
+            ) : (
+              <>
+                <FormField label={translateMessage("accounting.reports.ledger.findAccount")} name="ledger-account-search" hint={accountSearch.isTooShort ? translateMessage("common.typeMoreToSearch", { count: SUGGESTION_MINIMUM_LENGTH }) : undefined}>
+                  {(controlProps) => <Input {...controlProps} type="search" value={accountSearchText} onChange={(event) => setAccountSearchText(event.target.value)} />}
+                </FormField>
+                <FormField label={translateMessage("accounting.reports.ledger.account")} name="ledger-account" isRequired>
+                  {(controlProps) => (
+                    <SearchableSelect
+                      {...controlProps}
+                      options={accountOptions}
+                      value={chosenAccount?.accountId ?? null}
+                      onValueChange={(accountId) => setChosenAccount(foundAccounts.concat(chosenAccount ? [chosenAccount] : []).find((account) => account.accountId === accountId) ?? null)}
+                      isClearable
+                    />
+                  )}
+                </FormField>
+              </>
+            )}
+          </div>
+          <div className="grid items-end gap-4 sm:grid-cols-2">
+            <DateField label={translateMessage("accounting.common.from")} name="ledger-from" value={fromDate} onValueChange={setFromDate} isRequired />
+            <DateField label={translateMessage("accounting.common.to")} name="ledger-to" value={toDate} onValueChange={setToDate} isRequired />
+            <ReportStoreSelect name="ledger-store" storeId={storeId} onStoreIdChange={setStoreId} />
+            <div className="flex items-center gap-2 pb-1">
+              <Checkbox id="ledger-no-description" checked={!includeDescriptions} onCheckedChange={(checked) => setIncludeDescriptions(checked !== true)} />
+              <Label htmlFor="ledger-no-description">{translateMessage("accounting.reports.ledger.noDescription")}</Label>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {isAccountNumberMode ? (
-                <TextInputField
-                  label={translateMessage("accounting.reports.ledger.accountNumber")}
-                  name="ledger-account-number"
-                  value={accountNumber}
-                  onChange={(event) => setAccountNumber(event.target.value)}
-                  dir="ltr"
-                />
-              ) : (
-                <>
-                  <FormField label={translateMessage("accounting.reports.ledger.findAccount")} name="ledger-account-search" hint={accountSearch.isTooShort ? translateMessage("common.typeMoreToSearch", { count: SUGGESTION_MINIMUM_LENGTH }) : undefined}>
-                    {(controlProps) => <Input {...controlProps} type="search" value={accountSearchText} onChange={(event) => setAccountSearchText(event.target.value)} />}
-                  </FormField>
-                  <FormField label={translateMessage("accounting.reports.ledger.account")} name="ledger-account" isRequired>
-                    {(controlProps) => (
-                      <SearchableSelect
-                        {...controlProps}
-                        options={accountOptions}
-                        value={chosenAccount?.accountId ?? null}
-                        onValueChange={(accountId) => setChosenAccount(foundAccounts.concat(chosenAccount ? [chosenAccount] : []).find((account) => account.accountId === accountId) ?? null)}
-                        isClearable
-                      />
-                    )}
-                  </FormField>
-                </>
-              )}
-            </div>
-            <div className="grid items-end gap-4 sm:grid-cols-4">
-              <DateField label={translateMessage("accounting.common.from")} name="ledger-from" value={fromDate} onValueChange={setFromDate} isRequired />
-              <DateField label={translateMessage("accounting.common.to")} name="ledger-to" value={toDate} onValueChange={setToDate} isRequired />
-              <ReportStoreSelect name="ledger-store" storeId={storeId} onStoreIdChange={setStoreId} />
-              <div className="flex items-center gap-2 pb-1">
-                <Checkbox id="ledger-no-description" checked={!includeDescriptions} onCheckedChange={(checked) => setIncludeDescriptions(checked !== true)} />
-                <Label htmlFor="ledger-no-description">{translateMessage("accounting.reports.ledger.noDescription")}</Label>
-              </div>
-            </div>
-            <Button type="submit">{translateMessage("accounting.common.showReport")}</Button>
-          </form>
-        </SectionCard>
-      </div>
+          </div>
+        </div>
+      </FilterToolbar>
       <FormResultNotice errorMessage={message} />
 
       {submitted !== null && ledger.status === "loading" && <LoadingIndicator />}

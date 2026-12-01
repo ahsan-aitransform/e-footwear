@@ -1,12 +1,12 @@
 "use client";
 
+import { FilterToolbar } from "@/components/data/FilterToolbar";
 import { useState } from "react";
 import { ToneBadge } from "@/components/feedback/ToneBadge";
 import { DataGridTable } from "@/components/data/DataGridTable";
 import type { DataGridColumn } from "@/components/data/dataGridTypes";
 import { FormField } from "@/components/forms/FormField";
 import { NativeSelect } from "@/components/forms/NativeSelect";
-import { SearchButton } from "@/components/forms/SearchButton";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionCard } from "@/components/layout/SectionCard";
 import { useApiQuery } from "@/lib/api/hooks/useApiQuery";
@@ -45,28 +45,27 @@ export function PosTerminalsPage() {
   return (
     <>
       <PageHeader title={translateMessage("settings.posTerminals.title")} subtitle={translateMessage("settings.posTerminals.subtitle")} />
-      <form
-        className="flex flex-wrap items-end gap-3"
-        onSubmit={(event) => {
-          event.preventDefault();
+      <FilterToolbar
+        onSubmit={() => {
           setSearchedStoreId(storeId);
           terminals.refetch();
         }}
       >
-      <FormField label={translateMessage("common.store")} name="pos-terminals-store">
-        {(controlProps) => (
-          <NativeSelect {...controlProps} value={storeId} onChange={(event) => setStoreId(event.target.value)}>
-            <option value="">{translateMessage("common.allStores")}</option>
-            {sellingStores.map((store) => (
-              <option key={store.id} value={store.id}>
-                {store.code} - {store.name}
-              </option>
-            ))}
-          </NativeSelect>
-        )}
-      </FormField>
-      <SearchButton />
-      </form>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label={translateMessage("common.store")} name="pos-terminals-store">
+            {(controlProps) => (
+              <NativeSelect {...controlProps} value={storeId} onChange={(event) => setStoreId(event.target.value)}>
+                <option value="">{translateMessage("common.allStores")}</option>
+                {sellingStores.map((store) => (
+                  <option key={store.id} value={store.id}>
+                    {store.code} - {store.name}
+                  </option>
+                ))}
+              </NativeSelect>
+            )}
+          </FormField>
+        </div>
+      </FilterToolbar>
       <SectionCard isPadded={false}>
         <DataGridTable
           rows={terminals.data ?? []}
