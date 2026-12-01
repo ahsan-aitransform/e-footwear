@@ -18,8 +18,8 @@ import { useCatalogueLookups } from "../hooks/useCatalogueLookups";
 import type { ProductListFilterValues, ProductStockByStoreRowResponse } from "../types/catalogueTypes";
 
 // Products Stock with Sizes on Multiple Stores (docx 4.14): for every product, the stock of each size in every store of the company.
-// The search box finds a product by name, code or barcode, and the list can be limited to one price band. Print and Export follow the
-// person's permissions.
+// The search box finds a product by name, code or barcode, and the list can be limited to one price band. Every column sorts (on the server).
+// Print and Export follow the person's permissions.
 export function ProductStockOnStoresPage() {
   const { translateMessage } = useTranslation();
   const { hasPermission } = usePermissions();
@@ -32,13 +32,12 @@ export function ProductStockOnStoresPage() {
 
   const columns = useMemo<DataGridColumn<ProductStockByStoreRowResponse>[]>(
     () => [
-      { key: "productCode", header: translateMessage("catalogue.field.productCode"), render: (row) => <span dir="ltr">{row.productCode}</span> },
-      { key: "productName", header: translateMessage("catalogue.field.productName"), render: (row) => row.productName },
-      { key: "storeName", header: translateMessage("catalogue.filter.store"), render: (row) => row.storeName },
-      { key: "sizeCode", header: translateMessage("catalogue.field.size"), render: (row) => row.sizeCode },
-      { key: "barcode", header: translateMessage("catalogue.field.barcode"), isSecondary: true, render: (row) => <span dir="ltr">{row.barcode}</span> },
-      { key: "priceBandName", header: translateMessage("catalogue.field.priceBand"), isSecondary: true, render: (row) => row.priceBandName ?? "" },
-      { key: "stockQuantity", header: translateMessage("catalogue.field.stock"), alignment: "end", render: (row) => formatQuantity(row.stockQuantity) },
+      // The keys are the sort fields the server knows.
+      { key: "barcode", header: translateMessage("catalogue.field.barcode"), isSortable: true, render: (row) => <span dir="ltr">{row.barcode}</span> },
+      { key: "stockQuantity", header: translateMessage("catalogue.field.stock"), isSortable: true, alignment: "end", render: (row) => formatQuantity(row.stockQuantity) },
+      { key: "storeName", header: translateMessage("catalogue.filter.store"), isSortable: true, render: (row) => row.storeName },
+      { key: "sizeCode", header: translateMessage("catalogue.field.size"), isSortable: true, render: (row) => row.sizeCode },
+      { key: "productName", header: translateMessage("catalogue.field.productName"), isSortable: true, render: (row) => row.productName },
     ],
     [translateMessage],
   );
@@ -47,8 +46,8 @@ export function ProductStockOnStoresPage() {
     const result = await fetchAllPagesOfList<ProductStockByStoreRowResponse>(ApiEndpoints.products.stockByStore, searchedFilters);
     if (!result.ok) return { errorMessage: result.problem.message };
     return {
-      headers: [translateMessage("catalogue.field.productCode"), translateMessage("catalogue.field.productName"), translateMessage("catalogue.filter.store"), translateMessage("catalogue.field.size"), translateMessage("catalogue.field.barcode"), translateMessage("catalogue.field.priceBand"), translateMessage("catalogue.field.stock")],
-      rows: result.rows.map((row) => [row.productCode, row.productName, row.storeName, row.sizeCode, row.barcode, row.priceBandName ?? "", row.stockQuantity]),
+      headers: [translateMessage("catalogue.field.barcode"), translateMessage("catalogue.field.stock"), translateMessage("catalogue.filter.store"), translateMessage("catalogue.field.size"), translateMessage("catalogue.field.productName")],
+      rows: result.rows.map((row) => [row.barcode, row.stockQuantity, row.storeName, row.sizeCode, row.productName]),
     };
   }
 
