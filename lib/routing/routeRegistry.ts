@@ -15,7 +15,6 @@ import type { MessageKey } from "@/lib/i18n/messageKeys";
 import type { PermissionRequirement } from "@/lib/types/permissions";
 import { NavigationGroupCodes, type NavigationGroupCode } from "./navigationGroups";
 import { masterDataRouteDefinitions } from "@/features/masterData/masterDataRouteDefinitions";
-import { cashRouteDefinitions } from "@/features/cashManagement/cashRouteDefinitions";
 import { customerRouteDefinitions } from "@/features/customers/customerRouteDefinitions";
 import { staffRouteDefinitions } from "@/features/staff/staffRouteDefinitions";
 import { vendorRouteDefinitions } from "@/features/vendors/vendorRouteDefinitions";
@@ -353,7 +352,6 @@ export const applicationRouteRegistry: readonly ApplicationRouteDefinition[] = [
   ...customerRouteDefinitions,
   ...vendorRouteDefinitions,
   ...staffRouteDefinitions,
-  ...cashRouteDefinitions,
   ...catalogueRouteDefinitions,
   ...(
     [

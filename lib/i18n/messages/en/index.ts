@@ -12,7 +12,6 @@ import { securityEnglishMessages } from "./security";
 import { settingsEnglishMessages } from "./settings";
 import { securityManagementEnglishMessages } from "./securityManagement";
 import { masterDataEnglishMessages } from "./masterData";
-import { cashEnglishMessages } from "./cash";
 import { customersEnglishMessages } from "./customers";
 import { staffEnglishMessages } from "./staff";
 import { vendorsEnglishMessages } from "./vendors";
@@ -40,7 +39,6 @@ export const englishMessages = {
   ...customersEnglishMessages,
   ...vendorsEnglishMessages,
   ...staffEnglishMessages,
-  ...cashEnglishMessages,
   ...accountingEnglishMessages,
   ...cashManagementEnglishMessages,
   ...catalogueEnglishMessages,

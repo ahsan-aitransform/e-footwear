@@ -13,7 +13,6 @@ import { securityUrduMessages } from "./security";
 import { settingsUrduMessages } from "./settings";
 import { securityManagementUrduMessages } from "./securityManagement";
 import { masterDataUrduMessages } from "./masterData";
-import { cashUrduMessages } from "./cash";
 import { customersUrduMessages } from "./customers";
 import { staffUrduMessages } from "./staff";
 import { vendorsUrduMessages } from "./vendors";
@@ -41,7 +40,6 @@ export const urduMessages: Record<keyof typeof englishMessages, string> = {
   ...customersUrduMessages,
   ...vendorsUrduMessages,
   ...staffUrduMessages,
-  ...cashUrduMessages,
   ...accountingUrduMessages,
   ...cashManagementUrduMessages,
   ...catalogueUrduMessages,
