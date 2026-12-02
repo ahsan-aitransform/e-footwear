@@ -158,6 +158,7 @@ const returnableInvoice: ReturnableInvoiceResponse = {
 };
 
 const listItem: SaleInvoiceListItemResponse = {
+  shoppingBagCount: 3,
   id: "invoice-1",
   storeId: TEST_STORE_ID,
   storeName: "Main Store",
@@ -273,6 +274,10 @@ describe("New Sale screen", () => {
     await waitFor(() => expect(screen.getByTestId("sale-net-bill")).toHaveTextContent("Rs 2,000"));
     expect(within(screen.getByTestId("sale-lines-table")).getAllByRole("row")).toHaveLength(2); // header + one line
     expect(within(screen.getByTestId("sale-lines-table")).queryByRole("columnheader", { name: "Unit" })).not.toBeInTheDocument();
+    // the quantity is a number field, with up and down arrows
+    const quantity = within(screen.getByTestId("sale-lines-table")).getByLabelText("Qty");
+    expect(quantity).toHaveAttribute("type", "number");
+    expect(quantity).toHaveValue(2);
     expect(within(screen.getByTestId("sale-lines-table")).queryByText("Pair")).not.toBeInTheDocument();
   });
 
@@ -583,11 +588,20 @@ describe("View Invoices and View Deleted Invoices", () => {
     return { status: 404, body: {} };
   });
 
+  it("shows the shopping bags each invoice took in its own column", async () => {
+    await openScreen(viewPermissions, server, <ViewInvoicesPage />);
+    expect(await screen.findByText("Walk-in Ali")).toBeInTheDocument();
+    const headers = screen.getAllByRole("columnheader").map((header) => header.textContent?.trim());
+    expect(headers).toContain("Shopping bags");
+    const row = screen.getByText("Walk-in Ali").closest("tr")!;
+    expect(within(row).getAllByRole("cell")[headers.indexOf("Shopping bags")]).toHaveTextContent("3");
+  });
+
   it("lists invoices and opens the detail", async () => {
     const user = userEvent.setup();
     await openScreen(viewPermissions, server, <ViewInvoicesPage />);
     expect(await screen.findByText("Walk-in Ali")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Open" }));
+    await user.click(screen.getByRole("button", { name: "Detail" }));
     expect(await screen.findByTestId("sale-invoice-detail")).toHaveTextContent("Gents Sandal");
   });
 
@@ -612,7 +626,7 @@ describe("View Invoices and View Deleted Invoices", () => {
     const user = userEvent.setup();
     await openScreen(viewPermissions, server, <ViewInvoicesPage />);
     await screen.findByText("Walk-in Ali");
-    await user.click(screen.getByRole("button", { name: "Open" }));
+    await user.click(screen.getByRole("button", { name: "Detail" }));
     await screen.findByTestId("sale-invoice-detail");
     expect(screen.queryByRole("button", { name: "Print" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Void invoice" })).not.toBeInTheDocument();
@@ -623,7 +637,7 @@ describe("View Invoices and View Deleted Invoices", () => {
     const user = userEvent.setup();
     const requests = await openScreen([...viewPermissions, P.INVOICE.VIEW_INVOICES.DELETE, P.INVOICE.VIEW_INVOICES.PRINT], server, <ViewInvoicesPage />);
     await screen.findByText("Walk-in Ali");
-    await user.click(screen.getByRole("button", { name: "Open" }));
+    await user.click(screen.getByRole("button", { name: "Detail" }));
     await screen.findByTestId("sale-invoice-detail");
     expect(screen.getByRole("button", { name: "Print" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Void invoice" }));

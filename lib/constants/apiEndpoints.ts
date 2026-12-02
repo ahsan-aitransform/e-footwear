@@ -370,7 +370,7 @@ export const ApiEndpoints = {
     stockReconciliation: "/inventory/stock-reconciliation",
     shoppingBags: {
       stock: "/inventory/shopping-bags/stock",
-      movements: "/inventory/shopping-bags/movements",
+      daily: "/inventory/shopping-bags/daily",
       additions: "/inventory/shopping-bags/additions",
       removals: "/inventory/shopping-bags/removals",
     },

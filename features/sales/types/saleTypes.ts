@@ -202,6 +202,7 @@ export type SaleInvoiceListItemResponse = {
   voidReason: string | null;
   voidedAt: string | null;
   voidedByName: string | null;
+  shoppingBagCount: number;
 };
 
 export type SaleItemResponse = {

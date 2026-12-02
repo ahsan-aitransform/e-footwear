@@ -12,7 +12,8 @@ import { formatWholeRupees, parseWholeRupeeInput } from "@/lib/money/wholeRupeeA
 import { calculateEntryLine, type SaleEntryLine, type SaleEntryLinesAction } from "../logic/saleEntryLines";
 import { SaleLineDiscountTypeCodes } from "../types/saleTypes";
 
-// A number typed into a grid cell. It keeps its own text while typing and reports a number only when the text is a valid one.
+// A number typed into a grid cell. It keeps its own text while typing and reports a number only when the text is a valid one. With isSpinner the cell is a
+// number field with up and down arrows (the quantity); the text then stays plain, since a number field cannot show digit grouping.
 function GridNumberInput({
   value,
   parseText,
@@ -20,6 +21,7 @@ function GridNumberInput({
   onValueChange,
   label,
   isDisabled = false,
+  isSpinner = false,
 }: {
   value: number | null;
   parseText: (text: string) => number | null;
@@ -27,6 +29,7 @@ function GridNumberInput({
   onValueChange: (value: number | null) => void;
   label: string;
   isDisabled?: boolean;
+  isSpinner?: boolean;
 }) {
   const [text, setText] = useState(value === null ? "" : formatNumber(value));
   const [lastReportedValue, setLastReportedValue] = useState<number | null>(value);
@@ -41,9 +44,9 @@ function GridNumberInput({
       aria-invalid={isInvalid || undefined}
       disabled={isDisabled}
       value={text}
-      inputMode="decimal"
+      {...(isSpinner ? { type: "number", min: 0, step: "any" } : { inputMode: "decimal" as const })}
       dir="ltr"
-      className="h-7 w-20 text-end tabular-nums"
+      className={isSpinner ? "h-7 w-24 text-end tabular-nums" : "h-7 w-20 text-end tabular-nums"}
       onChange={(event) => {
         const nextText = event.target.value;
         setText(nextText);
@@ -130,7 +133,8 @@ export function SaleLinesTable({
                     label={translateMessage("sales.grid.quantity")}
                     value={line.quantity}
                     parseText={parseQuantityInput}
-                    formatNumber={formatQuantity}
+                    formatNumber={String}
+                    isSpinner
                     onValueChange={(quantity) => dispatchLines({ type: "quantityChanged", lineKey: line.lineKey, quantity: quantity ?? 0 })}
                   />
                 </TableCell>

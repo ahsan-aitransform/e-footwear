@@ -305,19 +305,19 @@ export type CreateStockTransferRequest = { fromStoreId: string; toStoreId: strin
 
 export type RecordTransferScanRequest = { barcode: string; quantity: number; scanBatchId: string };
 export type ShoppingBagStockResponse = { storeId: string; storeName: string; quantityOnHand: number };
-export type ShoppingBagMovementTypeCode = "ADDED" | "REMOVED" | "SALE" | "SALE_VOID";
-export type ShoppingBagMovementResponse = {
-  id: string;
+// One store on one day: the bags it held when the day began, what was added, used by sales, removed, and what was left.
+export type ShoppingBagDayResponse = {
   storeId: string;
   storeName: string;
-  movementTypeCode: ShoppingBagMovementTypeCode;
-  quantity: number;
-  balanceAfter: number;
-  invoiceNumber: number | null;
-  note: string | null;
-  createdByName: string | null;
-  createdAt: string;
+  date: string;
+  opening: number;
+  added: number;
+  usedInSales: number;
+  removed: number;
+  remaining: number;
+  removalReasons: string | null;
 };
+export type ShoppingBagDailyResponse = { rows: ShoppingBagDayResponse[]; totalAdded: number; totalUsedInSales: number; totalRemoved: number };
 export type ChangeShoppingBagStockRequest = { storeId: string; quantity: number; note: string | null; clientTransactionId: string };
 
 export type CreateMultiStockTransferRequest = {

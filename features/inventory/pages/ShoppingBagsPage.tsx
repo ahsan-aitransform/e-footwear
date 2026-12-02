@@ -3,27 +3,39 @@
 import { Minus, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { DataGridTable } from "@/components/data/DataGridTable";
-import { ServerPaginatedDataGrid } from "@/components/data/ServerPaginatedDataGrid";
+import { FilterToolbar } from "@/components/data/FilterToolbar";
 import type { DataGridColumn } from "@/components/data/dataGridTypes";
-import { InlineNotice } from "@/components/feedback/InlineNotice";
+import { FormResultNotice, InlineNotice } from "@/components/feedback/InlineNotice";
 import { LoadingIndicator } from "@/components/feedback/LoadingIndicator";
+import { DateField, isValidIsoDate } from "@/components/forms/DateField";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionCard } from "@/components/layout/SectionCard";
 import { Button } from "@/components/ui/button";
 import { ReportStoreSelect } from "@/features/accounting/components/ReportStoreSelect";
+import { isIsoDateRangeOrdered, todayAsIsoDate } from "@/features/accounting/logic/reportDates";
 import { useApiQuery } from "@/lib/api/hooks/useApiQuery";
 import { ApiEndpoints } from "@/lib/constants/apiEndpoints";
 import { PermissionCodes } from "@/lib/contracts/permissionCodes";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { formatQuantity } from "@/lib/money/quantityAndPercentage";
 import { usePermissions } from "@/lib/permissions/usePermissions";
+import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { ShoppingBagStockDialog } from "../components/ShoppingBagStockDialog";
-import type { ShoppingBagMovementResponse, ShoppingBagStockResponse } from "../types/inventoryTypes";
+import type { ShoppingBagDailyResponse, ShoppingBagDayResponse, ShoppingBagStockResponse } from "../types/inventoryTypes";
 
 type StockChange = { store: ShoppingBagStockResponse; isRemoval: boolean };
 
-// Shopping Bags: the free bags each store holds, adding and removing them (the owner, the store managers and the cashiers), and the history of every change,
-// including the bags given with each sale.
+const DAYS_SHOWN_AT_FIRST = 30;
+
+function daysAgoAsIsoDate(days: number): string {
+  const day = new Date();
+  day.setDate(day.getDate() - days);
+  return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
+}
+
+// Shopping Bags: the bags added and used, one row per store and day (what the day began with, what was added, what sales used, what was removed and what
+// was left), with the totals under it; and below, the bags each store holds now, where bags are added and removed (the owner, the store managers and the
+// cashiers). A sale takes its bags out when it is saved, and the invoice list shows how many each invoice took.
 export function ShoppingBagsPage() {
   const { translateMessage } = useTranslation();
   const { hasPermission } = usePermissions();
@@ -31,8 +43,42 @@ export function ShoppingBagsPage() {
   const mayRemove = hasPermission(PermissionCodes.INVENTORY.SHOPPING_BAGS.EDIT);
   const stock = useApiQuery<ShoppingBagStockResponse[]>(ApiEndpoints.inventory.shoppingBags.stock);
   const [change, setChange] = useState<StockChange | null>(null);
-  const [historyRefresh, setHistoryRefresh] = useState(0);
-  const [historyStoreId, setHistoryStoreId] = useState("");
+
+  const [filters, setFilters] = useState({ storeId: "", fromDate: daysAgoAsIsoDate(DAYS_SHOWN_AT_FIRST), toDate: todayAsIsoDate() });
+  // The days load when the screen opens, and again when Show is pressed.
+  const [asked, setAsked] = useState(filters);
+  const [message, setMessage] = useErrorMessage();
+  const daily = useApiQuery<ShoppingBagDailyResponse>(ApiEndpoints.inventory.shoppingBags.daily, {
+    query: { storeId: asked.storeId || undefined, fromDate: asked.fromDate, toDate: asked.toDate },
+  });
+
+  function handleShow() {
+    setMessage(undefined);
+    if (!isValidIsoDate(filters.fromDate) || !isValidIsoDate(filters.toDate)) {
+      setMessage(translateMessage("fields.invalidDate"));
+      return false;
+    }
+    if (!isIsoDateRangeOrdered(filters.fromDate, filters.toDate)) {
+      setMessage(translateMessage("inventory.report.dateOrder"));
+      return false;
+    }
+    setAsked(filters);
+    daily.refetch();
+  }
+
+  const dailyColumns = useMemo<DataGridColumn<ShoppingBagDayResponse>[]>(
+    () => [
+      { key: "date", header: translateMessage("inventory.bags.date"), render: (row) => <span dir="ltr">{row.date}</span> },
+      { key: "store", header: translateMessage("inventory.common.store"), render: (row) => row.storeName },
+      { key: "opening", header: translateMessage("inventory.bags.column.opening"), alignment: "end", render: (row) => formatQuantity(row.opening) },
+      { key: "added", header: translateMessage("inventory.bags.column.added"), alignment: "end", render: (row) => formatQuantity(row.added), totalCell: daily.data ? formatQuantity(daily.data.totalAdded) : "" },
+      { key: "used", header: translateMessage("inventory.bags.column.used"), alignment: "end", render: (row) => formatQuantity(row.usedInSales), totalCell: daily.data ? formatQuantity(daily.data.totalUsedInSales) : "" },
+      { key: "removed", header: translateMessage("inventory.bags.column.removed"), alignment: "end", render: (row) => formatQuantity(row.removed), totalCell: daily.data ? formatQuantity(daily.data.totalRemoved) : "" },
+      { key: "remaining", header: translateMessage("inventory.bags.column.remaining"), alignment: "end", render: (row) => <span className="font-medium">{formatQuantity(row.remaining)}</span> },
+      { key: "reasons", header: translateMessage("inventory.bags.column.reasons"), isSecondary: true, render: (row) => row.removalReasons ?? "" },
+    ],
+    [daily.data, translateMessage],
+  );
 
   const stockColumns: DataGridColumn<ShoppingBagStockResponse>[] = [
     { key: "store", header: translateMessage("inventory.common.store"), render: (row) => row.storeName },
@@ -65,46 +111,38 @@ export function ShoppingBagsPage() {
       : []),
   ];
 
-  const historyColumns = useMemo<DataGridColumn<ShoppingBagMovementResponse>[]>(
-    () => [
-      { key: "createdAt", header: translateMessage("inventory.bags.date"), isSortable: false, render: (row) => new Date(row.createdAt).toLocaleString() },
-      { key: "store", header: translateMessage("inventory.common.store"), isSortable: false, render: (row) => row.storeName },
-      { key: "type", header: translateMessage("inventory.bags.change"), isSortable: false, render: (row) => translateMessage(`inventory.bags.type.${row.movementTypeCode}`) },
-      { key: "quantity", header: translateMessage("inventory.bags.quantity"), alignment: "end", isSortable: false, render: (row) => <span dir="ltr">{row.quantity > 0 ? `+${row.quantity}` : row.quantity}</span> },
-      { key: "left", header: translateMessage("inventory.bags.left"), alignment: "end", isSortable: false, render: (row) => formatQuantity(row.balanceAfter) },
-      { key: "invoice", header: translateMessage("inventory.bags.invoice"), isSortable: false, render: (row) => row.invoiceNumber ?? "" },
-      { key: "note", header: translateMessage("inventory.bags.note"), isSortable: false, isSecondary: true, render: (row) => row.note ?? "" },
-      { key: "by", header: translateMessage("inventory.bags.by"), isSortable: false, isSecondary: true, render: (row) => row.createdByName ?? "" },
-    ],
-    [translateMessage],
-  );
-
   return (
     <div className="space-y-6">
       <PageHeader title={translateMessage("inventory.bags.title")} subtitle={translateMessage("inventory.bags.subtitle")} />
+      <SectionCard title={translateMessage("inventory.bags.dailyTitle")} isPadded={false}>
+        <div className="space-y-3 px-5 pb-3 pt-4 sm:px-6">
+          <FilterToolbar submitLabel={translateMessage("inventory.report.show")} onSubmit={handleShow}>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <ReportStoreSelect name="shoppingBagStore" storeId={filters.storeId} onStoreIdChange={(storeId) => setFilters((current) => ({ ...current, storeId }))} />
+              <DateField label={translateMessage("inventory.common.fromDate")} name="shoppingBagFrom" value={filters.fromDate} onValueChange={(fromDate) => setFilters((current) => ({ ...current, fromDate }))} />
+              <DateField label={translateMessage("inventory.common.toDate")} name="shoppingBagTo" value={filters.toDate} onValueChange={(toDate) => setFilters((current) => ({ ...current, toDate }))} />
+            </div>
+          </FilterToolbar>
+          <FormResultNotice errorMessage={message} />
+        </div>
+        <DataGridTable
+          rows={daily.data?.rows ?? []}
+          columns={dailyColumns}
+          getRowKey={(row) => `${row.date}-${row.storeId}`}
+          caption={translateMessage("inventory.bags.dailyTitle")}
+          isLoading={daily.status === "loading" && !daily.data}
+          errorMessage={daily.status === "error" ? daily.problem?.message : undefined}
+          emptyTitle={translateMessage("inventory.bags.noDaily")}
+          showTotalsRow
+          totalsRowLabel={translateMessage("inventory.bags.totals")}
+        />
+      </SectionCard>
       <SectionCard title={translateMessage("inventory.bags.stockTitle")} isPadded={false}>
         {stock.status === "loading" && !stock.data && <LoadingIndicator />}
         {stock.status === "error" && <InlineNotice>{stock.problem?.message}</InlineNotice>}
         {stock.data && (
           <DataGridTable rows={stock.data} columns={stockColumns} getRowKey={(row) => row.storeId} caption={translateMessage("inventory.bags.stockTitle")} emptyTitle={translateMessage("inventory.bags.noStores")} />
         )}
-      </SectionCard>
-      <SectionCard title={translateMessage("inventory.bags.historyTitle")} isPadded={false}>
-        <ServerPaginatedDataGrid<ShoppingBagMovementResponse>
-          filterFields={
-            <div className="space-y-4">
-              <ReportStoreSelect name="shoppingBagHistoryStore" storeId={historyStoreId} onStoreIdChange={setHistoryStoreId} />
-            </div>
-          }
-          path={ApiEndpoints.inventory.shoppingBags.movements}
-          columns={historyColumns}
-          getRowKey={(row) => row.id}
-          caption={translateMessage("inventory.bags.historyTitle")}
-          emptyTitle={translateMessage("inventory.bags.noHistory")}
-          filters={{ storeId: historyStoreId || undefined }}
-          isSearchEnabled={false}
-          refreshKey={historyRefresh}
-        />
       </SectionCard>
       {change && (
         <ShoppingBagStockDialog
@@ -114,7 +152,7 @@ export function ShoppingBagsPage() {
           onSaved={() => {
             setChange(null);
             stock.refetch();
-            setHistoryRefresh((counter) => counter + 1);
+            daily.refetch();
           }}
         />
       )}

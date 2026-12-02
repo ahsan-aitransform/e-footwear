@@ -140,9 +140,12 @@ export function ReturnedItemsSection({
                     <Input
                       aria-label={translateMessage("sales.return.returnQuantityOf", { product: line.productName })}
                       aria-invalid={isOverLimit || undefined}
-                      inputMode="decimal"
+                      type="number"
+                      min={0}
+                      max={line.returnableQuantity}
+                      step="any"
                       dir="ltr"
-                      className="h-7 w-20 text-end tabular-nums"
+                      className="h-7 w-24 text-end tabular-nums"
                       disabled={isDisabled || line.returnableQuantity <= 0}
                       defaultValue={quantityText}
                       key={`${line.lineId}-${selection.quantity === null ? "empty" : "set"}`}

@@ -39,13 +39,9 @@ import { SalesDraftScreenCodes, saveSalesDraft } from "../logic/saleEntryDraftSt
 import {
   SaleDocumentTypeCodes,
   SaleInvoiceStatusCodes,
-  SalePrintFormatCodes,
-  SalePrintLanguageCodes,
   type SaleInvoiceListItemResponse,
   type SaleInvoiceResponse,
   type SalePrintDocumentResponse,
-  type SalePrintFormatCode,
-  type SalePrintLanguageCode,
   type VoidSaleInvoiceResponse,
 } from "../types/saleTypes";
 
@@ -94,8 +90,6 @@ export function SaleInvoiceListScreen({ mode }: { mode: SaleInvoiceListMode }) {
   const [gridVersion, setGridVersion] = useState(0);
   const [selectedInvoiceId, setSelectedInvoiceId] = useState<string>();
   const [printDocument, setPrintDocument] = useState<SalePrintDocumentResponse>();
-  const [printFormat, setPrintFormat] = useState<SalePrintFormatCode | "">("");
-  const [printLanguage, setPrintLanguage] = useState<SalePrintLanguageCode | "">("");
   const [isVoidDialogOpen, setIsVoidDialogOpen] = useState(false);
   const [voidReason, setVoidReason] = useState("");
   const [isVoiding, setIsVoiding] = useState(false);
@@ -149,6 +143,7 @@ export function SaleInvoiceListScreen({ mode }: { mode: SaleInvoiceListMode }) {
     { key: "customerName", header: translateMessage("sales.header.customer"), isSortable: true, render: (row) => row.customerName ?? row.walkInCustomerName ?? "" },
     { key: "salesmanName", header: translateMessage("sales.header.salesman"), isSecondary: true, render: (row) => row.salesmanName ?? "" },
     { key: "netAmount", header: translateMessage("sales.totals.netBill"), alignment: "end", isSortable: true, render: (row) => <span dir="ltr">{formatWholeRupees(row.netAmount)}</span> },
+    { key: "shoppingBagCount", header: translateMessage("sales.detail.shoppingBags"), alignment: "end", render: (row) => <span dir="ltr">{row.shoppingBagCount}</span> },
     {
       key: "statusCode",
       header: translateMessage("sales.list.status"),
@@ -179,6 +174,12 @@ export function SaleInvoiceListScreen({ mode }: { mode: SaleInvoiceListMode }) {
     setSelectedInvoiceId(invoiceId);
     setPrintDocument(undefined);
     setMessage(undefined);
+  }
+
+  function closeInvoice() {
+    setSelectedInvoiceId(undefined);
+    setIsVoidDialogOpen(false);
+    setVoidReason("");
   }
 
   async function printInvoice() {
@@ -314,80 +315,64 @@ export function SaleInvoiceListScreen({ mode }: { mode: SaleInvoiceListMode }) {
         />
       </div>
 
-      {selectedInvoiceId && detail.status === "loading" && <p className="text-sm text-muted-foreground">{translateMessage("sales.detail.loading")}</p>}
-      {selectedInvoiceId && detail.status === "error" && <InlineNotice tone={ToneNames.danger}>{detail.problem?.message ?? translateMessage("sales.detail.failed")}</InlineNotice>}
-
-      {invoice && (
-        <div className="print:hidden">
-          <SaleInvoiceDetailCard
-            invoice={invoice}
-            actions={
-              <div className="flex flex-wrap items-center gap-2">
-                {mayPrint && (
-                  <>
-                    <NativeSelect
-                      aria-label={translateMessage("sales.bottom.paper")}
-                      className="w-28"
-                      value={printFormat}
-                      onChange={(event) => setPrintFormat(event.target.value as SalePrintFormatCode | "")}
-                    >
-                      <option value="">{translateMessage("sales.detail.paperDefault")}</option>
-                      <option value={SalePrintFormatCodes.thermal}>{translateMessage("sales.bottom.paperThermal")}</option>
-                      <option value={SalePrintFormatCodes.a4}>{translateMessage("sales.bottom.paperAFour")}</option>
-                      <option value={SalePrintFormatCodes.a5}>{translateMessage("sales.bottom.paperAFive")}</option>
-                    </NativeSelect>
-                    <NativeSelect
-                      aria-label={translateMessage("sales.bottom.language")}
-                      className="w-32"
-                      value={printLanguage}
-                      onChange={(event) => setPrintLanguage(event.target.value as SalePrintLanguageCode | "")}
-                    >
-                      <option value="">{translateMessage("sales.detail.languageDefault")}</option>
-                      <option value={SalePrintLanguageCodes.english}>{translateMessage("sales.bottom.languageEnglish")}</option>
-                      <option value={SalePrintLanguageCodes.urdu}>{translateMessage("sales.bottom.languageUrdu")}</option>
-                    </NativeSelect>
-                    <Button type="button" variant="outline" onClick={() => void printInvoice()}>
-                      <Printer />
-                      {translateMessage("sales.detail.print")}
-                    </Button>
-                  </>
-                )}
-                {mayCorrect && canBeCorrected && (
-                  <Button type="button" variant="outline" onClick={() => void startCorrection(invoice)}>
-                    <Pencil />
-                    {translateMessage("sales.detail.voidAndReenter")}
-                  </Button>
-                )}
-                {mayVoid && canStillBeChanged && (
-                  <Button type="button" variant="destructive" onClick={() => setIsVoidDialogOpen(true)}>
-                    <Trash2 />
-                    {translateMessage("sales.detail.void")}
-                  </Button>
-                )}
-              </div>
-            }
-          />
-        </div>
-      )}
-
-      <Dialog open={isVoidDialogOpen} onOpenChange={setIsVoidDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{translateMessage("sales.void.title", { number: invoice?.invoiceNumber ?? "" })}</DialogTitle>
-            <DialogDescription>{translateMessage("sales.void.explanation")}</DialogDescription>
+      <Dialog open={selectedInvoiceId !== undefined} onOpenChange={(open) => { if (!open) closeInvoice(); }}>
+        {/* Not printed: the receipt is the only thing that prints. */}
+        <DialogContent className="max-h-[90vh] overflow-y-auto print:hidden sm:max-w-5xl">
+          <DialogHeader className="sr-only">
+            <DialogTitle>{invoice ? translateMessage("sales.history.invoice", { number: invoice.invoiceNumber }) : translateMessage("sales.list.open")}</DialogTitle>
           </DialogHeader>
-          <div className="space-y-1.5">
-            <Label htmlFor="field-void-reason">{translateMessage("sales.correction.reason")}</Label>
-            <Textarea id="field-void-reason" maxLength={200} value={voidReason} onChange={(event) => setVoidReason(event.target.value)} />
-          </div>
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setIsVoidDialogOpen(false)}>
-              {translateMessage("sales.void.cancel")}
-            </Button>
-            <Button type="button" variant="destructive" disabled={isVoiding} onClick={() => void voidInvoice()}>
-              {translateMessage("sales.void.confirm")}
-            </Button>
-          </DialogFooter>
+          {selectedInvoiceId && detail.status === "loading" && <p className="text-sm text-muted-foreground">{translateMessage("sales.detail.loading")}</p>}
+          {selectedInvoiceId && detail.status === "error" && <InlineNotice tone={ToneNames.danger}>{detail.problem?.message ?? translateMessage("sales.detail.failed")}</InlineNotice>}
+          {invoice && (
+            <SaleInvoiceDetailCard
+              invoice={invoice}
+              actions={
+                <div className="flex flex-wrap items-center gap-2">
+                  {mayPrint && (
+                    <>
+                      <Button type="button" variant="outline" onClick={() => void printInvoice()}>
+                        <Printer />
+                        {translateMessage("sales.detail.print")}
+                      </Button>
+                    </>
+                  )}
+                  {mayCorrect && canBeCorrected && (
+                    <Button type="button" variant="outline" onClick={() => void startCorrection(invoice)}>
+                      <Pencil />
+                      {translateMessage("sales.detail.voidAndReenter")}
+                    </Button>
+                  )}
+                  {mayVoid && canStillBeChanged && (
+                    <Button type="button" variant="destructive" onClick={() => setIsVoidDialogOpen(true)}>
+                      <Trash2 />
+                      {translateMessage("sales.detail.void")}
+                    </Button>
+                  )}
+                </div>
+              }
+            />
+          )}
+
+          <Dialog open={isVoidDialogOpen} onOpenChange={setIsVoidDialogOpen}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>{translateMessage("sales.void.title", { number: invoice?.invoiceNumber ?? "" })}</DialogTitle>
+                <DialogDescription>{translateMessage("sales.void.explanation")}</DialogDescription>
+              </DialogHeader>
+              <div className="space-y-1.5">
+                <Label htmlFor="field-void-reason">{translateMessage("sales.correction.reason")}</Label>
+                <Textarea id="field-void-reason" maxLength={200} value={voidReason} onChange={(event) => setVoidReason(event.target.value)} />
+              </div>
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={() => setIsVoidDialogOpen(false)}>
+                  {translateMessage("sales.void.cancel")}
+                </Button>
+                <Button type="button" variant="destructive" disabled={isVoiding} onClick={() => void voidInvoice()}>
+                  {translateMessage("sales.void.confirm")}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </DialogContent>
       </Dialog>
 
@@ -396,8 +381,8 @@ export function SaleInvoiceListScreen({ mode }: { mode: SaleInvoiceListMode }) {
           businessHeader={printDocument.businessHeader}
           invoice={printDocument.invoice}
           options={{
-            formatCode: printFormat || printDocument.printDefaults.printFormatCode,
-            languageCode: printLanguage || printDocument.printDefaults.printLanguageCode,
+            formatCode: printDocument.printDefaults.printFormatCode,
+            languageCode: printDocument.printDefaults.printLanguageCode,
             includeGatePass: false,
           }}
           copyCount={printDocument.printDefaults.receiptCopies}
