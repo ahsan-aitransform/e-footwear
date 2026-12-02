@@ -33,7 +33,6 @@ export const reportsUrduMessages = {
   "reports.column.cost": "لاگت",
   "reports.column.profit": "منافع",
   "reports.column.margin": "مارجن",
-  "reports.column.averageBill": "اوسط بل",
   "reports.column.product": "پروڈکٹ",
   "reports.column.code": "کوڈ",
   "reports.column.sold": "فروخت",

@@ -63,7 +63,6 @@ export function SalesSummaryPage() {
       { key: "costAmount", header: translateMessage("reports.column.cost"), alignment: "end", isSecondary: true, render: (row) => money(row.costAmount), totalCell: money(totals.cost) },
       { key: "profit", header: translateMessage("reports.column.profit"), alignment: "end", render: (row) => money(profitOf(row.netSalesAmount, row.costAmount)), sortValue: (row) => profitOf(row.netSalesAmount, row.costAmount), totalCell: money(totals.profit) },
       { key: "margin", header: translateMessage("reports.column.margin"), alignment: "end", isSecondary: true, render: (row) => formatMargin(marginPercentOf(row.netSalesAmount, row.costAmount)), sortValue: (row) => marginPercentOf(row.netSalesAmount, row.costAmount), totalCell: formatMargin(totals.margin) },
-      { key: "averageBill", header: translateMessage("reports.column.averageBill"), alignment: "end", isSecondary: true, render: (row) => money(averageBillOf(row.netSalesAmount, row.invoiceCount)), sortValue: (row) => averageBillOf(row.netSalesAmount, row.invoiceCount), totalCell: money(averageBillOf(totals.net, totals.invoices)) },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [isStoreShown, totals, translateMessage, shown?.groupBy, languageCode],
@@ -99,8 +98,8 @@ export function SalesSummaryPage() {
                 <ExportCsvButton
                   fileName="sales-summary.csv"
                   loadTable={async () => ({
-                    headers: ["Period", "Store", "Bills", "Gross", "Discount", "Returns", "Net sales", "Cost", "Profit", "Margin %", "Average bill"],
-                    rows: rows.map((row) => [row.periodStart, row.storeName, row.invoiceCount, row.grossAmount, row.discountAmount, row.returnAmount, row.netSalesAmount, row.costAmount, profitOf(row.netSalesAmount, row.costAmount), marginPercentOf(row.netSalesAmount, row.costAmount) ?? "", averageBillOf(row.netSalesAmount, row.invoiceCount)]),
+                    headers: ["Period", "Store", "Bills", "Gross", "Discount", "Returns", "Net sales", "Cost", "Profit", "Margin %"],
+                    rows: rows.map((row) => [row.periodStart, row.storeName, row.invoiceCount, row.grossAmount, row.discountAmount, row.returnAmount, row.netSalesAmount, row.costAmount, profitOf(row.netSalesAmount, row.costAmount), marginPercentOf(row.netSalesAmount, row.costAmount) ?? ""]),
                   })}
                 />
               )}
