@@ -4,7 +4,6 @@ import type { settingsEnglishMessages } from "../en/settings";
 export const settingsUrduMessages: Record<keyof typeof settingsEnglishMessages, string> = {
   "settings.storeTable.codeColumn": "کوڈ",
   "settings.storeTable.nameColumn": "نام",
-  "settings.storeTable.typeColumn": "قسم",
   "settings.storeTable.statusColumn": "حالت",
 
   "settings.common.scopeLabel": "کس پر لاگو ہوگا",

@@ -22,7 +22,7 @@ export function VoucherDetailCard({ voucher }: { voucher: VoucherResponse }) {
   });
 
   return (
-    <SectionCard title={title} description={`${voucher.storeName} · ${voucher.voucherDate}`}>
+    <SectionCard title={title} description={`${voucher.storeName ?? translateMessage("accounting.common.noStore")} · ${voucher.voucherDate}`}>
       <div className="space-y-4">
         {voucher.statusCode === VoucherStatusCodes.void && (
           <InlineNotice tone={ToneNames.warning}>

@@ -4,6 +4,8 @@
 export const accountingEnglishMessages = {
   "accounting.common.store": "Store",
   "accounting.common.allStores": "All stores",
+  "accounting.common.company": "Company (no store)",
+  "accounting.common.noStore": "Company",
   "accounting.common.dr": "Dr",
   "accounting.common.cr": "Cr",
   "accounting.common.from": "From",

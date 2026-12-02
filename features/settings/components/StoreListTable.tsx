@@ -7,7 +7,7 @@ import { ToneNames } from "@/lib/design/semanticTones";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import type { StoreSummaryResponse } from "@/lib/types/store";
 
-// The stores of a company: code, name, type (head office or store) and, when asked, whether the store is active.
+// The stores of a company: code, name and, when asked, whether the store is active.
 export function StoreListTable({
   stores,
   caption,
@@ -28,16 +28,6 @@ export function StoreListTable({
   const columns: DataGridColumn<StoreSummaryResponse>[] = [
     { key: "code", header: translateMessage("settings.storeTable.codeColumn"), render: (store) => <strong>{store.code}</strong> },
     { key: "name", header: translateMessage("settings.storeTable.nameColumn"), render: (store) => store.name },
-    {
-      key: "type",
-      header: translateMessage("settings.storeTable.typeColumn"),
-      render: (store) =>
-        store.isHeadOffice ? (
-          <ToneBadge tone={ToneNames.highlight}>{translateMessage("common.headOffice")}</ToneBadge>
-        ) : (
-          <ToneBadge>{translateMessage("common.store")}</ToneBadge>
-        ),
-    },
   ];
   if (showStatusColumn) {
     columns.push({

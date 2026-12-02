@@ -27,7 +27,6 @@ export const commonUrduMessages: Record<keyof typeof commonEnglishMessages, stri
   "common.signOut": "سائن آؤٹ",
   "common.notAvailable": "-",
   "common.allStores": "تمام اسٹورز",
-  "common.headOffice": "ہیڈ آفس",
   "common.store": "اسٹور",
   "common.temporaryPassword": "عارضی پاس ورڈ",
   "common.status.active": "فعال",

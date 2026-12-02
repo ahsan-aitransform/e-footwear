@@ -98,6 +98,7 @@ export function ExchangeInvoicePage() {
     for (const problem of workspace.findProblems(split.outstandingAmount)) {
       problems.push(translateMessage(problem.messageKey as never, problem.params));
     }
+    if (exchangeScreen.isSalesmanRequired && !workspace.header.salesmanStaffId) problems.push(translateMessage("sales.problem.salesman"));
     if (amounts.customerIsOwedAmount > 0) problems.push(translateMessage("sales.exchange.problem.noMoneyBack", { amount: formatWholeRupees(amounts.customerIsOwedAmount) }));
     if (!split.isChangeCoveredByCash) problems.push(translateMessage("sales.payment.changeNeedsCash"));
     if (problems.length > 0) {

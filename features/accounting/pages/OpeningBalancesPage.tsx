@@ -24,6 +24,8 @@ import { usePermissions } from "@/lib/permissions/usePermissions";
 import { showToast } from "@/lib/toast/toastStore";
 import type { StoreSummaryResponse } from "@/lib/types/store";
 import { useWorkingStoreId } from "@/lib/session/useWorkingStoreId";
+import { storeIdOrNull } from "@/lib/constants/companyScope";
+import { StoreAndCompanyOptions } from "../components/StoreAndCompanyOptions";
 import {
   calculateOpeningBalanceTotals,
   setRowAmount,
@@ -60,7 +62,7 @@ export function OpeningBalancesPage() {
   const stores = useApiQuery<StoreSummaryResponse[]>(ApiEndpoints.stores.listAccessibleStores);
   const storeId = chosenStoreId || workingStoreId || stores.data?.[0]?.id || "";
   const sheet = useApiQuery<OpeningBalanceSheetResponse>(ApiEndpoints.openingBalances.sheet, {
-    query: { storeId },
+    query: { storeId: storeIdOrNull(storeId) },
     enabled: storeId !== "",
   });
   const save = useApiMutation<SaveOpeningBalancesRequest, SaveOpeningBalancesResponse>(ApiEndpoints.openingBalances.sheet, { method: "PUT" });
@@ -86,7 +88,7 @@ export function OpeningBalancesPage() {
   async function handleSave() {
     setMessage(undefined);
     if (!isValidIsoDate(entryDate)) return setMessage(translateMessage("fields.invalidDate"));
-    const result = await save.execute({ storeId, entryDate, lines: toSaveLines(rows) });
+    const result = await save.execute({ storeId: storeIdOrNull(storeId), entryDate, lines: toSaveLines(rows) });
     if (!result.ok) return setMessage(result.problem.message);
     showToast(
       translateMessage("accounting.openingBalance.saved", {
@@ -107,11 +109,7 @@ export function OpeningBalancesPage() {
           <FormField label={translateMessage("accounting.openingBalance.store")} name="openingBalanceStore">
             {(controlProps) => (
               <NativeSelect {...controlProps} value={storeId} onChange={(event) => setChosenStoreId(event.target.value)}>
-                {(stores.data ?? []).map((store) => (
-                  <option key={store.id} value={store.id}>
-                    {store.name}
-                  </option>
-                ))}
+                <StoreAndCompanyOptions stores={stores.data ?? []} />
               </NativeSelect>
             )}
           </FormField>

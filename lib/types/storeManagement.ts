@@ -3,7 +3,6 @@ export type StoreDetailResponse = {
   id: string;
   code: string;
   name: string;
-  isHeadOffice: boolean;
   isActive: boolean;
   address: string | null;
   phone: string | null;

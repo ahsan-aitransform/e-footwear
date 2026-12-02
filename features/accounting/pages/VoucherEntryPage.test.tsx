@@ -10,7 +10,7 @@ import { VoucherEntryPage } from "./VoucherEntryPage";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => "/voucher/payment" }));
 
-const store = { id: TEST_STORE_ID, code: "MAIN", name: "Main Store", isHeadOffice: false, isActive: true };
+const store = { id: TEST_STORE_ID, code: "MAIN", name: "Main Store", isActive: true };
 const vendorId = "0197c3a0-aaaa-7000-8000-000000000001";
 const cashAccountId = "0197c3a0-bbbb-7000-8000-000000000002";
 
@@ -83,8 +83,7 @@ function buildServer(postAnswer: (request: RecordedRequest) => { status: number;
   };
 }
 
-async function openPaymentVoucher(handler: (request: RecordedRequest) => { status?: number; body?: unknown }) {
-  const session = paymentVoucherSession();
+async function openPaymentVoucher(handler: (request: RecordedRequest) => { status?: number; body?: unknown }, session: CurrentSessionResponse = paymentVoucherSession()) {
   await seedVerifiedSession(session, () => installFetchMock((request) => (request.url.endsWith("/auth/me") ? { body: session } : handler(request))));
   const requests = installFetchMock(handler);
   render(<VoucherEntryPage voucherTypeCode={VoucherTypeCodes.payment} />);
@@ -162,6 +161,23 @@ describe("payment voucher entry screen", () => {
     expect(await screen.findByText(/Payment Voucher voucher 7/)).toBeInTheDocument();
     expect(screen.getByTestId("voucher-total-debit")).toHaveTextContent("Rs 60,000");
     expect(screen.getByTestId("voucher-total-credit")).toHaveTextContent("Rs 60,000");
+  });
+
+  it("offers the company (no store) to a person who may work in every store and posts it with an empty store", async () => {
+    const user = userEvent.setup();
+    const requests = await openPaymentVoucher(buildServer(), { ...paymentVoucherSession(), hasAccessToAllStores: true });
+    await fillValidPayment(user);
+
+    await user.selectOptions(screen.getByLabelText(/^Store/), "Company (no store)");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    const post = await waitFor(() => {
+      const found = requests.find((request) => request.method === "POST");
+      expect(found).toBeDefined();
+      return found!;
+    });
+    expect(post.body).toMatchObject({ storeId: null, amount: 60_000 });
+    expect(requests.some((request) => request.url.includes("/vouchers/payment/entry-context") && !request.url.includes("storeId="))).toBe(true);
   });
 
   it("keeps the form after a refusal and retries with the same client transaction id", async () => {

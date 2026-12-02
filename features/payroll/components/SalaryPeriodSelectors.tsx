@@ -57,7 +57,7 @@ export function SalaryPeriodSelectors({
 }) {
   const { translateMessage } = useTranslation();
   const { stores } = useAccessibleStores();
-  const storeOptions: OptionSelectOption[] = stores.filter((store) => !store.isHeadOffice).map((store) => ({ value: store.id, label: store.name }));
+  const storeOptions: OptionSelectOption[] = stores.map((store) => ({ value: store.id, label: store.name }));
   return (
     <div className="grid items-end gap-4 sm:grid-cols-3">
       <FormField label={translateMessage("payroll.filter.store")} name={`${idPrefix}-store`}>

@@ -13,9 +13,9 @@ import { StockPositionPage } from "./StockPositionPage";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => "/reports/sales-summary" }));
 
-const store = { id: TEST_STORE_ID, code: "MAIN", name: "Main Store", isHeadOffice: false, isActive: true };
+const store = { id: TEST_STORE_ID, code: "MAIN", name: "Main Store", isActive: true };
 const otherStoreId = "0197c3a0-4444-7000-8000-000000000004";
-const otherStore = { id: otherStoreId, code: "ANNEX", name: "Annex Store", isHeadOffice: false, isActive: true };
+const otherStore = { id: otherStoreId, code: "ANNEX", name: "Annex Store", isActive: true };
 
 function sessionWith(...permissionCodes: string[]): CurrentSessionResponse {
   return buildCompanyUserSession({ grantedPermissionCodes: permissionCodes, hasAccessToAllStores: true });

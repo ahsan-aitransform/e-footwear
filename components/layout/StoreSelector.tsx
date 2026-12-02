@@ -35,7 +35,7 @@ export function StoreSelector() {
     offlineCacheName: STORE_SELECTOR_CACHE_NAME,
   });
 
-  const selectableStores = (stores.data ?? []).filter((store) => store.isActive && !store.isHeadOffice);
+  const selectableStores = (stores.data ?? []).filter((store) => store.isActive);
   if (!isCompanyUserWithSeveralStores || selectableStores.length === 0) return null;
 
   return (

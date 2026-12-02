@@ -17,8 +17,8 @@ export type CashAndBankAccountBalanceResponse = {
   accountCode: string;
   accountTitle: string;
   kindCode: "CASH" | "BANK";
-  storeId: string;
-  storeName: string;
+  storeId: string | null;
+  storeName: string | null;
   balanceAmount: number;
   balanceSideCode: BalanceSideCode;
 };

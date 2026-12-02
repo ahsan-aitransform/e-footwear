@@ -46,7 +46,7 @@ export function StaffTransferDialog({
   const [message, setMessage] = useErrorMessage();
 
   const staffOptions: OptionSelectOption[] = (staffList.data?.items ?? []).map((staff) => ({ value: staff.staffId, label: `${staff.name} (${staff.code}), ${staff.currentStoreName}` }));
-  const storeOptions: OptionSelectOption[] = stores.filter((store) => !store.isHeadOffice).map((store) => ({ value: store.id, label: store.name }));
+  const storeOptions: OptionSelectOption[] = stores.map((store) => ({ value: store.id, label: store.name }));
   const currentStoreId = fixedStaff?.currentStoreId ?? staffList.data?.items.find((staff) => staff.staffId === values.staffId)?.currentStoreId ?? "";
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {

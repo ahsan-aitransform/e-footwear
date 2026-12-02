@@ -55,7 +55,7 @@ function CompanyNode({ company }: { company: CompanySummaryResponse }) {
   const failed = stores.status === "error" ? stores : users.status === "error" ? users : undefined;
   const isLoaded = stores.status === "success" && users.status === "success";
   const owners = users.data?.filter((user) => user.allStores) ?? [];
-  const sellingStores = stores.data?.filter((store) => !store.isHeadOffice) ?? [];
+  const sellingStores = stores.data ?? [];
 
   return (
     <Collapsible open={isOpen} onOpenChange={setIsOpen} className="overflow-hidden rounded-xl border bg-card shadow-sm">

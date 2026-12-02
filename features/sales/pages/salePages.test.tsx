@@ -21,7 +21,7 @@ import { ViewInvoicesPage } from "./ViewInvoicesPage";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => "/sales/new-sale" }));
 
-const store = { id: TEST_STORE_ID, code: "MAIN", name: "Main Store", isHeadOffice: false, isActive: true };
+const store = { id: TEST_STORE_ID, code: "MAIN", name: "Main Store", isActive: true };
 const cashAccountId = "0197c3a0-bbbb-7000-8000-000000000002";
 
 const entryContext: SaleEntryContextResponse = {
@@ -560,6 +560,30 @@ describe("Exchange Invoice screen", () => {
     expect(await screen.findByText(/the new items must cost at least Rs 600 more/)).toBeInTheDocument();
     expect(requests.some((request) => request.method === "POST")).toBe(false);
     expect(screen.getByTestId("exchange-difference")).toHaveTextContent("-Rs 600");
+  });
+
+  it("needs a salesman, as New Sale does, and saves nothing without one", async () => {
+    const user = userEvent.setup();
+    const withSalesman = baseServer((request) => {
+      const path = pathOf(request);
+      if (path.endsWith("/salesmen")) return { body: [{ staffId: "staff-1", name: "Hina Tariq" }] };
+      if (path === "/sales/exchanges/invoice-by-number") return { body: returnableInvoice };
+      if (path === "/sales/exchanges/items/by-barcode") return { body: newItem };
+      return { status: 404, body: {} };
+    });
+    const requests = await openScreen(exchangePermissions, withSalesman, <ExchangeInvoicePage />);
+    await waitForExchangeScreen();
+    expect(await screen.findByRole("option", { name: "Choose a salesman" })).toBeInTheDocument();
+    await user.type(screen.getByLabelText(/Original invoice #/), "5{Enter}");
+    await screen.findByText("Gents Sandal");
+    await user.type(screen.getByLabelText("Return quantity of Gents Sandal"), "1");
+    await user.type(screen.getByLabelText(/Bar Code/), "8902{Enter}");
+    await screen.findByText("Gents Loafer");
+
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(await screen.findByText(/Choose a salesman\./)).toBeInTheDocument();
+    expect(requests.some((request) => request.method === "POST")).toBe(false);
   });
 
   it("lists what is still returnable and marks a quantity above the limit", async () => {

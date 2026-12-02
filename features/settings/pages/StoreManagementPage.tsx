@@ -66,10 +66,7 @@ export function StoreManagementPage() {
       key: "name",
       header: translateMessage("settings.storeManagement.name"),
       render: (store) => (
-        <span>
-          {store.name}
-          {store.isHeadOffice && <span className="ms-2 text-xs text-muted-foreground">({translateMessage("common.headOffice")})</span>}
-        </span>
+        <span>{store.name}</span>
       ),
     },
     { key: "address", header: translateMessage("settings.storeManagement.address"), isSecondary: true, render: (store) => store.address ?? translateMessage("common.notAvailable") },
@@ -94,12 +91,12 @@ export function StoreManagementPage() {
               {translateMessage("common.edit")}
             </Button>
           )}
-          {!store.isHeadOffice && store.isActive && canDeactivate && (
+          {store.isActive && canDeactivate && (
             <Button size="sm" variant="destructive" onClick={() => setStoreToDeactivate(store)}>
               {translateMessage("settings.storeManagement.deactivate")}
             </Button>
           )}
-          {!store.isHeadOffice && !store.isActive && canEdit && (
+          {!store.isActive && canEdit && (
             <Button size="sm" variant="outline" disabled={isChanging} onClick={() => void changeActiveState(store, true)}>
               {translateMessage("settings.storeManagement.activate")}
             </Button>

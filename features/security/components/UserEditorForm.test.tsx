@@ -31,7 +31,7 @@ const catalog: PermissionCatalogResponse = {
 };
 const options: UserCreationOptionsResponse = {
   roles: ["STORE_MANAGER", "CASHIER_SALESMAN"],
-  stores: [{ id: TEST_STORE_ID, code: "MAIN", name: "Main Store", isHeadOffice: false, isActive: true }],
+  stores: [{ id: TEST_STORE_ID, code: "MAIN", name: "Main Store", isActive: true }],
   needsStore: true,
 };
 
@@ -78,7 +78,7 @@ describe("Create New User form", () => {
   });
 
   it("a store manager must have exactly one store", async () => {
-    render(<UserEditorForm mode="create" creationOptions={{ ...options, stores: [...options.stores, { id: "s2", code: "SECOND", name: "Second", isHeadOffice: false, isActive: true }] }} catalog={catalog} canViewPermissions isOnline />);
+    render(<UserEditorForm mode="create" creationOptions={{ ...options, stores: [...options.stores, { id: "s2", code: "SECOND", name: "Second", isActive: true }] }} catalog={catalog} canViewPermissions isOnline />);
     installFetchMock(() => ({ body: [] }));
     await userEvent.type(screen.getByLabelText(/^Email/), "m@example.test");
     await userEvent.type(screen.getByLabelText(/^Full name/), "Manager");

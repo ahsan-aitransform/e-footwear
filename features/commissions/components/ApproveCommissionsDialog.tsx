@@ -30,7 +30,7 @@ export function ApproveCommissionsDialog({ onClose, onApproved }: { onClose: () 
   const [message, setMessage] = useErrorMessage();
   const [storeMessage, setStoreMessage] = useState<string>();
 
-  const storeOptions: OptionSelectOption[] = stores.filter((store) => !store.isHeadOffice).map((store) => ({ value: store.id, label: store.name }));
+  const storeOptions: OptionSelectOption[] = stores.map((store) => ({ value: store.id, label: store.name }));
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

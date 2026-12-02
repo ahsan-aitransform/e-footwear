@@ -12,7 +12,7 @@ import { PaymentMethodsPage } from "./pages/PaymentMethodsPage";
 import { StoreManagementPage } from "./pages/StoreManagementPage";
 
 const noValues = { businessName: "Shoe Zone", barcodeName: null, businessNameUrdu: null, phoneNumber: null, mobileNumber: null, email: null, addressEnglish: null, addressUrdu: null, invoiceText: null };
-const store = { id: TEST_STORE_ID, code: "S1", name: "First Store", isHeadOffice: false, isActive: true };
+const store = { id: TEST_STORE_ID, code: "S1", name: "First Store", isActive: true };
 
 const route = (request: RecordedRequest) => `${request.method} ${request.url.replace("/api/v1", "")}`;
 const sessionWith = (...grantedPermissionCodes: string[]) => buildCompanyUserSession({ grantedPermissionCodes });
@@ -118,7 +118,6 @@ describe("Payment Methods screen", () => {
 
 describe("Store Management screen", () => {
   const stores = [
-    { id: "00000000-0000-0000-0000-000000000000", code: "HO", name: "Head Office", isHeadOffice: true, isActive: true, address: null, phone: null, rowVersion: 1 },
     { ...store, address: "Mall Road", phone: null, rowVersion: 3 },
   ];
   const usage = { planCode: "STANDARD", planName: "Standard", maximumStores: 3, maximumUsers: 30, activeStores: 1, users: 1 };

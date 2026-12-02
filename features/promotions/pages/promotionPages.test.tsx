@@ -20,7 +20,7 @@ import { SpecialOffersPage } from "./SpecialOffersPage";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => "/promotions/sale-on-stores" }));
 
-const store = { id: TEST_STORE_ID, code: "MAIN", name: "Main Store", isHeadOffice: false, isActive: true };
+const store = { id: TEST_STORE_ID, code: "MAIN", name: "Main Store", isActive: true };
 const CATEGORY_ID = "0197c3a0-bbbb-7000-8000-00000000000b";
 const OFFER_ID = "0197c3a0-cccc-7000-8000-00000000000c";
 

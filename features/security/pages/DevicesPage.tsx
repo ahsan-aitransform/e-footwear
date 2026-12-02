@@ -55,7 +55,7 @@ export function DevicesPage() {
   const [revokeReason, setRevokeReason] = useState("");
   const [isBusy, setIsBusy] = useState(false);
 
-  const sellingStores = (storesQuery.data ?? []).filter((store) => !store.isHeadOffice && store.isActive);
+  const sellingStores = (storesQuery.data ?? []).filter((store) => store.isActive);
 
   async function runAction(action: () => Promise<{ ok: boolean; message?: string; token?: RegisteredDeviceResponse }>) {
     setIsBusy(true);

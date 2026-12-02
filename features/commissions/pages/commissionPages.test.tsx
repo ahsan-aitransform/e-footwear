@@ -19,7 +19,7 @@ import { CommissionReportPage } from "./CommissionReportPage";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => "/commissions/plans" }));
 
-const store = { id: TEST_STORE_ID, code: "MAIN", name: "Main Store", isHeadOffice: false, isActive: true };
+const store = { id: TEST_STORE_ID, code: "MAIN", name: "Main Store", isActive: true };
 const SALESMAN_ID = "0197c3a0-aaaa-7000-8000-00000000000a";
 const staffLookup = [{ id: SALESMAN_ID, code: "10300002", name: "Zaman Salesman", phone: null, storeId: TEST_STORE_ID }];
 

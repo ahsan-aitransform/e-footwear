@@ -17,7 +17,7 @@ export type AccountResponse = {
   groupName: string;
   mainTypeCode: string;
   name: string;
-  storeId: string;
+  storeId: string | null;
   systemRole: string | null;
   isPostable: boolean;
   isSubledgerControl: boolean;
@@ -46,7 +46,7 @@ export type OpeningBalanceRowResponse = {
 };
 
 export type OpeningBalanceSheetResponse = {
-  storeId: string;
+  storeId: string | null;
   rows: OpeningBalanceRowResponse[];
   totalDebitAmount: number;
   totalCreditAmount: number;
@@ -62,5 +62,5 @@ export type OpeningBalanceLineRequest = {
   creditAmount: number;
 };
 
-export type SaveOpeningBalancesRequest = { storeId: string; entryDate: string; lines: OpeningBalanceLineRequest[] };
+export type SaveOpeningBalancesRequest = { storeId: string | null; entryDate: string; lines: OpeningBalanceLineRequest[] };
 export type SaveOpeningBalancesResponse = { postedCount: number; unchangedCount: number; clearedCount: number };

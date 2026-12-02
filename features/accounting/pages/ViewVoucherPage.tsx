@@ -28,6 +28,8 @@ import { formatWholeRupees } from "@/lib/money/wholeRupeeAmount";
 import { requireAnyPermission } from "@/lib/permissions/permissionChecks";
 import { showToast } from "@/lib/toast/toastStore";
 import { useWorkingStoreId } from "@/lib/session/useWorkingStoreId";
+import { storeIdOrNull } from "@/lib/constants/companyScope";
+import { StoreAndCompanyOptions } from "../components/StoreAndCompanyOptions";
 import { PrintButton } from "../components/PrintControls";
 import { VoucherDetailCard } from "../components/VoucherDetailCard";
 import { useAccessibleStores } from "../hooks/useAccessibleStores";
@@ -79,7 +81,7 @@ export function ViewVoucherPage() {
     {
       query:
         loadTarget?.kind === "number"
-          ? { voucherTypeCode: loadTarget.typeCode, voucherNumber: loadTarget.number, storeId: loadTarget.storeId }
+          ? { voucherTypeCode: loadTarget.typeCode, voucherNumber: loadTarget.number, storeId: storeIdOrNull(loadTarget.storeId) }
           : {},
       enabled: loadTarget !== null,
     },
@@ -129,7 +131,7 @@ export function ViewVoucherPage() {
     { key: "number", header: translateMessage("accounting.voucher.column.number"), isSortable: true, render: (row) => <span dir="ltr">{row.voucherNumber}</span> },
     { key: "date", header: translateMessage("accounting.voucher.column.date"), isSortable: true, render: (row) => <span dir="ltr">{row.voucherDate}</span> },
     { key: "type", header: translateMessage("accounting.voucher.column.type"), isSortable: true, render: (row) => translateMessage(voucherTypeTitleMessageKeys[row.voucherTypeCode]) },
-    { key: "store", header: translateMessage("accounting.voucher.column.store"), isSecondary: true, isSortable: true, render: (row) => row.storeName },
+    { key: "store", header: translateMessage("accounting.voucher.column.store"), isSecondary: true, isSortable: true, render: (row) => row.storeName ?? translateMessage("accounting.common.noStore") },
     { key: "debit", header: translateMessage("accounting.voucher.column.debit"), render: (row) => row.debitAccountTitle },
     { key: "credit", header: translateMessage("accounting.voucher.column.credit"), render: (row) => row.creditAccountTitle },
     { key: "amount", header: translateMessage("accounting.voucher.column.amount"), isSortable: true, alignment: "end", render: (row) => formatWholeRupees(row.amount) },
@@ -290,11 +292,7 @@ function ReportStoreSelectWithoutAll({ storeId, onStoreIdChange }: { storeId: st
     <FormField label={translateMessage("accounting.view.field.store")} name="view-voucher-store">
       {(controlProps) => (
         <NativeSelect {...controlProps} value={storeId} onChange={(event) => onStoreIdChange(event.target.value)}>
-          {stores.map((store) => (
-            <option key={store.id} value={store.id}>
-              {store.name}
-            </option>
-          ))}
+          <StoreAndCompanyOptions stores={stores} />
         </NativeSelect>
       )}
     </FormField>
