@@ -167,7 +167,7 @@ describe("change password", () => {
 describe("create user", () => {
   const options: UserCreationOptionsResponse = {
     roles: ["STORE_MANAGER", "CASHIER_SALESMAN"],
-    stores: [{ id: TEST_STORE_ID, code: "MAIN", name: "Main Store", isHeadOffice: false, isActive: true }],
+    stores: [{ id: TEST_STORE_ID, code: "MAIN", name: "Main Store", isActive: true }],
     needsStore: true,
   };
 

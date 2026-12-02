@@ -37,8 +37,7 @@ function PriceCheckForm({ barcodeReference }: Readonly<{ barcodeReference: RefOb
   const { translateMessage } = useTranslation();
   const workingStoreId = useWorkingStoreId();
   const { stores } = useAccessibleStores();
-  // The head office holds no stock and has no store prices, so it is not offered.
-  const storeOptions = stores.filter((store) => !store.isHeadOffice && store.isActive).map((store) => ({ value: store.id, label: store.name, description: store.code }));
+  const storeOptions = stores.filter((store) => store.isActive).map((store) => ({ value: store.id, label: store.name, description: store.code }));
   const [barcode, setBarcode] = useState("");
   const [storeId, setStoreId] = useState<string | null>(workingStoreId);
   const [isLooking, setIsLooking] = useState(false);

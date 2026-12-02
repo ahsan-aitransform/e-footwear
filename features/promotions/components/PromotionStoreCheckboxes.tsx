@@ -20,7 +20,7 @@ export function PromotionStoreCheckboxes({
 }) {
   const { translateMessage } = useTranslation();
   const { stores } = useAccessibleStores();
-  const choosableStores = stores.filter((store) => !store.isHeadOffice);
+  const choosableStores = stores;
 
   function toggle(storeId: string, isChecked: boolean) {
     onStoreIdsChange(isChecked ? [...storeIds, storeId] : storeIds.filter((id) => id !== storeId));

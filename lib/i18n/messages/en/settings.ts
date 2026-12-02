@@ -4,7 +4,6 @@ export const settingsEnglishMessages = {
   // ---- the stores table shared by several screens ----
   "settings.storeTable.codeColumn": "Code",
   "settings.storeTable.nameColumn": "Name",
-  "settings.storeTable.typeColumn": "Type",
   "settings.storeTable.statusColumn": "Status",
 
   // ---- words shared by the settings screens ----

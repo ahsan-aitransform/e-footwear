@@ -97,7 +97,7 @@ export function CommissionPlanDialog({
   const appliesToOptions: OptionSelectOption[] = commissionPlanAppliesToCodeList.map((code) => ({ value: code, label: translateMessage(`commissions.appliesTo.${code}`) }));
   const basisOptions: OptionSelectOption[] = commissionBasisCodeList.map((code) => ({ value: code, label: translateMessage(`commissions.basis.${code}`) }));
   const calculationTypeOptions: OptionSelectOption[] = commissionCalculationTypeCodeList.map((code) => ({ value: code, label: translateMessage(`commissions.calculationType.${code}`) }));
-  const storeOptions: OptionSelectOption[] = stores.filter((store) => !store.isHeadOffice).map((store) => ({ value: store.id, label: store.name }));
+  const storeOptions: OptionSelectOption[] = stores.map((store) => ({ value: store.id, label: store.name }));
 
   function change(changes: Partial<CommissionPlanFormValues>) {
     setValues((current) => ({ ...current, ...changes }));

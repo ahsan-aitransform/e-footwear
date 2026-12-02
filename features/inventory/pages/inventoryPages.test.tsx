@@ -14,7 +14,7 @@ import { TransferDiscrepanciesPage } from "./TransferDiscrepanciesPage";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => "/inventory/stock-adjustment" }));
 
-const store = { id: TEST_STORE_ID, code: "MAIN", name: "Main Store", isHeadOffice: false, isActive: true };
+const store = { id: TEST_STORE_ID, code: "MAIN", name: "Main Store", isActive: true };
 const emptyPage = { items: [], page: 1, pageSize: 25, totalCount: 0 };
 
 const sandal: InventoryItemResponse = {

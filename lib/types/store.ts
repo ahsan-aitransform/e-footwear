@@ -1,9 +1,8 @@
-// A store of a company (core.stores). The head office is the store with the nil id and isHeadOffice = true.
+// A store of a company (core.stores). What belongs to the company as a whole has no store.
 export type StoreSummaryResponse = {
   id: string;
   code: string;
   name: string;
-  isHeadOffice: boolean;
   isActive: boolean;
 };
 

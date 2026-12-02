@@ -29,7 +29,7 @@ type BalanceFilters = { asOfDate: string; storeId: string };
 
 // Cash and Bank Balances (cash management, Part 15): the cash and bank position of each store as on a date. Balances are derived from journal
 // lines and grouped by the store of the posting, so a store's cash is what that store's vouchers and sales moved, even though the cash account
-// itself may belong to the head office. The totals are signed: a bank overdraft (credit balance) reduces the position.
+// itself may belong to the company (no store). The totals are signed: a bank overdraft (credit balance) reduces the position.
 export function CashAndBankBalancesPage() {
   const { translateMessage } = useTranslation();
   const [asOfDate, setAsOfDate] = useState(todayAsIsoDate);
@@ -97,7 +97,7 @@ export function CashAndBankBalancesPage() {
                           {translateMessage(account.kindCode === "BANK" ? "cashManagement.balances.kind.bank" : "cashManagement.balances.kind.cash")}
                         </ToneBadge>
                       </TableCell>
-                      <TableCell>{account.storeName}</TableCell>
+                      <TableCell>{account.storeName ?? translateMessage("accounting.common.noStore")}</TableCell>
                       <TableCell className="text-end">{formatAmountWithSide(account.balanceAmount, account.balanceSideCode, words)}</TableCell>
                     </TableRow>
                   ))}

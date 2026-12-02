@@ -123,7 +123,7 @@ export function VoucherReportPage() {
                       <TableCell dir="ltr">{row.voucherNumber}</TableCell>
                       <TableCell dir="ltr">{row.voucherDate}</TableCell>
                       <TableCell>{translateMessage(voucherTypeTitleMessageKeys[row.voucherTypeCode])}</TableCell>
-                      <TableCell>{row.storeName}</TableCell>
+                      <TableCell>{row.storeName ?? translateMessage("accounting.common.noStore")}</TableCell>
                       <TableCell>{row.debitAccountTitle}</TableCell>
                       <TableCell>{row.creditAccountTitle}</TableCell>
                       <TableCell>{row.description ?? ""}</TableCell>

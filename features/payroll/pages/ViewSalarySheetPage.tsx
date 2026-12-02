@@ -45,8 +45,8 @@ export function ViewSalarySheetPage() {
   const [paymentsLine, setPaymentsLine] = useState<PayrollSheetLineResponse | null>(null);
 
   const mayPayPermission = hasPermission(PermissionCodes.HUMAN_RESOURCES.SALARY_PAYMENTS.ADD) && hasPermission(PermissionCodes.RESTRICTED_OPERATIONS.EXPENSES_AND_PAYROLL.PAYROLL_APPROVE);
-  // Paying posts to the head office, which only people who may work in every store can do (the server refuses everybody else).
-  const mayPostToHeadOffice = session?.audience === "COMPANY_USER" && session.hasAccessToAllStores;
+  // Paying posts to the company itself (no store), which only people who may work in every store can do (the server refuses everybody else).
+  const mayPostToTheCompany = session?.audience === "COMPANY_USER" && session.hasAccessToAllStores;
   const maySeePayments = hasPermission(PermissionCodes.HUMAN_RESOURCES.SALARY_PAYMENTS.VIEW);
   const mayPrint = hasPermission(PermissionCodes.HUMAN_RESOURCES.VIEW_SALARY_SHEET.PRINT);
   const currentSheet = sheet.data;
@@ -90,13 +90,13 @@ export function ViewSalarySheetPage() {
               {translateMessage("payroll.sheet.approvedBy", { name: currentSheet.approvedByName, date: currentSheet.approvedAt.slice(0, 10) })}
             </p>
           )}
-          {mayPayPermission && !mayPostToHeadOffice && <InlineNotice tone={ToneNames.info}>{translateMessage("payroll.sheet.headOfficeOnly")}</InlineNotice>}
+          {mayPayPermission && !mayPostToTheCompany && <InlineNotice tone={ToneNames.info}>{translateMessage("payroll.sheet.companyPostingOnly")}</InlineNotice>}
           <SectionCard isPadded={false}>
             <SalarySheetTable
               lines={currentSheet.lines}
               mode="view"
               caption={translateMessage("payroll.viewSheet.title")}
-              onPay={mayPayPermission && mayPostToHeadOffice ? setPayingLine : undefined}
+              onPay={mayPayPermission && mayPostToTheCompany ? setPayingLine : undefined}
               onShowPayments={maySeePayments ? setPaymentsLine : undefined}
             />
           </SectionCard>

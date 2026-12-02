@@ -55,7 +55,7 @@ export const payrollEnglishMessages = {
   "payroll.sheet.draftHint": "This sheet is a draft. Enter incentives and deductions as adjustments, then prepare it again to include them. Nothing is paid until the sheet is approved and each payment is entered.",
   "payroll.sheet.approvedHint": "This sheet is approved and final. Pay each person under View Salary Sheet.",
   "payroll.sheet.approvedBy": "Approved by {name} on {date}",
-  "payroll.sheet.headOfficeOnly": "Approving a sheet and paying salary are posted to the head office, so only people who may work in every store can do it.",
+  "payroll.sheet.companyPostingOnly": "Approving a sheet and paying salary are posted to the company itself (no store), so only people who may work in every store can do it.",
   "payroll.sheet.commissionNote": "Commission is the approved commission of the month; it is included automatically when commission entries have been approved.",
   "payroll.newSheet.title": "New Salary Sheet",
   "payroll.newSheet.subtitle": "Prepare the monthly salary of a store: basic pay, approved commission, incentives and deductions of each staff member.",

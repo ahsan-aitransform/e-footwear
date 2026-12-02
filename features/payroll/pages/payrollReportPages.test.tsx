@@ -12,7 +12,7 @@ import { StaffSalaryReportPage } from "./StaffSalaryReportPage";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => "/reports/staff-salary" }));
 
-const store = { id: TEST_STORE_ID, code: "MAIN", name: "Main Store", isHeadOffice: false, isActive: true };
+const store = { id: TEST_STORE_ID, code: "MAIN", name: "Main Store", isActive: true };
 
 function sessionWith(...permissionCodes: string[]): CurrentSessionResponse {
   return buildCompanyUserSession({ grantedPermissionCodes: permissionCodes, hasAccessToAllStores: true, accessibleStoreIds: [TEST_STORE_ID] });

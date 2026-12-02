@@ -58,8 +58,8 @@ export function NewSalarySheetPage() {
   const mayPrepare = hasPermission(PermissionCodes.HUMAN_RESOURCES.NEW_SALARY_SHEET.ADD) && hasPermission(PermissionCodes.RESTRICTED_OPERATIONS.EXPENSES_AND_PAYROLL.PAYROLL_PREPARE);
   const mayAdjust = hasPermission(PermissionCodes.HUMAN_RESOURCES.NEW_SALARY_SHEET.EDIT) && hasPermission(PermissionCodes.RESTRICTED_OPERATIONS.EXPENSES_AND_PAYROLL.PAYROLL_PREPARE);
   const mayApprovePermission = hasPermission(PermissionCodes.HUMAN_RESOURCES.PAYROLL_RUNS.APPROVE) && hasPermission(PermissionCodes.RESTRICTED_OPERATIONS.EXPENSES_AND_PAYROLL.PAYROLL_APPROVE);
-  // Approving posts to the head office, which only people who may work in every store can do (the server refuses everybody else).
-  const mayPostToHeadOffice = session?.audience === "COMPANY_USER" && session.hasAccessToAllStores;
+  // Approving posts to the company itself (no store), which only people who may work in every store can do (the server refuses everybody else).
+  const mayPostToTheCompany = session?.audience === "COMPANY_USER" && session.hasAccessToAllStores;
   const mayPrint = hasPermission(PermissionCodes.HUMAN_RESOURCES.NEW_SALARY_SHEET.PRINT);
 
   const currentSheet = sheet.data;
@@ -107,7 +107,7 @@ export function NewSalarySheetPage() {
           {translateMessage(currentSheet === undefined ? "payroll.action.prepare" : "payroll.action.prepareAgain")}
         </Button>
       )}
-      {currentSheet && isDraft && mayApprovePermission && mayPostToHeadOffice && currentSheet.lines.length > 0 && (
+      {currentSheet && isDraft && mayApprovePermission && mayPostToTheCompany && currentSheet.lines.length > 0 && (
         <Button type="button" variant="secondary" onClick={() => setIsApproveDialogOpen(true)} disabled={isWorking}>
           <ShieldCheck />
           {translateMessage("payroll.action.approve")}
@@ -150,7 +150,7 @@ export function NewSalarySheetPage() {
               {translateMessage("payroll.sheet.approvedBy", { name: currentSheet.approvedByName, date: currentSheet.approvedAt.slice(0, 10) })}
             </p>
           )}
-          {isDraft && mayApprovePermission && !mayPostToHeadOffice && <InlineNotice tone={ToneNames.info}>{translateMessage("payroll.sheet.headOfficeOnly")}</InlineNotice>}
+          {isDraft && mayApprovePermission && !mayPostToTheCompany && <InlineNotice tone={ToneNames.info}>{translateMessage("payroll.sheet.companyPostingOnly")}</InlineNotice>}
           <SectionCard isPadded={false}>
             <SalarySheetTable
               lines={currentSheet.lines}

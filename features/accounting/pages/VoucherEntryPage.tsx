@@ -33,6 +33,8 @@ import { usePermissions } from "@/lib/permissions/usePermissions";
 import { showToast } from "@/lib/toast/toastStore";
 import type { PaginatedResponse } from "@/lib/types/pagination";
 import { useWorkingStoreId } from "@/lib/session/useWorkingStoreId";
+import { COMPANY_SCOPE_VALUE, storeIdOrNull } from "@/lib/constants/companyScope";
+import { StoreAndCompanyOptions } from "../components/StoreAndCompanyOptions";
 import { VoucherDetailCard } from "../components/VoucherDetailCard";
 import { VoucherTargetPicker } from "../components/VoucherTargetPicker";
 import { useAccessibleStores } from "../hooks/useAccessibleStores";
@@ -86,7 +88,7 @@ export function VoucherEntryPage({ voucherTypeCode }: { voucherTypeCode: Voucher
   const [earlierVoucherNumber, setEarlierVoucherNumber] = useState("");
 
   const storeId = form.storeId || workingStoreId || stores[0]?.id || "";
-  const entryContext = useApiQuery<VoucherEntryContextResponse>(definition.entryContextPath, { query: { storeId }, enabled: storeId !== "" });
+  const entryContext = useApiQuery<VoucherEntryContextResponse>(definition.entryContextPath, { query: { storeId: storeIdOrNull(storeId) }, enabled: storeId !== "" });
   const post = useApiMutation<PostVoucherRequest, VoucherResponse>(definition.postPath);
 
   // The recent list needs the View Voucher permission; without it the panel is simply not shown.
@@ -94,12 +96,13 @@ export function VoucherEntryPage({ voucherTypeCode }: { voucherTypeCode: Voucher
   const recent = useApiQuery<PaginatedResponse<VoucherListItemResponse>>(ApiEndpoints.vouchers.list, {
     query: {
       voucherTypeCode,
-      storeId,
+      storeId: storeIdOrNull(storeId),
       [QueryStringParameterNames.pageSize]: RECENT_VOUCHER_COUNT,
       [QueryStringParameterNames.sortField]: "date",
       [QueryStringParameterNames.sortDirection]: SortDirectionParameterValues.descending,
     },
-    enabled: storeId !== "" && hasPermission(PermissionCodes.VOUCHER.VIEW_VOUCHER.VIEW),
+    // an empty store would list every store's vouchers, so the company has no recent list here
+    enabled: storeId !== "" && storeId !== COMPANY_SCOPE_VALUE && hasPermission(PermissionCodes.VOUCHER.VIEW_VOUCHER.VIEW),
   });
 
   const fromBox = (
@@ -172,11 +175,7 @@ export function VoucherEntryPage({ voucherTypeCode }: { voucherTypeCode: Voucher
               <FormField label={translateMessage("accounting.voucher.field.store")} name="voucher-store" isRequired errorMessage={errors.storeId ? translateMessage(errors.storeId) : undefined}>
                 {(controlProps) => (
                   <NativeSelect {...controlProps} value={storeId} onChange={(event) => setForm((current) => ({ ...current, storeId: event.target.value }))}>
-                    {stores.map((store) => (
-                      <option key={store.id} value={store.id}>
-                        {store.name}
-                      </option>
-                    ))}
+                    <StoreAndCompanyOptions stores={stores} />
                   </NativeSelect>
                 )}
               </FormField>

@@ -53,9 +53,8 @@ export function useCatalogueLookups(departmentId?: string) {
       description: band.maximumPrice === null ? `${amount(band.minimumPrice)}+` : `${amount(band.minimumPrice)} – ${amount(band.maximumPrice)}`,
     }));
   }, [priceBands.data]);
-  // The head office holds no stock and has no store prices, so it is not offered as a store.
   const storeOptions = useMemo<LookupOptions>(
-    () => (stores.data ?? []).filter((store) => !store.isHeadOffice && store.isActive).map((store) => ({ value: store.id, label: store.name, description: store.code })),
+    () => (stores.data ?? []).filter((store) => store.isActive).map((store) => ({ value: store.id, label: store.name, description: store.code })),
     [stores.data],
   );
 

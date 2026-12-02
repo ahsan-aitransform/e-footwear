@@ -9,7 +9,7 @@ import { ShoppingBagsPage } from "./ShoppingBagsPage";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => "/inventory/shopping-bags" }));
 
 const Bags = PermissionCodes.INVENTORY.SHOPPING_BAGS;
-const store = { id: TEST_STORE_ID, code: "MAIN", name: "Main Store", isHeadOffice: false, isActive: true };
+const store = { id: TEST_STORE_ID, code: "MAIN", name: "Main Store", isActive: true };
 const stock = { storeId: TEST_STORE_ID, storeName: "Main Store", quantityOnHand: 40 };
 const daily = {
   rows: [

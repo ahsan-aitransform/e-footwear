@@ -21,7 +21,7 @@ import { ViewInvoicesPage } from "./ViewInvoicesPage";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => "/sales/new-sale" }));
 
-const store = { id: TEST_STORE_ID, code: "MAIN", name: "Main Store", isHeadOffice: false, isActive: true };
+const store = { id: TEST_STORE_ID, code: "MAIN", name: "Main Store", isActive: true };
 const cashAccountId = "0197c3a0-bbbb-7000-8000-000000000002";
 
 const entryContext: SaleEntryContextResponse = {

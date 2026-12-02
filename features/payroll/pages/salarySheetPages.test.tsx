@@ -12,7 +12,7 @@ import { ViewSalarySheetPage } from "./ViewSalarySheetPage";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => "/payroll/new-salary-sheet" }));
 
-const store = { id: TEST_STORE_ID, code: "MAIN", name: "Main Store", isHeadOffice: false, isActive: true };
+const store = { id: TEST_STORE_ID, code: "MAIN", name: "Main Store", isActive: true };
 const RUN_ID = "0197c3a0-aaaa-7000-8000-000000000001";
 
 const permissions = {
@@ -180,7 +180,7 @@ describe("New Salary Sheet", () => {
     );
 
     await screen.findByText("Imran");
-    expect(screen.getByText(/posted to the head office/)).toBeInTheDocument();
+    expect(screen.getByText(/posted to the company itself/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Approve sheet" })).not.toBeInTheDocument();
   });
 
@@ -311,7 +311,7 @@ describe("View Salary Sheet", () => {
 
     await screen.findByText("Imran");
     expect(screen.queryByRole("button", { name: "Pay" })).not.toBeInTheDocument();
-    expect(screen.getByText(/posted to the head office/)).toBeInTheDocument();
+    expect(screen.getByText(/posted to the company itself/)).toBeInTheDocument();
   });
 
   it("lists the payments of a line with their date, amount, method and who recorded them", async () => {

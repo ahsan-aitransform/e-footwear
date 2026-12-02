@@ -1,4 +1,5 @@
 import { isValidIsoDate } from "@/components/forms/DateField";
+import { storeIdOrNull } from "@/lib/constants/companyScope";
 import type { MessageKey } from "@/lib/i18n/messageKeys";
 import {
   VoucherPaymentModeCodes,
@@ -124,7 +125,7 @@ export function buildPostVoucherRequest(form: VoucherFormState, clientTransactio
   const referenceNumber = form.referenceNumber.trim();
   const description = form.description.trim();
   return {
-    storeId: form.storeId,
+    storeId: storeIdOrNull(form.storeId),
     voucherDate: form.voucherDate,
     debitTarget: toVoucherTargetRequest(form.debit.option),
     creditTarget: toVoucherTargetRequest(form.credit.option),

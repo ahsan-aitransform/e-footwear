@@ -13,8 +13,8 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: 
 const STAFF_ID = "0197c3a0-cccc-7000-8000-000000000001";
 const SECOND_STORE_ID = "0197c3a0-3333-7000-8000-000000000004";
 const stores = [
-  { id: TEST_STORE_ID, code: "MAIN", name: "Main Store", isHeadOffice: false, isActive: true },
-  { id: SECOND_STORE_ID, code: "SECOND", name: "Second Store", isHeadOffice: false, isActive: true },
+  { id: TEST_STORE_ID, code: "MAIN", name: "Main Store", isActive: true },
+  { id: SECOND_STORE_ID, code: "SECOND", name: "Second Store", isActive: true },
 ];
 
 function detail(overrides: Partial<StaffDetailResponse> = {}): StaffDetailResponse {

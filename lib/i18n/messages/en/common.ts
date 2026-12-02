@@ -25,7 +25,6 @@ export const commonEnglishMessages = {
   "common.signOut": "Sign out",
   "common.notAvailable": "-",
   "common.allStores": "All stores",
-  "common.headOffice": "Head office",
   "common.store": "Store",
   "common.temporaryPassword": "Temporary password",
   "common.status.active": "Active",

@@ -80,7 +80,7 @@ describe("adjustment detail", () => {
 });
 
 describe("screen states", () => {
-  const store = { id: TEST_STORE_ID, code: "MAIN", name: "Main Store", isHeadOffice: false, isActive: true };
+  const store = { id: TEST_STORE_ID, code: "MAIN", name: "Main Store", isActive: true };
 
   it("asks for a store when none is chosen and the person works in several", async () => {
     const session = buildCompanyUserSession({ grantedPermissionCodes: [PermissionCodes.INVOICE.STOCK_ADJUSTMENT.VIEW], accessibleStoreIds: ["s1", "s2"] });

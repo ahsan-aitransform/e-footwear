@@ -4,6 +4,8 @@ import type { accountingEnglishMessages } from "../en/accounting";
 export const accountingUrduMessages: Record<keyof typeof accountingEnglishMessages, string> = {
   "accounting.common.store": "سٹور",
   "accounting.common.allStores": "تمام سٹورز",
+  "accounting.common.company": "کمپنی (کوئی سٹور نہیں)",
+  "accounting.common.noStore": "کمپنی",
   "accounting.common.dr": "ڈیبٹ",
   "accounting.common.cr": "کریڈٹ",
   "accounting.common.from": "از",

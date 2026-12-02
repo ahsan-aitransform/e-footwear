@@ -28,7 +28,7 @@ import { ReplaceBarcodesPage } from "./ReplaceBarcodesPage";
 const routerPush = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: routerPush, replace: vi.fn() }), usePathname: () => "/products" }));
 
-const store = { id: TEST_STORE_ID, code: "MAIN", name: "Main Store", isHeadOffice: false, isActive: true };
+const store = { id: TEST_STORE_ID, code: "MAIN", name: "Main Store", isActive: true };
 const emptyPage = { items: [], pageNumber: 1, pageSize: 25, totalItemCount: 0 };
 const Products = PermissionCodes.PRODUCTS;
 

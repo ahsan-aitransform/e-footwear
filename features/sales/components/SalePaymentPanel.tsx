@@ -32,7 +32,7 @@ function Figure({ label, amount, isStrong = false }: { label: string; amount: nu
 }
 
 // Payment (docx 5.1: Paid Amount, Cash Received, Cash Return). One button per payment method of the store adds a payment: the method and the amount handed
-// over. The money goes into the selling store's own account of that kind (the head office's bank when the store has none). The change is worked out from the
+// over. The money goes into the selling store's own account of that kind (the company's bank when the store has none). The change is worked out from the
 // cash handed over and is given back out of the cash rows. Customers get no credit: the screen refuses a bill that is not paid in full.
 export function SalePaymentPanel({
   paymentRows,

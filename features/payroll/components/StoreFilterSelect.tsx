@@ -20,7 +20,7 @@ export function StoreFilterSelect({
   allStoresLabel: string;
 }) {
   const { stores } = useAccessibleStores();
-  const options: OptionSelectOption[] = stores.filter((store) => !store.isHeadOffice).map((store) => ({ value: store.id, label: store.name }));
+  const options: OptionSelectOption[] = stores.map((store) => ({ value: store.id, label: store.name }));
   return (
     <FormField label={label} name={name}>
       {(controlProps) => <OptionSelect {...controlProps} options={options} value={storeId} onValueChange={onStoreIdChange} emptyOptionLabel={allStoresLabel} />}

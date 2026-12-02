@@ -41,7 +41,7 @@ export type VoucherTargetRequest = { accountId: string | null; customerId: strin
 export type VoucherAllocationRequest = { invoiceId: string; amount: number };
 
 export type PostVoucherRequest = {
-  storeId: string;
+  storeId: string | null;
   voucherDate: string;
   debitTarget: VoucherTargetRequest;
   creditTarget: VoucherTargetRequest;
@@ -74,8 +74,8 @@ export type VoucherAllocationResponse = {
 
 export type VoucherResponse = {
   id: string;
-  storeId: string;
-  storeName: string;
+  storeId: string | null;
+  storeName: string | null;
   voucherTypeCode: VoucherTypeCode;
   voucherNumber: number;
   voucherDate: string;
@@ -98,8 +98,8 @@ export type VoucherResponse = {
 
 export type VoucherListItemResponse = {
   id: string;
-  storeId: string;
-  storeName: string;
+  storeId: string | null;
+  storeName: string | null;
   voucherTypeCode: VoucherTypeCode;
   voucherNumber: number;
   voucherDate: string;
@@ -112,7 +112,7 @@ export type VoucherListItemResponse = {
   statusCode: VoucherStatusCode;
 };
 
-export type VoucherEntryContextResponse = { voucherTypeCode: VoucherTypeCode; storeId: string; nextVoucherNumber: number };
+export type VoucherEntryContextResponse = { voucherTypeCode: VoucherTypeCode; storeId: string | null; nextVoucherNumber: number };
 
 export type VoucherTargetOptionResponse = {
   kindCode: VoucherTargetKindCode;
