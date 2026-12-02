@@ -15,6 +15,7 @@ import { formatWholeRupees } from "@/lib/money/wholeRupeeAmount";
 import { usePermissions } from "@/lib/permissions/usePermissions";
 import { PrintButton, PrintedReportHeading } from "@/features/accounting/components/PrintControls";
 import { ExportCsvButton } from "@/features/catalogue/components/ExportCsvButton";
+import { ClaimCharts } from "@/features/reports/components/ReportChartSections";
 import { InventoryReportFilterBar, type InventoryReportFilters } from "../components/InventoryReportFilterBar";
 import { buildProductClaimColumns } from "../logic/productClaimColumns";
 import { ProductClaimStatusCodes, type ProductClaimReportResponse } from "../types/inventoryTypes";
@@ -71,6 +72,7 @@ export function ClaimReportPage() {
           )
         }
       />
+      {data && <ClaimCharts rows={data.rows} />}
       {submitted && (
         <SectionCard isPadded={false}>
           <PrintedReportHeading title={translateMessage("inventory.report.claim.title")} />

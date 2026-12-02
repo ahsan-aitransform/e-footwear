@@ -162,8 +162,6 @@ export const inventoryUrduMessages: Record<keyof typeof inventoryEnglishMessages
   "inventory.audit.report.pieces": "گنے گئے جوڑے",
   "inventory.audit.report.stillCounting": "اس آڈٹ کی گنتی جاری ہے۔ کھاتے کی مقدار موجودہ اسٹاک ہے۔",
   "inventory.audit.report.title": "اسٹاک آڈٹ {number}",
-  "inventory.audit.reportPage.subtitle": "ایک مدت کے آڈٹ: کھاتے کے مقابلے میں گنتی دیکھنے کے لیے کوئی کھولیں۔",
-  "inventory.audit.reportPage.title": "اسٹاک آڈٹ رپورٹ",
   "inventory.audit.scan.text": "اسکین کرنے سے اسٹاک نہیں بدلتا۔ اسٹاک صرف مالک کی منظوری پر بدلتا ہے۔",
   "inventory.audit.scan.title": "جوڑے اسکین کریں",
   "inventory.audit.scanned": "{product} (سائز {size}): {count} گنے گئے",

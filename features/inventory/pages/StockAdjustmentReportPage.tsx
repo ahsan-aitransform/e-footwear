@@ -14,6 +14,7 @@ import { formatWholeRupees } from "@/lib/money/wholeRupeeAmount";
 import { usePermissions } from "@/lib/permissions/usePermissions";
 import { PrintButton, PrintedReportHeading } from "@/features/accounting/components/PrintControls";
 import { ExportCsvButton } from "@/features/catalogue/components/ExportCsvButton";
+import { AdjustmentCharts } from "@/features/reports/components/ReportChartSections";
 import { InventoryReportFilterBar, type InventoryReportFilters } from "../components/InventoryReportFilterBar";
 import { kindMessageKey } from "../logic/inventoryStatusPresentation";
 import type { StockAdjustmentReportResponse } from "../types/inventoryTypes";
@@ -71,6 +72,7 @@ export function StockAdjustmentReportPage() {
           )
         }
       />
+      {data && <AdjustmentCharts rows={data.rows} />}
       {filters && (
         <SectionCard isPadded={false}>
           <PrintedReportHeading title={translateMessage("inventory.report.adjustment.title")} />

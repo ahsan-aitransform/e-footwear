@@ -161,8 +161,6 @@ export const inventoryEnglishMessages = {
   "inventory.audit.report.pieces": "Pieces counted",
   "inventory.audit.report.stillCounting": "This audit is still being counted. The books' quantity shown is the stock now.",
   "inventory.audit.report.title": "Stock audit {number}",
-  "inventory.audit.reportPage.subtitle": "The audits of a period: open one to see the count against the books.",
-  "inventory.audit.reportPage.title": "Stock Audit Report",
   "inventory.audit.scan.text": "Scanning never changes the stock. The stock changes only when the owner approves the audit.",
   "inventory.audit.scan.title": "Scan the pieces",
   "inventory.audit.scanned": "{product} (size {size}): {count} counted",

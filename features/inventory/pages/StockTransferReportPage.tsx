@@ -15,6 +15,7 @@ import { formatWholeRupees } from "@/lib/money/wholeRupeeAmount";
 import { usePermissions } from "@/lib/permissions/usePermissions";
 import { PrintButton, PrintedReportHeading } from "@/features/accounting/components/PrintControls";
 import { ExportCsvButton } from "@/features/catalogue/components/ExportCsvButton";
+import { TransferCharts } from "@/features/reports/components/ReportChartSections";
 import { InventoryReportFilterBar, type InventoryReportFilters } from "../components/InventoryReportFilterBar";
 import { InventoryStatusBadge } from "../components/InventoryStatusBadge";
 import { TransferReportScopeCodes, type StockTransferReportResponse } from "../types/inventoryTypes";
@@ -88,6 +89,7 @@ export function StockTransferReportPage() {
           )
         }
       />
+      {data && <TransferCharts rows={data.rows} />}
       {submitted && (
         <SectionCard isPadded={false}>
           <PrintedReportHeading title={translateMessage("inventory.report.transfer.title")} />

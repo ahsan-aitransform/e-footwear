@@ -363,10 +363,9 @@ export const applicationRouteRegistry: readonly ApplicationRouteDefinition[] = [
       ["voucherReport", ApplicationRoutePatterns.voucherReport, PermissionCodes.VOUCHER.VOUCHER_REPORT.VIEW, "navigation.item.voucherReport", "chartOfAccounts", PermissionModuleCodes.VOUCHER, 60],
       ["cashAndBankBalances", ApplicationRoutePatterns.cashAndBankBalances, PermissionCodes.VOUCHER.CASH_AND_BANK_BALANCES.VIEW, "navigation.item.cashAndBankBalances", "cash", PermissionModuleCodes.VOUCHER, 70],
       ["accountingPeriods", ApplicationRoutePatterns.accountingPeriods, PermissionCodes.VOUCHER.ACCOUNTING_PERIODS.VIEW, "navigation.item.accountingPeriods", "settings", PermissionModuleCodes.VOUCHER, 80],
-      ["accountLedger", ApplicationRoutePatterns.accountLedger, PermissionCodes.REPORTS.ACCOUNT_LEDGER.VIEW, "navigation.item.accountLedger", "chartOfAccounts", PermissionModuleCodes.REPORTS, 10],
-      ["accountBalance", ApplicationRoutePatterns.accountBalance, PermissionCodes.REPORTS.ACCOUNT_BALANCE.VIEW, "navigation.item.accountBalance", "chartOfAccounts", PermissionModuleCodes.REPORTS, 20],
-      ["trialBalance", ApplicationRoutePatterns.trialBalance, PermissionCodes.REPORTS.TRIAL_BALANCE.VIEW, "navigation.item.trialBalance", "chartOfAccounts", PermissionModuleCodes.REPORTS, 30],
-      ["generalJournal", ApplicationRoutePatterns.generalJournal, PermissionCodes.REPORTS.GENERAL_JOURNAL.VIEW, "navigation.item.generalJournal", "chartOfAccounts", PermissionModuleCodes.REPORTS, 50],
+      ["salesSummary", ApplicationRoutePatterns.salesSummary, PermissionCodes.REPORTS.SALE_REPORT.VIEW, "navigation.item.salesSummary", "invoice", PermissionModuleCodes.REPORTS, 40],
+      ["salesByProduct", ApplicationRoutePatterns.salesByProduct, PermissionCodes.REPORTS.PRODUCT_PERFORMANCE_BY_STORE_REPORT.VIEW, "navigation.item.salesByProduct", "product", PermissionModuleCodes.REPORTS, 50],
+      ["stockPosition", ApplicationRoutePatterns.stockPosition, PermissionCodes.REPORTS.STOCK_VALUE_REPORT.VIEW, "navigation.item.stockPosition", "stockAudit", PermissionModuleCodes.REPORTS, 60],
     ] as const
   ).map(
     ([routeKey, pathPattern, permissionCode, labelMessageKey, iconName, groupCode, sortOrder]): ApplicationRouteDefinition => ({
@@ -414,7 +413,6 @@ export const applicationRouteRegistry: readonly ApplicationRouteDefinition[] = [
       ["claimApproval", ApplicationRoutePatterns.claimApproval, PermissionCodes.PRODUCTS.CLAIM_APPROVAL.VIEW, "navigation.item.claimApproval", "product", PermissionModuleCodes.PRODUCTS, 180],
       ["stockAdjustmentReport", ApplicationRoutePatterns.stockAdjustmentReport, PermissionCodes.REPORTS.STOCK_ADJUSTMENT_REPORT.VIEW, "navigation.item.stockAdjustmentReport", "stockAdjustment", PermissionModuleCodes.REPORTS, 200],
       ["stockTransferReport", ApplicationRoutePatterns.stockTransferReport, PermissionCodes.REPORTS.STOCK_TRANSFER_REPORT.VIEW, "navigation.item.stockTransferReport", "transfer", PermissionModuleCodes.REPORTS, 210],
-      ["stockAuditReport", ApplicationRoutePatterns.stockAuditReport, PermissionCodes.REPORTS.STOCK_AUDIT_REPORT.VIEW, "navigation.item.stockAuditReport", "stockAudit", PermissionModuleCodes.REPORTS, 230],
       ["claimReport", ApplicationRoutePatterns.claimReport, PermissionCodes.REPORTS.CLAIM_REPORT.VIEW, "navigation.item.claimReport", "product", PermissionModuleCodes.REPORTS, 240],
     ] as const
   ).map(

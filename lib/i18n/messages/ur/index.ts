@@ -25,6 +25,7 @@ import { payrollUrduMessages } from "./payroll";
 import { promotionsUrduMessages } from "./promotions";
 import { salesUrduMessages } from "./sales";
 import { inventoryUrduMessages } from "./inventory";
+import { reportsUrduMessages } from "./reports";
 // <urdu-messages-imports:end>
 
 export const urduMessages: Record<keyof typeof englishMessages, string> = {
@@ -49,5 +50,6 @@ export const urduMessages: Record<keyof typeof englishMessages, string> = {
   ...promotionsUrduMessages,
   ...salesUrduMessages,
   ...inventoryUrduMessages,
+  ...reportsUrduMessages,
   // <urdu-messages-spread:end>
 };

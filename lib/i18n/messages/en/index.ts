@@ -24,6 +24,7 @@ import { payrollEnglishMessages } from "./payroll";
 import { promotionsEnglishMessages } from "./promotions";
 import { salesEnglishMessages } from "./sales";
 import { inventoryEnglishMessages } from "./inventory";
+import { reportsEnglishMessages } from "./reports";
 // <english-messages-imports:end>
 
 export const englishMessages = {
@@ -48,5 +49,6 @@ export const englishMessages = {
   ...promotionsEnglishMessages,
   ...salesEnglishMessages,
   ...inventoryEnglishMessages,
+  ...reportsEnglishMessages,
   // <english-messages-spread:end>
 };

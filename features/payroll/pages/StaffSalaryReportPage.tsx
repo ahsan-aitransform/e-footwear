@@ -18,6 +18,7 @@ import { ToneNames } from "@/lib/design/semanticTones";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { formatWholeRupees } from "@/lib/money/wholeRupeeAmount";
 import { requireAnyPermission } from "@/lib/permissions/permissionChecks";
+import { SalaryCharts } from "@/features/reports/components/ReportChartSections";
 import { PayrollStatusBadge } from "../components/PayrollStatusBadge";
 import { SalaryMonthSelectors } from "../components/SalaryPeriodSelectors";
 import { StoreFilterSelect } from "../components/StoreFilterSelect";
@@ -85,6 +86,7 @@ export function StaffSalaryReportPage() {
             })}
           />
           {data.isTruncated && <InlineNotice tone={ToneNames.warning}>{translateMessage("payroll.report.truncated")}</InlineNotice>}
+          <SalaryCharts rows={data.rows} />
           {data.rows.length === 0 ? (
             <EmptyState title={translateMessage("payroll.report.noRows")} text={translateMessage("payroll.report.noRowsText")} />
           ) : (

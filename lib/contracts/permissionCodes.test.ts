@@ -30,7 +30,6 @@ describe("permission contract", () => {
     expect(PermissionCodes.INVOICE.NEW_SALE.CHANGE_SELLING_PRICE).toBe("INVOICE.NEW_SALE.CHANGE_SELLING_PRICE");
     expect(PermissionCodes.INVOICE.NEW_SALE.GIVE_DISCOUNT).toBe("INVOICE.NEW_SALE.GIVE_DISCOUNT");
     expect(PermissionCodes.PRODUCTS.CLAIM_APPROVAL.APPROVE).toBe("PRODUCTS.CLAIM_APPROVAL.APPROVE");
-    expect(PermissionCodes.REPORTS.TRIAL_BALANCE.EXPORT).toBe("REPORTS.TRIAL_BALANCE.EXPORT");
     expect(PermissionCodes.RESTRICTED_OPERATIONS.SALES.SALE_CREATE).toBe("SALE_CREATE");
     const moduleCodes = snapshot.modules.map((moduleDefinition) => moduleDefinition.moduleCode);
     expect(moduleCodes.slice(0, 8)).toEqual(["USER_ACCOUNT", "PRODUCTS", "CUSTOMERS", "INVOICE", "ORDERS", "VOUCHER", "REPORTS", "SETTINGS"]);

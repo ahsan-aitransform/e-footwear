@@ -80,6 +80,8 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-viz-1: var(--viz-1);
+  --color-viz-2: var(--viz-2);
 
   /* Application sidebar. */
   --color-sidebar: var(--sidebar);
@@ -161,6 +163,10 @@
   --chart-4: oklch(0.685 0.169 237);
   --chart-5: oklch(0.577 0.245 27);
 
+  /* The two colours of the report charts: the first series and the second (net sales and profit). Checked with the data-viz validator on the card surface. */
+  --viz-1: var(--chart-1);
+  --viz-2: var(--chart-2);
+
   --sidebar: oklch(1 0 0);
   --sidebar-foreground: oklch(0.372 0.044 257);
   --sidebar-primary: oklch(0.511 0.23 277);
@@ -233,6 +239,10 @@
   --chart-3: oklch(0.828 0.189 84);
   --chart-4: oklch(0.746 0.16 232);
   --chart-5: oklch(0.704 0.191 22);
+
+  /* Dark mode keeps the green inside the lightness band the validator asks for on a dark surface. */
+  --viz-1: var(--chart-1);
+  --viz-2: oklch(0.7 0.2 149);
 
   --sidebar: oklch(0.186 0.036 266);
   --sidebar-foreground: oklch(0.869 0.022 253);

@@ -1728,72 +1728,6 @@
       "displayName": "Reports",
       "screens": [
         {
-          "screenCode": "ACCOUNT_LEDGER",
-          "displayName": "Account Ledger",
-          "subGroupCode": "ACCOUNT_REPORTS",
-          "actions": [
-            {
-              "permissionCode": "REPORTS.ACCOUNT_LEDGER.VIEW",
-              "actionCode": "VIEW",
-              "displayName": "View"
-            },
-            {
-              "permissionCode": "REPORTS.ACCOUNT_LEDGER.PRINT",
-              "actionCode": "PRINT",
-              "displayName": "Print"
-            },
-            {
-              "permissionCode": "REPORTS.ACCOUNT_LEDGER.EXPORT",
-              "actionCode": "EXPORT",
-              "displayName": "Export"
-            }
-          ]
-        },
-        {
-          "screenCode": "ACCOUNT_BALANCE",
-          "displayName": "Account Balance",
-          "subGroupCode": "ACCOUNT_REPORTS",
-          "actions": [
-            {
-              "permissionCode": "REPORTS.ACCOUNT_BALANCE.VIEW",
-              "actionCode": "VIEW",
-              "displayName": "View"
-            },
-            {
-              "permissionCode": "REPORTS.ACCOUNT_BALANCE.PRINT",
-              "actionCode": "PRINT",
-              "displayName": "Print"
-            },
-            {
-              "permissionCode": "REPORTS.ACCOUNT_BALANCE.EXPORT",
-              "actionCode": "EXPORT",
-              "displayName": "Export"
-            }
-          ]
-        },
-        {
-          "screenCode": "TRIAL_BALANCE",
-          "displayName": "Trial Balance",
-          "subGroupCode": "ACCOUNT_REPORTS",
-          "actions": [
-            {
-              "permissionCode": "REPORTS.TRIAL_BALANCE.VIEW",
-              "actionCode": "VIEW",
-              "displayName": "View"
-            },
-            {
-              "permissionCode": "REPORTS.TRIAL_BALANCE.PRINT",
-              "actionCode": "PRINT",
-              "displayName": "Print"
-            },
-            {
-              "permissionCode": "REPORTS.TRIAL_BALANCE.EXPORT",
-              "actionCode": "EXPORT",
-              "displayName": "Export"
-            }
-          ]
-        },
-        {
           "screenCode": "PURCHASE_REPORT",
           "displayName": "Purchase Report",
           "subGroupCode": null,
@@ -2190,28 +2124,6 @@
           ]
         },
         {
-          "screenCode": "STOCK_AUDIT_REPORT",
-          "displayName": "Stock Audit Report",
-          "subGroupCode": null,
-          "actions": [
-            {
-              "permissionCode": "REPORTS.STOCK_AUDIT_REPORT.VIEW",
-              "actionCode": "VIEW",
-              "displayName": "View"
-            },
-            {
-              "permissionCode": "REPORTS.STOCK_AUDIT_REPORT.PRINT",
-              "actionCode": "PRINT",
-              "displayName": "Print"
-            },
-            {
-              "permissionCode": "REPORTS.STOCK_AUDIT_REPORT.EXPORT",
-              "actionCode": "EXPORT",
-              "displayName": "Export"
-            }
-          ]
-        },
-        {
           "screenCode": "SALE_AND_STOCK_REPORT",
           "displayName": "Sale and Stock Report",
           "subGroupCode": null,
@@ -2272,28 +2184,6 @@
             },
             {
               "permissionCode": "REPORTS.DEAD_ITEMS_REPORT.EXPORT",
-              "actionCode": "EXPORT",
-              "displayName": "Export"
-            }
-          ]
-        },
-        {
-          "screenCode": "GENERAL_JOURNAL",
-          "displayName": "General Journal",
-          "subGroupCode": null,
-          "actions": [
-            {
-              "permissionCode": "REPORTS.GENERAL_JOURNAL.VIEW",
-              "actionCode": "VIEW",
-              "displayName": "View"
-            },
-            {
-              "permissionCode": "REPORTS.GENERAL_JOURNAL.PRINT",
-              "actionCode": "PRINT",
-              "displayName": "Print"
-            },
-            {
-              "permissionCode": "REPORTS.GENERAL_JOURNAL.EXPORT",
               "actionCode": "EXPORT",
               "displayName": "Export"
             }

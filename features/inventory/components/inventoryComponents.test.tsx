@@ -8,7 +8,6 @@ import type { StockAdjustmentResponse, StockAuditResponse } from "../types/inven
 import { StockAdjustmentDetailCard } from "./StockAdjustmentDetailCard";
 import { StockAuditComparisonTable } from "./StockAuditComparisonTable";
 import { StockAdjustmentPage } from "../pages/StockAdjustmentPage";
-import { StockAuditReportPage } from "../pages/StockAuditReportPage";
 import { StockReconciliationPage } from "../pages/StockReconciliationPage";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => "/inventory/stock-adjustment" }));
@@ -95,13 +94,5 @@ describe("screen states", () => {
     await open(sessionWith(PermissionCodes.INVENTORY.STOCK_RECONCILIATION.VIEW), handler, <StockReconciliationPage />);
 
     expect(await screen.findByRole("alert")).toBeInTheDocument();
-  });
-
-  it("does not offer printing or export of the audit report without those permissions", async () => {
-    const handler = (request: RecordedRequest) => (request.url.includes("/stores") ? { body: [store] } : { body: { items: [], page: 1, pageSize: 25, totalCount: 0 } });
-    await open(sessionWith(PermissionCodes.REPORTS.STOCK_AUDIT_REPORT.VIEW), handler, <StockAuditReportPage />);
-
-    expect(await screen.findByRole("button", { name: "Filters" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Print" })).not.toBeInTheDocument();
   });
 });

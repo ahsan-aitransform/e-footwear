@@ -11,6 +11,7 @@ import { ApiEndpoints } from "@/lib/constants/apiEndpoints";
 import { PermissionCodes } from "@/lib/contracts/permissionCodes";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { requireAnyPermission } from "@/lib/permissions/permissionChecks";
+import { CommissionDetailCharts, CommissionSummaryCharts } from "@/features/reports/components/ReportChartSections";
 import { CommissionDetailReportTable } from "../components/CommissionDetailReportTable";
 import { CommissionReportFilters, CommissionReportForms, type SubmittedCommissionReportFilters } from "../components/CommissionReportFilters";
 import { CommissionSummaryReportTable } from "../components/CommissionSummaryReportTable";
@@ -45,6 +46,8 @@ export function CommissionReportPage() {
             </PermissionGate>
           </div>
           <PrintedReportHeading title={translateMessage("commissions.report.printTitle", { from: `${submitted.fromDate} ${submitted.fromTime}`, to: `${submitted.toDate} ${submitted.toTime}` })} />
+          {isDetail && detail.data && <CommissionDetailCharts rows={detail.data.rows} />}
+          {!isDetail && summary.data && <CommissionSummaryCharts rows={summary.data.rows} />}
           {isDetail && detail.data && <CommissionDetailReportTable report={detail.data} isStoreShown={submitted.storeId === ""} />}
           {!isDetail && summary.data && <CommissionSummaryReportTable report={summary.data} isStoreShown={submitted.storeId === ""} />}
         </div>

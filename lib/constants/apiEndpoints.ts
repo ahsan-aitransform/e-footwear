@@ -188,13 +188,10 @@ export const ApiEndpoints = {
     expense: { entryContext: "/vouchers/expense/entry-context", targets: "/vouchers/expense/targets", post: "/vouchers/expense" },
     journal: { entryContext: "/vouchers/journal/entry-context", targets: "/vouchers/journal/targets", post: "/vouchers/journal" },
   },
-  accountReports: {
-    accounts: "/account-reports/accounts",
-    balanceTypes: "/account-reports/balance-types",
-    ledger: "/account-reports/ledger",
-    balances: "/account-reports/balances",
-    trialBalance: "/account-reports/trial-balance",
-    generalJournal: "/account-reports/general-journal",
+  businessReports: {
+    salesSummary: "/business-reports/sales-summary",
+    salesByProduct: "/business-reports/sales-by-product",
+    stockPosition: "/business-reports/stock-position",
   },
   accountingPeriods: {
     list: "/accounting-periods",
@@ -334,8 +331,6 @@ export const ApiEndpoints = {
       post: (auditId: string) => `/inventory/stock-audits/${encodeURIComponent(auditId)}/post`,
       requestApproval: (auditId: string) => `/inventory/stock-audits/${encodeURIComponent(auditId)}/approval-request`,
       sendBack: (auditId: string) => `/inventory/stock-audits/${encodeURIComponent(auditId)}/send-back`,
-      reportList: "/inventory/reports/stock-audits",
-      reportById: (auditId: string) => `/inventory/reports/stock-audits/${encodeURIComponent(auditId)}`,
     },
     productClaims: {
       list: "/inventory/product-claims",
