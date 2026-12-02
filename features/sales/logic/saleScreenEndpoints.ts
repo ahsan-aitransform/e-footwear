@@ -57,5 +57,5 @@ export const exchangeScreen: SaleScreenConfiguration = {
   changeSellingPricePermission: PermissionCodes.INVOICE.EXCHANGE_INVOICE.CHANGE_SELLING_PRICE,
   giveDiscountPermission: PermissionCodes.INVOICE.EXCHANGE_INVOICE.GIVE_DISCOUNT,
   addPermission: PermissionCodes.INVOICE.EXCHANGE_INVOICE.ADD,
-  isSalesmanRequired: false,
+  isSalesmanRequired: true,
 };
