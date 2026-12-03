@@ -189,5 +189,6 @@ export const salesEnglishMessages = {
   "sales.bags.more": "One more bag",
   "sales.bags.fewer": "One bag fewer",
   "sales.bags.notEnough": "Only {count} shopping bags are in stock. Lower the number of bags.",
+  "sales.bags.moreThanItems": "Shopping bags cannot be more than the items being sold ({count}).",
   "sales.detail.shoppingBags": "Shopping bags",
 };

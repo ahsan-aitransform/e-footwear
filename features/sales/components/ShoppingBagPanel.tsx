@@ -9,12 +9,19 @@ import { useTranslation } from "@/lib/i18n/useTranslation";
 const MAXIMUM_BAGS_PER_SALE = 100;
 
 // How many free shopping bags go with this sale. They add nothing to the bill; saving the sale takes them out of the store's bag stock.
-// `availableCount` is undefined until the stock is known, and nothing can be added before that.
-export function ShoppingBagPanel({ count, availableCount, onCountChange }: Readonly<{ count: number; availableCount: number | undefined; onCountChange: (count: number) => void }>) {
+// A sale takes no more bags than the pieces it sells. `availableCount` is undefined until the stock is known, and nothing can be added before that.
+export function ShoppingBagPanel({
+  count,
+  availableCount,
+  itemCount,
+  onCountChange,
+}: Readonly<{ count: number; availableCount: number | undefined; itemCount: number; onCountChange: (count: number) => void }>) {
   const { translateMessage } = useTranslation();
-  const maximum = Math.min(MAXIMUM_BAGS_PER_SALE, availableCount ?? 0);
+  const maximum = Math.min(MAXIMUM_BAGS_PER_SALE, availableCount ?? 0, Math.floor(itemCount));
   const change = (next: number) => onCountChange(Math.max(0, Math.min(maximum, Math.trunc(next) || 0)));
   const isShort = availableCount !== undefined && count > availableCount;
+  // items can be taken off the sale after the bags were chosen
+  const isMoreThanItems = count > itemCount;
 
   return (
     <div className="space-y-1.5 print:hidden" data-testid="sale-shopping-bags">
@@ -32,6 +39,7 @@ export function ShoppingBagPanel({ count, availableCount, onCountChange }: Reado
         </Button>
       </div>
       {isShort && <p className="text-sm text-destructive">{translateMessage("sales.bags.notEnough", { count: availableCount })}</p>}
+      {isMoreThanItems && <p className="text-sm text-destructive">{translateMessage("sales.bags.moreThanItems", { count: itemCount })}</p>}
     </div>
   );
 }

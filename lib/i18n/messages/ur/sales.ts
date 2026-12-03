@@ -191,5 +191,6 @@ export const salesUrduMessages: Record<keyof typeof salesEnglishMessages, string
   "sales.bags.more": "ایک بیگ مزید",
   "sales.bags.fewer": "ایک بیگ کم",
   "sales.bags.notEnough": "اسٹاک میں صرف {count} شاپنگ بیگ ہیں۔ بیگ کی تعداد کم کریں۔",
+  "sales.bags.moreThanItems": "شاپنگ بیگ فروخت ہونے والی اشیاء ({count}) سے زیادہ نہیں ہو سکتے۔",
   "sales.detail.shoppingBags": "شاپنگ بیگ",
 };

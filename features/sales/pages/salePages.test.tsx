@@ -327,19 +327,25 @@ describe("New Sale screen", () => {
     expect(screen.getByTestId("sale-net-bill")).toHaveTextContent("Rs 0");
   });
 
-  it("sends the chosen number of free bags, never more than the store holds, without changing the bill", async () => {
+  it("sends the chosen number of free bags, never more than the store holds or the items sold, without changing the bill", async () => {
     const user = userEvent.setup();
     const requests = await openScreen(sellerPermissions, server, <NewSalePage />);
     await waitForScreen();
     await scanItem(user);
     await screen.findByText("Gents Sandal");
+    // one item takes one bag
+    await user.click(screen.getByRole("button", { name: "One more bag" }));
+    expect(screen.getByRole("button", { name: "One more bag" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "One bag fewer" }));
+    await scanItem(user);
+    await scanItem(user);
 
     await user.click(screen.getByRole("button", { name: "One more bag" }));
     await user.click(screen.getByRole("button", { name: "One more bag" }));
     expect(screen.getByRole("button", { name: "One more bag" })).toBeDisabled();
     await user.type(screen.getByLabelText("Shopping bags"), "9");
     expect(screen.getByLabelText("Shopping bags")).toHaveValue(2);
-    expect(screen.getByTestId("sale-net-bill")).toHaveTextContent("Rs 1,000");
+    expect(screen.getByTestId("sale-net-bill")).toHaveTextContent("Rs 3,000");
 
     await user.click(screen.getByRole("button", { name: "Cash" }));
     await chooseSalesman(user);

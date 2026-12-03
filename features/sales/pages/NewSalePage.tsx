@@ -78,6 +78,7 @@ export function NewSalePage() {
     if (workspace.invoiceBeingCorrected && workspace.voidReason.trim() === "") problems.push({ messageKey: "sales.correction.problem.reasonNeeded" });
     const messages = problems.map((problem) => translateMessage(problem.messageKey as never, problem.params));
     if (availableBagCount !== undefined && shoppingBagCount > availableBagCount) messages.push(translateMessage("sales.bags.notEnough", { count: availableBagCount }));
+    if (shoppingBagCount > workspace.totals.totalQuantity) messages.push(translateMessage("sales.bags.moreThanItems", { count: workspace.totals.totalQuantity }));
     if (messages.length > 0) {
       setErrorMessages(messages);
       return;
@@ -228,7 +229,7 @@ export function NewSalePage() {
             </SectionCard>
 
             <SectionCard>
-              <ShoppingBagPanel count={shoppingBagCount} availableCount={availableBagCount} onCountChange={(count) => workspace.updateHeader({ shoppingBagCount: count })} />
+              <ShoppingBagPanel count={shoppingBagCount} availableCount={availableBagCount} itemCount={workspace.totals.totalQuantity} onCountChange={(count) => workspace.updateHeader({ shoppingBagCount: count })} />
             </SectionCard>
           </div>
 
