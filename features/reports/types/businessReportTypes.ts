@@ -120,6 +120,7 @@ export type StockAgingRowResponse = {
   oldestDays: number;
   costValueAmount: number;
   costValueOver90Amount: number;
+  sizes: string;
 };
 
 export type StockAgingResponse = {

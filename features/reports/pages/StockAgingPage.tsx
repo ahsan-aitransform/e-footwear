@@ -5,6 +5,7 @@ import { DataGridTable } from "@/components/data/DataGridTable";
 import type { DataGridColumn } from "@/components/data/dataGridTypes";
 import { FilterToolbar } from "@/components/data/FilterToolbar";
 import { InlineNotice } from "@/components/feedback/InlineNotice";
+import { TextInputField } from "@/components/forms/TextInputField";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionCard } from "@/components/layout/SectionCard";
 import { useApiQuery } from "@/lib/api/hooks/useApiQuery";
@@ -25,7 +26,7 @@ import { ChartCard, ColumnChart, RankedBars, StatTile, StatTiles, type ChartSeri
 import { largestPoints, sumOf, totalsByKey, type ChartPoint } from "../logic/reportFigures";
 import type { StockAgingResponse, StockAgingRowResponse } from "../types/businessReportTypes";
 
-type Shown = { storeId: string; categoryId?: string; brandId?: string; seasonId?: string; genderId?: string };
+type Shown = { storeId: string; categoryId?: string; brandId?: string; seasonId?: string; genderId?: string; asOfDate?: string };
 
 const buckets = [
   ["piecesUpTo30", "reports.aging.bucket.first"],
@@ -45,6 +46,7 @@ export function StockAgingPage() {
   const lookups = useCatalogueLookups();
   const [storeId, setStoreId] = useState("");
   const [filter, setFilter] = useState<ProductListFilterValues>({});
+  const [asOfDate, setAsOfDate] = useState("");
   const [shown, setShown] = useState<Shown>();
   const report = useApiQuery<StockAgingResponse>(ApiEndpoints.businessReports.stockAging, {
     query: shown ? { ...shown, storeId: shown.storeId || undefined } : {},
@@ -73,18 +75,16 @@ export function StockAgingPage() {
       { key: "productName", header: translateMessage("reports.column.product"), render: (row) => row.productName },
       { key: "productCode", header: translateMessage("reports.column.code"), isSecondary: true, render: (row) => <span dir="ltr">{row.productCode}</span> },
       ...(isStoreShown ? [{ key: "storeName", header: translateMessage("reports.common.store"), render: (row: StockAgingRowResponse) => row.storeName }] : []),
-      ...buckets.map(
-        ([field, labelKey]): DataGridColumn<StockAgingRowResponse> => ({ key: field, header: translateMessage(labelKey), alignment: "end", render: (row) => formatQuantity(row[field]), totalCell: formatQuantity(sumOf(rows, (row) => row[field])) }),
-      ),
+      { key: "sizes", header: translateMessage("reports.aging.column.sizes"), render: (row) => <span dir="ltr">{row.sizes}</span> },
       { key: "pieceCount", header: translateMessage("reports.column.pieces"), alignment: "end", render: (row) => formatQuantity(row.pieceCount), totalCell: formatQuantity(totals.pieces) },
       { key: "oldestDays", header: translateMessage("reports.aging.column.oldest"), alignment: "end", render: (row) => row.oldestDays },
       { key: "costValueAmount", header: translateMessage("reports.column.costValue"), alignment: "end", isSecondary: true, render: (row) => money(row.costValueAmount), totalCell: money(totals.cost) },
     ],
-    [isStoreShown, rows, totals, translateMessage],
+    [isStoreShown, totals, translateMessage],
   );
 
   function handleSubmit() {
-    setShown({ storeId, categoryId: filter.categoryId, brandId: filter.brandId, seasonId: filter.seasonId, genderId: filter.genderId });
+    setShown({ storeId, categoryId: filter.categoryId, brandId: filter.brandId, seasonId: filter.seasonId, genderId: filter.genderId, asOfDate: asOfDate || undefined });
     return true;
   }
 
@@ -109,8 +109,8 @@ export function StockAgingPage() {
                 <ExportCsvButton
                   fileName="stock-aging.csv"
                   loadTable={async () => ({
-                    headers: ["Product", "Code", "Store", "0-30 days", "31-60 days", "61-90 days", "91-180 days", "Over 180 days", "Pieces", "Oldest days", "Value at cost"],
-                    rows: rows.map((row) => [row.productName, row.productCode, row.storeName, row.piecesUpTo30, row.pieces31To60, row.pieces61To90, row.pieces91To180, row.piecesOver180, row.pieceCount, row.oldestDays, row.costValueAmount]),
+                    headers: ["Product", "Code", "Store", "Sizes", "Pieces", "Oldest days", "Value at cost"],
+                    rows: rows.map((row) => [row.productName, row.productCode, row.storeName, row.sizes, row.pieceCount, row.oldestDays, row.costValueAmount]),
                   })}
                 />
               )}
@@ -121,13 +121,14 @@ export function StockAgingPage() {
         <div className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <ReportStoreSelect name="stock-aging-store" storeId={storeId} onStoreIdChange={setStoreId} />
+            <TextInputField label={translateMessage("reports.aging.asOfDate")} name="stock-aging-as-of" type="date" dir="ltr" value={asOfDate} onChange={(event) => setAsOfDate(event.target.value)} />
           </div>
           <CatalogueFilterFields fields={["categoryId", "brandId", "seasonId", "genderId"]} values={filter} onChange={setFilter} lookups={lookups} isInDialog />
         </div>
       </FilterToolbar>
       {shown && (
         <>
-          <PrintedReportHeading title={title} />
+          <PrintedReportHeading title={shown.asOfDate ? `${title} (${shown.asOfDate})` : title} />
           {report.data?.isTruncated && <InlineNotice tone={ToneNames.warning}>{translateMessage("reports.common.truncated", { count: ROW_LIMIT_SHOWN })}</InlineNotice>}
           {rows.length > 0 && (
             <>

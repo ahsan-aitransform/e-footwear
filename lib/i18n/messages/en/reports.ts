@@ -165,6 +165,8 @@ export const reportsEnglishMessages = {
   "reports.aging.bucket.third": "61-90 days",
   "reports.aging.bucket.fourth": "91-180 days",
   "reports.aging.bucket.oldest": "Over 180 days",
+  "reports.aging.column.sizes": "Sizes (pieces)",
+  "reports.aging.asOfDate": "As of date (empty = today)",
   "reports.aging.column.oldest": "Oldest (days)",
   "reports.aging.tile.oldPieces": "Pieces over 90 days",
   "reports.aging.tile.oldValue": "Cost over 90 days",

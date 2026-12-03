@@ -257,7 +257,7 @@ describe("stock aging screen", () => {
       sessionWith(PermissionCodes.REPORTS.AGING_REPORT.VIEW),
       (path) =>
         path.startsWith("/business-reports/stock-aging")
-          ? { storeId: null, isTruncated: false, rows: [{ productId: "p1", productCode: "SND-1", productName: "Gents Sandal", storeId: TEST_STORE_ID, storeName: "Main Store", piecesUpTo30: 2, pieces31To60: 0, pieces61To90: 0, pieces91To180: 3, piecesOver180: 4, pieceCount: 9, oldestDays: 250, costValueAmount: 9_000, costValueOver90Amount: 7_000 }] }
+          ? { storeId: null, isTruncated: false, rows: [{ productId: "p1", productCode: "SND-1", productName: "Gents Sandal", storeId: TEST_STORE_ID, storeName: "Main Store", piecesUpTo30: 2, pieces31To60: 0, pieces61To90: 0, pieces91To180: 3, piecesOver180: 4, pieceCount: 9, oldestDays: 250, costValueAmount: 9_000, costValueOver90Amount: 7_000, sizes: "7 (4), 8 (5)" }] }
           : undefined,
       <StockAgingPage />,
     );
@@ -268,6 +268,7 @@ describe("stock aging screen", () => {
     expect(screen.getByText("Rs 7,000", { selector: "p" })).toBeInTheDocument();
     expect(screen.getByText("7", { selector: "p" })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Chart: Pieces by age" })).toBeInTheDocument();
-    expect(screen.getByRole("columnheader", { name: "Over 180 days" })).toBeInTheDocument();
+    expect(screen.getByText("7 (4), 8 (5)")).toBeInTheDocument();
+    expect(screen.queryByRole("columnheader", { name: "Over 180 days" })).not.toBeInTheDocument();
   });
 });

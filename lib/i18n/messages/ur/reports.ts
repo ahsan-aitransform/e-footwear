@@ -165,6 +165,8 @@ export const reportsUrduMessages = {
   "reports.aging.bucket.third": "61 سے 90 دن",
   "reports.aging.bucket.fourth": "91 سے 180 دن",
   "reports.aging.bucket.oldest": "180 دن سے زیادہ",
+  "reports.aging.column.sizes": "سائز (تعداد)",
+  "reports.aging.asOfDate": "اس تاریخ تک (خالی = آج)",
   "reports.aging.column.oldest": "سب سے پرانا (دن)",
   "reports.aging.tile.oldPieces": "90 دن سے پرانے جوڑے",
   "reports.aging.tile.oldValue": "90 دن سے پرانی لاگت",
