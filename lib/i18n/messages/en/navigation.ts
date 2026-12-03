@@ -72,6 +72,7 @@ export const navigationEnglishMessages = {
   "navigation.item.cashAndBankBalances": "Cash and Bank Balances",
   "navigation.item.salesReport": "Sales Report",
   "navigation.item.stockPosition": "Stock Position",
+  "navigation.item.stockAging": "Stock Aging Report",
   "navigation.item.cutSize": "Cut Size Report",
   "navigation.item.deadStock": "Dead Stock",
   "navigation.item.newProduct": "New Product",

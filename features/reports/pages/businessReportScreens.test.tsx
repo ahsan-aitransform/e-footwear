@@ -9,6 +9,7 @@ import type { CurrentSessionResponse } from "@/lib/types/session";
 import type { DeadStockResponse, SalesByGroupResponse, SalesSummaryResponse, StockPositionResponse } from "../types/businessReportTypes";
 import { DeadStockPage } from "./DeadStockPage";
 import { CutSizePage } from "./CutSizePage";
+import { StockAgingPage } from "./StockAgingPage";
 import { SalesReportPage } from "./SalesReportPage";
 import { StockPositionPage } from "./StockPositionPage";
 
@@ -246,5 +247,27 @@ describe("cut size screen", () => {
     expect(screen.getByText("2 of 3")).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Chart: Articles missing each size" })).toBeInTheDocument();
     expect(requests.some((request) => request.url.includes("minimumMissingSizes=1"))).toBe(true);
+  });
+});
+
+describe("stock aging screen", () => {
+  it("splits the pieces by age and totals the money in stock older than 90 days", async () => {
+    const user = userEvent.setup();
+    await openScreen(
+      sessionWith(PermissionCodes.REPORTS.AGING_REPORT.VIEW),
+      (path) =>
+        path.startsWith("/business-reports/stock-aging")
+          ? { storeId: null, isTruncated: false, rows: [{ productId: "p1", productCode: "SND-1", productName: "Gents Sandal", storeId: TEST_STORE_ID, storeName: "Main Store", piecesUpTo30: 2, pieces31To60: 0, pieces61To90: 0, pieces91To180: 3, piecesOver180: 4, pieceCount: 9, oldestDays: 250, costValueAmount: 9_000, costValueOver90Amount: 7_000 }] }
+          : undefined,
+      <StockAgingPage />,
+    );
+
+    await showReport(user);
+
+    expect(await screen.findByText("250")).toBeInTheDocument();
+    expect(screen.getByText("Rs 7,000", { selector: "p" })).toBeInTheDocument();
+    expect(screen.getByText("7", { selector: "p" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Chart: Pieces by age" })).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "Over 180 days" })).toBeInTheDocument();
   });
 });

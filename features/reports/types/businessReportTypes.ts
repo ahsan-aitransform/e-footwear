@@ -105,6 +105,29 @@ export type CutSizeResponse = {
   rows: CutSizeRowResponse[];
 };
 
+export type StockAgingRowResponse = {
+  productId: string;
+  productCode: string;
+  productName: string;
+  storeId: string;
+  storeName: string;
+  piecesUpTo30: number;
+  pieces31To60: number;
+  pieces61To90: number;
+  pieces91To180: number;
+  piecesOver180: number;
+  pieceCount: number;
+  oldestDays: number;
+  costValueAmount: number;
+  costValueOver90Amount: number;
+};
+
+export type StockAgingResponse = {
+  storeId: string | null;
+  isTruncated: boolean;
+  rows: StockAgingRowResponse[];
+};
+
 export type StockGroupByCode = "STORE" | "CATEGORY" | "BRAND" | "SEASON" | "GENDER" | "PRODUCT";
 
 export type StockPositionRowResponse = {

@@ -202,6 +202,7 @@ export const ApiEndpoints = {
     stockPosition: "/business-reports/stock-position",
     deadStock: "/business-reports/dead-stock",
     cutSize: "/business-reports/cut-size",
+    stockAging: "/business-reports/stock-aging",
   },
   accountingPeriods: {
     list: "/accounting-periods",

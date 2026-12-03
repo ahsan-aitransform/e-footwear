@@ -72,6 +72,7 @@ export const navigationUrduMessages: Record<keyof typeof navigationEnglishMessag
   "navigation.item.cashAndBankBalances": "کیش اور بینک بیلنس",
   "navigation.item.salesReport": "سیلز رپورٹ",
   "navigation.item.stockPosition": "اسٹاک کی پوزیشن",
+  "navigation.item.stockAging": "اسٹاک ایجنگ رپورٹ",
   "navigation.item.cutSize": "کٹ سائز رپورٹ",
   "navigation.item.deadStock": "ڈیڈ اسٹاک",
   "navigation.item.newProduct": "نئی پروڈکٹ",
