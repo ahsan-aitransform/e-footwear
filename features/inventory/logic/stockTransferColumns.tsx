@@ -13,7 +13,7 @@ function formatTimestamp(isoTimestamp: string | null): string {
 // The columns of the transfer lists (sending list and receiving list): number, the other store, status, when, and the quantities.
 export function buildStockTransferColumns(translateMessage: Translate, options: { showOtherStore: "to" | "from" }): DataGridColumn<StockTransferListItemResponse>[] {
   return [
-    { key: "transferNumber", header: translateMessage("inventory.transfer.column.number"), alignment: "end", render: (transfer) => transfer.transferNumber },
+    { key: "transferCode", header: translateMessage("inventory.transfer.column.number"), render: (transfer) => <span dir="ltr">{transfer.transferCode}</span> },
     {
       key: "store",
       header: translateMessage(options.showOtherStore === "to" ? "inventory.transfer.column.toStore" : "inventory.transfer.column.fromStore"),

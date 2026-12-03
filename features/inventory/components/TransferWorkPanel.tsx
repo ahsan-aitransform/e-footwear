@@ -119,7 +119,7 @@ export function TransferWorkPanel({ transferId, mode, onChanged, onClosed }: { t
     setConfirm(undefined);
     if (!result.ok) return setErrorMessage(result.problem.message);
     showToast(
-      translateMessage(confirm === "dispatch" ? "inventory.transfer.dispatched" : confirm === "cancel" ? "inventory.transfer.cancelled" : "inventory.transfer.completed", { number: result.data.transferNumber }),
+      translateMessage(confirm === "dispatch" ? "inventory.transfer.dispatched" : confirm === "cancel" ? "inventory.transfer.cancelled" : "inventory.transfer.completed", { number: result.data.transferCode }),
       ToneNames.success,
     );
     onChanged();
@@ -129,7 +129,7 @@ export function TransferWorkPanel({ transferId, mode, onChanged, onClosed }: { t
 
   return (
     <SectionCard
-      title={current ? translateMessage("inventory.transfer.panel.title", { number: current.transferNumber, from: current.fromStoreName, to: current.toStoreName }) : undefined}
+      title={current ? translateMessage("inventory.transfer.panel.title", { number: current.transferCode, from: current.fromStoreName, to: current.toStoreName }) : undefined}
       action={
         <Button type="button" variant="outline" className="print:hidden" onClick={onClosed}>
           {translateMessage("inventory.common.close")}
@@ -140,7 +140,7 @@ export function TransferWorkPanel({ transferId, mode, onChanged, onClosed }: { t
       {transfer.status === "error" && <FormResultNotice errorMessage={transfer.problem?.message ?? translateMessage("inventory.transfer.failed")} />}
       {current && (
         <div className="space-y-4">
-          <PrintedReportHeading title={translateMessage("inventory.transfer.panel.title", { number: current.transferNumber, from: current.fromStoreName, to: current.toStoreName })} />
+          <PrintedReportHeading title={translateMessage("inventory.transfer.panel.title", { number: current.transferCode, from: current.fromStoreName, to: current.toStoreName })} />
           <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-4">
             <div>
               <dt className="text-muted-foreground">{translateMessage("inventory.detail.status")}</dt>

@@ -22,20 +22,20 @@ import { TransferReportScopeCodes, type StockTransferReportResponse } from "../t
 
 type Row = StockTransferReportResponse["rows"][number];
 
-// Stock Transfer Report (docx 8.21): the lines of the transfers saved in a period, for all stores or one store (sent or received), or for one transfer number. One row per size:
+// Stock Transfer Report (docx 8.21): the lines of the transfers saved in a period, for all stores or one store (sent or received), or for one transfer ID. One row per size:
 // the pieces sent, received and missing, and their value. Cancelled drafts are not listed.
 export function StockTransferReportPage() {
   const { translateMessage } = useTranslation();
   const { hasPermission } = usePermissions();
-  const [transferNumber, setTransferNumber] = useState("");
-  const [submitted, setSubmitted] = useState<{ filters: InventoryReportFilters; transferNumber: string }>();
+  const [transferCode, setTransferCode] = useState("");
+  const [submitted, setSubmitted] = useState<{ filters: InventoryReportFilters; transferCode: string }>();
   // A transfer number asks for that transfer; without one, the chosen store (or every store).
-  const scopeCode = submitted?.transferNumber ? TransferReportScopeCodes.byTransfer : submitted?.filters.storeId ? TransferReportScopeCodes.byStore : TransferReportScopeCodes.all;
+  const scopeCode = submitted?.transferCode ? TransferReportScopeCodes.byTransfer : submitted?.filters.storeId ? TransferReportScopeCodes.byStore : TransferReportScopeCodes.all;
   const report = useApiQuery<StockTransferReportResponse>(ApiEndpoints.inventory.reports.stockTransfers, {
     query: submitted
       ? {
           scopeCode,
-          transferNumber: submitted.transferNumber || undefined,
+          transferCode: submitted.transferCode || undefined,
           storeId: scopeCode === TransferReportScopeCodes.byStore ? submitted.filters.storeId : undefined,
           fromDate: submitted.filters.fromDate,
           fromTime: submitted.filters.fromTime,
@@ -49,7 +49,7 @@ export function StockTransferReportPage() {
 
   const columns = useMemo<DataGridColumn<Row>[]>(
     () => [
-      { key: "number", header: translateMessage("inventory.transfer.column.number"), alignment: "end", render: (row) => row.transferNumber },
+      { key: "number", header: translateMessage("inventory.transfer.column.number"), render: (row) => <span dir="ltr">{row.transferCode}</span> },
       { key: "savedAt", header: translateMessage("inventory.column.savedAt"), render: (row) => <span dir="ltr">{row.savedAt}</span> },
       { key: "from", header: translateMessage("inventory.transfer.column.fromStore"), render: (row) => row.fromStoreName },
       { key: "to", header: translateMessage("inventory.transfer.column.toStore"), render: (row) => row.toStoreName },
@@ -68,9 +68,9 @@ export function StockTransferReportPage() {
     <div className="space-y-6">
       <PageHeader title={translateMessage("inventory.report.transfer.title")} subtitle={translateMessage("inventory.report.transfer.subtitle")} />
       <InventoryReportFilterBar
-        onShow={(filters) => setSubmitted({ filters, transferNumber: transferNumber.trim() })}
+        onShow={(filters) => setSubmitted({ filters, transferCode: transferCode.trim() })}
         extraFields={
-          <TextInputField label={translateMessage("inventory.report.transfer.number")} name="transferReportNumber" inputMode="numeric" dir="ltr" value={transferNumber} onChange={(event) => setTransferNumber(event.target.value)} />
+          <TextInputField label={translateMessage("inventory.report.transfer.number")} name="transferReportCode" dir="ltr" placeholder="ST-MAIN-LHR-001" value={transferCode} onChange={(event) => setTransferCode(event.target.value)} />
         }
         actions={
           data && (
@@ -80,8 +80,8 @@ export function StockTransferReportPage() {
                 <ExportCsvButton
                   fileName="stock-transfer-report.csv"
                   loadTable={async () => ({
-                    headers: ["Number", "Saved on", "From", "To", "Barcode", "Product", "Size", "Sent", "Received", "Missing", "Value"],
-                    rows: data.rows.map((row) => [row.transferNumber, row.savedAt, row.fromStoreName, row.toStoreName, row.barcode, row.productName, row.sizeCode, row.quantityShipped, row.quantityReceived, row.quantityMissing, row.valueAmount]),
+                    headers: ["Transfer ID", "Saved on", "From", "To", "Barcode", "Product", "Size", "Sent", "Received", "Missing", "Value"],
+                    rows: data.rows.map((row) => [row.transferCode, row.savedAt, row.fromStoreName, row.toStoreName, row.barcode, row.productName, row.sizeCode, row.quantityShipped, row.quantityReceived, row.quantityMissing, row.valueAmount]),
                   })}
                 />
               )}

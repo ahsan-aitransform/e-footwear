@@ -57,7 +57,7 @@ export function StockTransferPage() {
     setIsCreating(false);
     if (!result.ok) return setErrorMessage(result.problem.message);
     transactionIdReference.current = createClientTransactionId();
-    showToast(translateMessage("inventory.transfer.created", { number: result.data.transferNumber }), ToneNames.success);
+    showToast(translateMessage("inventory.transfer.created", { number: result.data.transferCode }), ToneNames.success);
     setNote("");
     setToStoreId("");
     setGridVersion((version) => version + 1);

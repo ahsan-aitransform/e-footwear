@@ -224,6 +224,7 @@ describe("Stock Transfer Receiving screen", () => {
   const transfer: StockTransferResponse = {
     id: "t1",
     transferNumber: 12,
+    transferCode: "ST-MAIN-LHR-012",
     fromStoreId: "other",
     fromStoreName: "Second Store",
     toStoreId: TEST_STORE_ID,
@@ -284,6 +285,7 @@ describe("Stock Transfer screen", () => {
   const draft: StockTransferResponse = {
     id: "t1",
     transferNumber: 12,
+    transferCode: "ST-MAIN-LHR-012",
     fromStoreId: TEST_STORE_ID,
     fromStoreName: "Main Store",
     toStoreId: "other",
@@ -340,6 +342,7 @@ describe("Transfer Discrepancies screen", () => {
     id: "c1",
     transferId: "t1",
     transferNumber: 12,
+    transferCode: "ST-MAIN-LHR-012",
     fromStoreId: "other",
     fromStoreName: "Second Store",
     toStoreId: TEST_STORE_ID,

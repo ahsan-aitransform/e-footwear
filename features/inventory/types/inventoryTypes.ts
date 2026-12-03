@@ -261,6 +261,7 @@ export type TransferLossCaseResponse = {
   id: string;
   transferId: string;
   transferNumber: number;
+  transferCode: string;
   fromStoreId: string;
   fromStoreName: string;
   toStoreId: string;
@@ -279,6 +280,7 @@ export type TransferLossCaseResponse = {
 export type StockTransferResponse = {
   id: string;
   transferNumber: number;
+  transferCode: string;
   fromStoreId: string;
   fromStoreName: string;
   toStoreId: string;
@@ -357,6 +359,7 @@ export type StockTransferReportResponse = {
   rows: {
     transferId: string;
     transferNumber: number;
+    transferCode: string;
     fromStoreName: string;
     toStoreName: string;
     statusCode: StockTransferStatusCode;

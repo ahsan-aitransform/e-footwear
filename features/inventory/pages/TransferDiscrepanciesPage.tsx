@@ -55,7 +55,7 @@ export function TransferDiscrepanciesPage() {
   );
   const columns = useMemo<DataGridColumn<TransferLossCaseResponse>[]>(
     () => [
-      { key: "transfer", header: translateMessage("inventory.transfer.column.number"), alignment: "end", render: (lossCase) => lossCase.transferNumber },
+      { key: "transfer", header: translateMessage("inventory.transfer.column.number"), render: (lossCase) => <span dir="ltr">{lossCase.transferCode}</span> },
       { key: "from", header: translateMessage("inventory.transfer.column.fromStore"), render: (lossCase) => lossCase.fromStoreName },
       { key: "to", header: translateMessage("inventory.transfer.column.toStore"), render: (lossCase) => lossCase.toStoreName },
       { key: "product", header: translateMessage("inventory.column.product"), render: (lossCase) => `${lossCase.productName} (${lossCase.sizeCode})` },
@@ -127,7 +127,7 @@ export function TransferDiscrepanciesPage() {
             <DialogTitle>{translateMessage("inventory.discrepancy.decide.title")}</DialogTitle>
             <DialogDescription>
               {selected
-                ? translateMessage("inventory.discrepancy.decide.text", { quantity: formatQuantity(selected.quantity), product: selected.productName, number: selected.transferNumber })
+                ? translateMessage("inventory.discrepancy.decide.text", { quantity: formatQuantity(selected.quantity), product: selected.productName, number: selected.transferCode })
                 : ""}
             </DialogDescription>
           </DialogHeader>
