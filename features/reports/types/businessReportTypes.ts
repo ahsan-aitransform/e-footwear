@@ -65,3 +65,22 @@ export type StockPositionResponse = {
   isTruncated: boolean;
   rows: StockPositionRowResponse[];
 };
+
+export type DeadStockRowResponse = {
+  productId: string;
+  productCode: string;
+  productName: string;
+  storeId: string;
+  storeName: string;
+  piecesInStock: number;
+  piecesSold: number;
+  lastSoldOn: string | null;
+  costValueAmount: number;
+};
+
+export type DeadStockResponse = {
+  storeId: string | null;
+  minimumQuantitySold: number;
+  isTruncated: boolean;
+  rows: DeadStockRowResponse[];
+};

@@ -57,6 +57,17 @@ export const reportsUrduMessages = {
   "reports.salesByProduct.subtitle": "چنے ہوئے وقت میں ہر پروڈکٹ کی فروخت، واپسی اور کمائی، زیادہ بکنے والی پہلے۔",
   "reports.salesByProduct.chart.top": "خالص فروخت کے لحاظ سے سرفہرست 10 پروڈکٹس",
 
+  "reports.deadStock.title": "ڈیڈ اسٹاک",
+  "reports.deadStock.subtitle": "وہ پروڈکٹس جو اسٹاک میں ہیں اور چنے ہوئے وقت میں کم از کم مقدار سے کم فروخت ہوئیں۔",
+  "reports.deadStock.minimumQuantity": "کم از کم فروخت شدہ مقدار",
+  "reports.deadStock.minimumQuantityHint": "جو پروڈکٹ اس سے کم جوڑے بکے وہ ڈیڈ ہے۔ 1 کا مطلب ہے بالکل نہیں بکی۔",
+  "reports.deadStock.invalidMinimum": "1 یا اس سے زیادہ پورا عدد لکھیں۔",
+  "reports.deadStock.chart.byValue": "سب سے زیادہ رقم پھنسانے والا ڈیڈ اسٹاک (لاگت پر)",
+  "reports.deadStock.neverSold": "کبھی نہیں بکی",
+  "reports.column.inStock": "اسٹاک میں",
+  "reports.column.lastSold": "آخری فروخت",
+  "reports.tile.deadProducts": "ڈیڈ پروڈکٹس",
+
   "reports.stockPosition.title": "اسٹاک کی پوزیشن",
   "reports.stockPosition.subtitle": "اس وقت موجود اسٹاک، لاگت اور فروخت قیمت پر قدر کے ساتھ۔",
   "reports.stockPosition.groupBy": "ترتیب بلحاظ",

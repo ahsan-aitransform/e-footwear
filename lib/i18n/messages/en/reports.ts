@@ -57,6 +57,17 @@ export const reportsEnglishMessages = {
   "reports.salesByProduct.subtitle": "What each product sold, took back and earned in the time chosen, best sellers first.",
   "reports.salesByProduct.chart.top": "Top 10 products by net sales",
 
+  "reports.deadStock.title": "Dead Stock",
+  "reports.deadStock.subtitle": "Products still in stock that sold fewer pieces than the minimum in the time chosen.",
+  "reports.deadStock.minimumQuantity": "Minimum quantity sold",
+  "reports.deadStock.minimumQuantityHint": "A product is dead when it sold fewer pieces than this. 1 means it did not sell at all.",
+  "reports.deadStock.invalidMinimum": "Enter a whole number of 1 or more.",
+  "reports.deadStock.chart.byValue": "Dead stock with the most money tied up (at cost)",
+  "reports.deadStock.neverSold": "Never sold",
+  "reports.column.inStock": "In stock",
+  "reports.column.lastSold": "Last sold",
+  "reports.tile.deadProducts": "Dead products",
+
   "reports.stockPosition.title": "Stock Position",
   "reports.stockPosition.subtitle": "The stock in hand now, worth at cost and at the sale price.",
   "reports.stockPosition.groupBy": "Group by",

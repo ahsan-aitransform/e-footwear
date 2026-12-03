@@ -6,7 +6,8 @@ import { openFilters } from "@/tests/support/filters";
 import { installFetchMock, type RecordedRequest } from "@/tests/support/fetchMock";
 import { TEST_STORE_ID, buildCompanyUserSession, resetBrowserStateForTests, seedVerifiedSession } from "@/tests/support/sessionFixtures";
 import type { CurrentSessionResponse } from "@/lib/types/session";
-import type { SalesByProductResponse, SalesSummaryResponse, StockPositionResponse } from "../types/businessReportTypes";
+import type { DeadStockResponse, SalesByProductResponse, SalesSummaryResponse, StockPositionResponse } from "../types/businessReportTypes";
+import { DeadStockPage } from "./DeadStockPage";
 import { SalesByProductPage } from "./SalesByProductPage";
 import { SalesSummaryPage } from "./SalesSummaryPage";
 import { StockPositionPage } from "./StockPositionPage";
@@ -147,6 +148,42 @@ describe("sales by product screen", () => {
     expect(within(rows[2]).getByText("30%")).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Chart: Top 10 products by net sales" })).toBeInTheDocument();
     expect(screen.getByText(/Only the first 5000 rows are shown/)).toBeInTheDocument();
+  });
+});
+
+describe("dead stock screen", () => {
+  const report: DeadStockResponse = {
+    storeId: null,
+    minimumQuantitySold: 3,
+    isTruncated: false,
+    rows: [
+      { productId: "p1", productCode: "OLD-1", productName: "Old Slipper", storeId: TEST_STORE_ID, storeName: "Main Store", piecesInStock: 4, piecesSold: 0, lastSoldOn: null, costValueAmount: 1_200 },
+      { productId: "p2", productCode: "KID-2", productName: "Kids Shoe", storeId: otherStoreId, storeName: "Annex Store", piecesInStock: 5, piecesSold: 1, lastSoldOn: "2026-10-05", costValueAmount: 2_500 },
+    ],
+  };
+
+  it("asks for the minimum quantity sold, lists the dead products with the day they last sold and the money tied up", async () => {
+    const user = userEvent.setup();
+    const requests = await openScreen(
+      sessionWith(PermissionCodes.REPORTS.DEAD_STOCK_REPORT.VIEW),
+      (path) => (path.startsWith("/business-reports/dead-stock") ? report : undefined),
+      <DeadStockPage />,
+    );
+
+    await openFilters(user);
+    const dialog = await screen.findByRole("dialog");
+    await within(dialog).findByRole("option", { name: "Annex Store" });
+    const minimum = within(dialog).getByLabelText("Minimum quantity sold");
+    await user.clear(minimum);
+    await user.type(minimum, "3");
+    await user.click(within(dialog).getByRole("button", { name: /^(Show|Show report)$/ }));
+
+    const rows = await screen.findAllByRole("row");
+    expect(within(rows[1]).getByText("Old Slipper")).toBeInTheDocument();
+    expect(within(rows[1]).getByText("Never sold")).toBeInTheDocument();
+    expect(within(rows[2]).getByText("Kids Shoe")).toBeInTheDocument();
+    expect(within(rows[2]).getByText("Annex Store")).toBeInTheDocument();
+    expect(requests.some((request) => request.url.includes("/business-reports/dead-stock") && request.url.includes("minimumQuantitySold=3"))).toBe(true);
   });
 });
 

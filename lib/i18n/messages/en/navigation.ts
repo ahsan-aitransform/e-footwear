@@ -73,6 +73,7 @@ export const navigationEnglishMessages = {
   "navigation.item.salesSummary": "Sales Summary",
   "navigation.item.salesByProduct": "Sales by Product",
   "navigation.item.stockPosition": "Stock Position",
+  "navigation.item.deadStock": "Dead Stock",
   "navigation.item.newProduct": "New Product",
   "navigation.item.viewProducts": "View Products",
   "navigation.item.productLedger": "Product Ledger",

@@ -192,6 +192,7 @@ export const ApiEndpoints = {
     salesSummary: "/business-reports/sales-summary",
     salesByProduct: "/business-reports/sales-by-product",
     stockPosition: "/business-reports/stock-position",
+    deadStock: "/business-reports/dead-stock",
   },
   accountingPeriods: {
     list: "/accounting-periods",

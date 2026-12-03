@@ -73,6 +73,7 @@ export const navigationUrduMessages: Record<keyof typeof navigationEnglishMessag
   "navigation.item.salesSummary": "سیلز سمری",
   "navigation.item.salesByProduct": "پروڈکٹ کے لحاظ سے فروخت",
   "navigation.item.stockPosition": "اسٹاک کی پوزیشن",
+  "navigation.item.deadStock": "ڈیڈ اسٹاک",
   "navigation.item.newProduct": "نئی پروڈکٹ",
   "navigation.item.viewProducts": "پروڈکٹس دیکھیں",
   "navigation.item.productLedger": "پروڈکٹ لیجر",

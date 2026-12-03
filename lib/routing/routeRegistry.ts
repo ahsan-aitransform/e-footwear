@@ -366,6 +366,7 @@ export const applicationRouteRegistry: readonly ApplicationRouteDefinition[] = [
       ["salesSummary", ApplicationRoutePatterns.salesSummary, PermissionCodes.REPORTS.SALE_REPORT.VIEW, "navigation.item.salesSummary", "invoice", PermissionModuleCodes.REPORTS, 40],
       ["salesByProduct", ApplicationRoutePatterns.salesByProduct, PermissionCodes.REPORTS.PRODUCT_PERFORMANCE_BY_STORE_REPORT.VIEW, "navigation.item.salesByProduct", "product", PermissionModuleCodes.REPORTS, 50],
       ["stockPosition", ApplicationRoutePatterns.stockPosition, PermissionCodes.REPORTS.STOCK_VALUE_REPORT.VIEW, "navigation.item.stockPosition", "stockAudit", PermissionModuleCodes.REPORTS, 60],
+      ["deadStock", ApplicationRoutePatterns.deadStock, PermissionCodes.REPORTS.DEAD_STOCK_REPORT.VIEW, "navigation.item.deadStock", "stockAudit", PermissionModuleCodes.REPORTS, 65],
     ] as const
   ).map(
     ([routeKey, pathPattern, permissionCode, labelMessageKey, iconName, groupCode, sortOrder]): ApplicationRouteDefinition => ({
