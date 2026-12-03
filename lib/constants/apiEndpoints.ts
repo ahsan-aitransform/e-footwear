@@ -176,18 +176,6 @@ export const ApiEndpoints = {
   staffLedger: {
     ledger: "/staff-ledger",
   },
-  vouchers: {
-    list: "/vouchers",
-    byId: (voucherId: string) => `/vouchers/${encodeURIComponent(voucherId)}`,
-    byNumber: "/vouchers/by-number",
-    description: (voucherId: string) => `/vouchers/${encodeURIComponent(voucherId)}/description`,
-    void: (voucherId: string) => `/vouchers/${encodeURIComponent(voucherId)}/void`,
-    report: "/vouchers/report",
-    payment: { entryContext: "/vouchers/payment/entry-context", targets: "/vouchers/payment/targets", post: "/vouchers/payment" },
-    receipt: { entryContext: "/vouchers/receipt/entry-context", targets: "/vouchers/receipt/targets", post: "/vouchers/receipt" },
-    expense: { entryContext: "/vouchers/expense/entry-context", targets: "/vouchers/expense/targets", post: "/vouchers/expense" },
-    journal: { entryContext: "/vouchers/journal/entry-context", targets: "/vouchers/journal/targets", post: "/vouchers/journal" },
-  },
   purchaseReturns: {
     create: "/purchase-returns",
     byId: (documentId: string) => `/purchase-returns/${encodeURIComponent(documentId)}`,

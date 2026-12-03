@@ -30,6 +30,7 @@ import { ProductImagesPanel } from "../components/ProductImagesPanel";
 import { ProductImportDialog } from "../components/ProductImportDialog";
 import { ProductPriceHistoryPanel } from "../components/ProductPriceHistoryPanel";
 import { ProductSizesGrid } from "../components/ProductSizesGrid";
+import { ProductVendorSelect } from "../components/ProductVendorSelect";
 import { useCatalogueLookups } from "../hooks/useCatalogueLookups";
 import { CatalogueLimits } from "../logic/catalogueLimits";
 import {
@@ -105,7 +106,7 @@ export function ProductFormPage({ productId }: { productId?: string }) {
     setMessage(undefined);
     if (hasProductFormErrors(found)) {
       // The Basic Info tab holds the sizes and the main fields; the Extra tab holds weight, tax and description.
-      const onlyExtraFieldsFailed = !found.errors.name && !found.errors.nameUrdu && !found.errors.departmentId && !found.errors.categoryId && !found.errors.variants && Object.keys(found.rowErrors).length === 0;
+      const onlyExtraFieldsFailed = !found.errors.name && !found.errors.nameUrdu && !found.errors.departmentId && !found.errors.categoryId && !found.errors.vendorId && !found.errors.variants && Object.keys(found.rowErrors).length === 0;
       if (onlyExtraFieldsFailed) setActiveTab(TAB_EXTRA);
       else setActiveTab(TAB_BASIC_INFORMATION);
       return;
@@ -177,6 +178,12 @@ export function ProductFormPage({ productId }: { productId?: string }) {
               <FormField label={translateMessage("catalogue.filter.category")} name="categoryId" isRequired errorMessage={errorText("categoryId")}>
                 {(controlProps) => <SearchableSelect {...controlProps} options={lookups.categoryOptions} value={nullable(values.categoryId)} isDisabled={values.departmentId === ""} onValueChange={(next) => change("categoryId", next ?? "")} />}
               </FormField>
+              <ProductVendorSelect
+                vendorId={values.vendorId}
+                vendorName={values.vendorName}
+                onVendorChange={(vendorId, vendorName) => setValues((current) => ({ ...current, vendorId, vendorName }))}
+                errorMessage={errorText("vendorId")}
+              />
               <FormField label={translateMessage("catalogue.filter.brand")} name="brandId">
                 {(controlProps) => <SearchableSelect {...controlProps} options={lookups.brandOptions} value={nullable(values.brandId)} isClearable onValueChange={(next) => change("brandId", next ?? "")} />}
               </FormField>

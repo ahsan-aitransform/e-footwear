@@ -5,7 +5,7 @@ import { useTranslation } from "@/lib/i18n/useTranslation";
 import type { StoreSummaryResponse } from "@/lib/types/store";
 import { useAccessibleStores } from "../hooks/useAccessibleStores";
 
-// The options of a store dropdown where the company itself may also be chosen (vouchers and opening balances). The company has no store and is
+// The options of a store dropdown where the company itself may also be chosen (opening balances). The company has no store and is
 // offered only to people who may work in every store; the server refuses everybody else.
 export function StoreAndCompanyOptions({ stores }: { stores: readonly StoreSummaryResponse[] }) {
   const { translateMessage } = useTranslation();

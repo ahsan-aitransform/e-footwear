@@ -1,4 +1,5 @@
-import type { BalanceSideCode } from "./voucherTypes";
+export const BalanceSideCodes = { debit: "DEBIT", credit: "CREDIT", all: "ALL" } as const;
+export type BalanceSideCode = (typeof BalanceSideCodes)[keyof typeof BalanceSideCodes];
 
 // Shapes of the account report, accounting period and cash and bank APIs (backend EFootwear.BLL/Accounting/Contracts).
 // Every figure is derived from journal lines by the server. Amounts are whole rupees, always positive, with a side next to them.

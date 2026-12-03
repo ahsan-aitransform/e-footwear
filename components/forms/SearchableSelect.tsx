@@ -113,6 +113,10 @@ export function SearchableSelect<TValue extends string | number>({
         placeholder={placeholder ?? translateMessage("searchableSelect.placeholder")}
         value={isOpen ? query : (selectedOption?.label ?? "")}
         onFocus={open}
+        // the input keeps the focus after a choice, so a click has to open the list again
+        onClick={() => {
+          if (!isOpen) open();
+        }}
         onChange={(event) => {
           setQuery(event.target.value);
           setActiveIndex(0);

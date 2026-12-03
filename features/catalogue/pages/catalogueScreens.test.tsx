@@ -78,7 +78,7 @@ function variantRow(overrides: Partial<ProductVariantListItemResponse> = {}): Pr
   return {
     productId: "p1", variantId: "v1", productCode: "P-0001", barcode: "B1", productName: "Alpha Sandal", productNameUrdu: null, unitName: "Pair", sizeCode: "27", colorName: null,
     stockQuantity: 7, purchasePrice: 600, salePrice: 1000, discountPercent: null, discountAmount: 0, netPrice: 1000, marginPercent: 40, markupPercent: 66.67,
-    departmentName: "Shoes", categoryName: "Sandals", brandName: "Bata", genderName: null, seasonName: null, status: "ACTIVE", ...overrides,
+    departmentName: "Shoes", categoryName: "Sandals", vendorName: "Shoe Supplier", brandName: "Bata", genderName: null, seasonName: null, status: "ACTIVE", ...overrides,
   };
 }
 

@@ -175,7 +175,7 @@ describe("Document Numbering screen", () => {
   it("moves a series forward with the number typed", async () => {
     const series = [
       { storeId: TEST_STORE_ID, seriesCode: "SALE_INVOICE", periodKey: "1900-01-01", nextValue: 1, isStored: false },
-      { storeId: TEST_STORE_ID, seriesCode: "PAYMENT_VOUCHER", periodKey: "1900-01-01", nextValue: 41, isStored: true },
+      { storeId: TEST_STORE_ID, seriesCode: "PURCHASE_ORDER", periodKey: "1900-01-01", nextValue: 41, isStored: true },
     ];
     const requests = await renderAs(
       sessionWith(PermissionCodes.SETTINGS.DOCUMENT_NUMBERING.VIEW, PermissionCodes.SETTINGS.DOCUMENT_NUMBERING.EDIT),

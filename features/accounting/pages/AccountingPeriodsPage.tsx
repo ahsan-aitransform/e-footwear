@@ -27,7 +27,7 @@ type PendingChange = { period: AccountingPeriodResponse; action: "close" | "reop
 
 // Accounting Periods (Part 15): the months of the books. Closing a month refuses new entries dated in it; reopening accepts them again.
 // Who closes a month, and when, is a business policy that nobody has set yet ([BUSINESS DECISION REQUIRED]): nothing closes by itself, and
-// both buttons need the Approve permission. A voucher of a closed month can still be voided; the correction is dated the day it is made.
+// both buttons need the Approve permission. A correction to a closed month is dated the day it is made.
 export function AccountingPeriodsPage() {
   const { translateMessage, languageCode } = useTranslation();
   const periods = useApiQuery<AccountingPeriodResponse[]>(ApiEndpoints.accountingPeriods.list);

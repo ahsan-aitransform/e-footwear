@@ -355,12 +355,6 @@ export const applicationRouteRegistry: readonly ApplicationRouteDefinition[] = [
   ...catalogueRouteDefinitions,
   ...(
     [
-      ["paymentVoucher", ApplicationRoutePatterns.paymentVoucher, PermissionCodes.VOUCHER.PAYMENT_VOUCHER.ADD, "navigation.item.paymentVoucher", "cash", PermissionModuleCodes.VOUCHER, 10],
-      ["receiptVoucher", ApplicationRoutePatterns.receiptVoucher, PermissionCodes.VOUCHER.RECEIPT_VOUCHER.ADD, "navigation.item.receiptVoucher", "cash", PermissionModuleCodes.VOUCHER, 20],
-      ["expenseVoucher", ApplicationRoutePatterns.expenseVoucher, PermissionCodes.VOUCHER.EXPENSE_VOUCHER.ADD, "navigation.item.expenseVoucher", "cash", PermissionModuleCodes.VOUCHER, 30],
-      ["journalVoucher", ApplicationRoutePatterns.journalVoucher, PermissionCodes.VOUCHER.JOURNAL_VOUCHER.ADD, "navigation.item.journalVoucher", "cash", PermissionModuleCodes.VOUCHER, 40],
-      ["viewVoucher", ApplicationRoutePatterns.viewVoucher, PermissionCodes.VOUCHER.VIEW_VOUCHER.VIEW, "navigation.item.viewVoucher", "chartOfAccounts", PermissionModuleCodes.VOUCHER, 50],
-      ["voucherReport", ApplicationRoutePatterns.voucherReport, PermissionCodes.VOUCHER.VOUCHER_REPORT.VIEW, "navigation.item.voucherReport", "chartOfAccounts", PermissionModuleCodes.VOUCHER, 60],
       ["cashAndBankBalances", ApplicationRoutePatterns.cashAndBankBalances, PermissionCodes.VOUCHER.CASH_AND_BANK_BALANCES.VIEW, "navigation.item.cashAndBankBalances", "cash", PermissionModuleCodes.VOUCHER, 70],
       ["accountingPeriods", ApplicationRoutePatterns.accountingPeriods, PermissionCodes.VOUCHER.ACCOUNTING_PERIODS.VIEW, "navigation.item.accountingPeriods", "settings", PermissionModuleCodes.VOUCHER, 80],
       ["salesReport", ApplicationRoutePatterns.salesReport, PermissionCodes.REPORTS.SALE_REPORT.VIEW, "navigation.item.salesReport", "invoice", PermissionModuleCodes.REPORTS, 40],

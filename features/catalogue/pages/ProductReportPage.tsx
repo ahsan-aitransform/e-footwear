@@ -36,6 +36,7 @@ export function ProductReportPage() {
       { key: "productName", header: translateMessage("catalogue.field.productName"), render: (row) => row.productName },
       { key: "purchasePrice", header: translateMessage("catalogue.field.purchasePrice"), alignment: "end", render: (row) => formatWholeRupees(row.purchasePrice, { withSymbol: false }) },
       { key: "salePrice", header: translateMessage("catalogue.field.salePrice"), alignment: "end", render: (row) => formatWholeRupees(row.salePrice, { withSymbol: false }) },
+      { key: "vendorName", header: translateMessage("catalogue.field.vendor"), render: (row) => row.vendorName },
       { key: "brandName", header: translateMessage("catalogue.field.brand"), isSecondary: true, render: (row) => row.brandName ?? "" },
       { key: "seasonName", header: translateMessage("catalogue.field.season"), isSecondary: true, render: (row) => row.seasonName ?? "" },
       { key: "colorName", header: translateMessage("catalogue.field.color"), isSecondary: true, render: (row) => row.colorName ?? "" },
@@ -50,8 +51,8 @@ export function ProductReportPage() {
     const result = await fetchAllPagesOfList<ProductReportRowResponse>(ApiEndpoints.products.report, searchedFilters);
     if (!result.ok) return { errorMessage: result.problem.message };
     return {
-      headers: [translateMessage("catalogue.field.productCode"), translateMessage("catalogue.field.productName"), translateMessage("catalogue.field.purchasePrice"), translateMessage("catalogue.field.salePrice"), translateMessage("catalogue.field.brand"), translateMessage("catalogue.field.season"), translateMessage("catalogue.field.color"), translateMessage("catalogue.field.priceBand"), translateMessage("catalogue.filter.store"), translateMessage("catalogue.field.stock")],
-      rows: result.rows.map((row) => [row.productCode, row.productName, row.purchasePrice, row.salePrice, row.brandName, row.seasonName, row.colorName, row.priceBandName ?? "", row.storeName, row.stockQuantity]),
+      headers: [translateMessage("catalogue.field.productCode"), translateMessage("catalogue.field.productName"), translateMessage("catalogue.field.purchasePrice"), translateMessage("catalogue.field.salePrice"), translateMessage("catalogue.field.vendor"), translateMessage("catalogue.field.brand"), translateMessage("catalogue.field.season"), translateMessage("catalogue.field.color"), translateMessage("catalogue.field.priceBand"), translateMessage("catalogue.filter.store"), translateMessage("catalogue.field.stock")],
+      rows: result.rows.map((row) => [row.productCode, row.productName, row.purchasePrice, row.salePrice, row.vendorName, row.brandName, row.seasonName, row.colorName, row.priceBandName ?? "", row.storeName, row.stockQuantity]),
     };
   }
 

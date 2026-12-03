@@ -59,6 +59,7 @@ export type ProductVariantListItemResponse = {
   markupPercent: number | null;
   departmentName: string;
   categoryName: string;
+  vendorName: string;
   brandName: string | null;
   genderName: string | null;
   seasonName: string | null;
@@ -100,6 +101,8 @@ export type ProductDetailResponse = {
   nameUrdu: string | null;
   departmentId: string;
   categoryId: string;
+  vendorId: string;
+  vendorName: string;
   brandId: string | null;
   seasonId: string | null;
   genderId: string | null;
@@ -134,6 +137,7 @@ export type SaveProductRequestFields = {
   nameUrdu: string | null;
   departmentId: string;
   categoryId: string;
+  vendorId: string;
   brandId: string | null;
   seasonId: string | null;
   genderId: string | null;
@@ -247,6 +251,7 @@ export type ProductReportRowResponse = {
   productName: string;
   purchasePrice: number;
   salePrice: number;
+  vendorName: string;
   brandName: string | null;
   seasonName: string | null;
   colorName: string | null;

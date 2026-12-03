@@ -28,6 +28,8 @@ export type ProductFormValues = {
   nameUrdu: string;
   departmentId: string;
   categoryId: string;
+  vendorId: string;
+  vendorName: string;
   brandId: string;
   seasonId: string;
   genderId: string;
@@ -43,7 +45,7 @@ export type ProductFormValues = {
 };
 
 export type ProductFormField =
-  | "name" | "nameUrdu" | "departmentId" | "categoryId" | "weight" | "description" | "taxRate" | "taxCode" | "variants";
+  | "name" | "nameUrdu" | "departmentId" | "categoryId" | "vendorId" | "weight" | "description" | "taxRate" | "taxCode" | "variants";
 export type ProductFormErrors = Partial<Record<ProductFormField, MessageKey>>;
 // Errors of single size rows, by rowKey.
 export type ProductVariantRowErrors = Record<string, MessageKey>;
@@ -56,7 +58,7 @@ export function createRowKey(): string {
 
 export function createEmptyProductForm(): ProductFormValues {
   return {
-    name: "", nameUrdu: "", departmentId: "", categoryId: "", brandId: "", seasonId: "", genderId: "", productTypeId: "",
+    name: "", nameUrdu: "", departmentId: "", categoryId: "", vendorId: "", vendorName: "", brandId: "", seasonId: "", genderId: "", productTypeId: "",
     unitId: "", locationId: "", weight: null, description: "", taxRate: 0, taxCode: "", status: ProductStatusCodes.active, variants: [],
   };
 }
@@ -67,6 +69,8 @@ export function valuesFromProduct(product: ProductDetailResponse): ProductFormVa
     nameUrdu: product.nameUrdu ?? "",
     departmentId: product.departmentId,
     categoryId: product.categoryId,
+    vendorId: product.vendorId,
+    vendorName: product.vendorName,
     brandId: product.brandId ?? "",
     seasonId: product.seasonId ?? "",
     genderId: product.genderId ?? "",
@@ -147,6 +151,7 @@ export function validateProductForm(values: ProductFormValues): { errors: Produc
   if (values.nameUrdu.trim().length > CatalogueLimits.productNameMaximumLength) errors.nameUrdu = "catalogue.validation.nameTooLong";
   if (values.departmentId === "") errors.departmentId = "catalogue.validation.departmentRequired";
   if (values.categoryId === "") errors.categoryId = "catalogue.validation.categoryRequired";
+  if (values.vendorId === "") errors.vendorId = "catalogue.validation.vendorRequired";
   if (values.weight !== null && (values.weight < 0 || values.weight > CatalogueLimits.weightMaximum)) errors.weight = "catalogue.validation.weightRange";
   if (values.description.trim().length > CatalogueLimits.descriptionMaximumLength) errors.description = "catalogue.validation.descriptionTooLong";
   if (values.taxRate === null || values.taxRate < 0 || values.taxRate > CatalogueLimits.taxRateMaximum) errors.taxRate = "catalogue.validation.taxRateRange";
@@ -205,6 +210,7 @@ function toSaveFields(values: ProductFormValues) {
     nameUrdu: blankToNull(values.nameUrdu),
     departmentId: values.departmentId,
     categoryId: values.categoryId,
+    vendorId: values.vendorId,
     brandId: blankToNull(values.brandId),
     seasonId: blankToNull(values.seasonId),
     genderId: blankToNull(values.genderId),

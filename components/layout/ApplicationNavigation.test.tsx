@@ -31,23 +31,23 @@ describe("menu search", () => {
 
     expect(screen.getByRole("link", { name: "Generate Bar Codes" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Check Price" })).not.toBeInTheDocument(); // it is a header button, not a menu screen
-    expect(screen.queryByRole("link", { name: "Payment Voucher" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Voucher" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Accounting Periods" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Cash and Periods" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Products" })).toBeInTheDocument();
   });
 
   it("shows every screen of a group whose name matches", async () => {
     await renderMenu();
-    await userEvent.type(screen.getByRole("searchbox", { name: "Search the menu" }), "voucher");
+    await userEvent.type(screen.getByRole("searchbox", { name: "Search the menu" }), "cash and periods");
 
-    expect(screen.getByRole("link", { name: "Payment Voucher" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Receipt Voucher" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Accounting Periods" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Cash and Bank Balances" })).toBeInTheDocument();
   });
 
   it("opens a closed group while searching, even one that was closed by hand", async () => {
     await renderMenu();
-    await userEvent.type(screen.getByRole("searchbox", { name: "Search the menu" }), "payment voucher");
-    expect(await screen.findByRole("link", { name: "Payment Voucher" })).toBeInTheDocument();
+    await userEvent.type(screen.getByRole("searchbox", { name: "Search the menu" }), "accounting periods");
+    expect(await screen.findByRole("link", { name: "Accounting Periods" })).toBeInTheDocument();
   });
 
   it("says when nothing matches, and clears with the button or Escape", async () => {
@@ -72,12 +72,12 @@ describe("menu groups", () => {
 
     expect(screen.getByRole("button", { name: "Products" })).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByRole("link", { name: "View Products" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Voucher" })).toHaveAttribute("aria-expanded", "false");
-    expect(screen.queryByRole("link", { name: "Payment Voucher" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Cash and Periods" })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("link", { name: "Accounting Periods" })).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: "Voucher" }));
-    expect(await screen.findByRole("link", { name: "Payment Voucher" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Voucher" })).toHaveAttribute("aria-expanded", "true");
+    await userEvent.click(screen.getByRole("button", { name: "Cash and Periods" }));
+    expect(await screen.findByRole("link", { name: "Accounting Periods" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Cash and Periods" })).toHaveAttribute("aria-expanded", "true");
   });
 
   it("closes an open group and remembers the choice", async () => {
@@ -104,10 +104,10 @@ describe("collapsed to icons", () => {
   it("shows only icon links with their names as labels and no search box", async () => {
     await renderMenu({ isCollapsed: true });
 
-    const link = screen.getByRole("link", { name: "Payment Voucher" });
-    expect(link).toHaveAttribute("title", "Payment Voucher");
+    const link = screen.getByRole("link", { name: "Accounting Periods" });
+    expect(link).toHaveAttribute("title", "Accounting Periods");
     expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Voucher" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Cash and Periods" })).not.toBeInTheDocument();
   });
 
   it("asks to expand the sidebar when the search icon is used", async () => {

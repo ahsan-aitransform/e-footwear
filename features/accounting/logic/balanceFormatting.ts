@@ -1,5 +1,5 @@
 import { formatWholeRupees } from "@/lib/money/wholeRupeeAmount";
-import { BalanceSideCodes, type BalanceSideCode } from "../types/voucherTypes";
+import { BalanceSideCodes, type BalanceSideCode } from "../types/accountReportTypes";
 
 // "Dr" and "Cr" already translated by the caller (they are accounting abbreviations, shown as words in Urdu).
 export type BalanceSideWords = { debit: string; credit: string };

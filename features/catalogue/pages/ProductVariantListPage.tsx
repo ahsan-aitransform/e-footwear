@@ -124,6 +124,7 @@ export function ProductVariantListPage({ mode, isEmbedded = false }: Readonly<{ 
       { key: "netPrice", header: translateMessage("catalogue.field.netPrice"), alignment: "end", render: (row) => formatWholeRupees(row.netPrice, { withSymbol: false }) },
       ...(canViewMargin ? marginColumns : []),
       { key: "category", header: translateMessage("catalogue.field.category"), isSortable: true, isSecondary: true, render: (row) => row.categoryName },
+      { key: "vendor", header: translateMessage("catalogue.field.vendor"), isSortable: true, render: (row) => row.vendorName },
       { key: "brand", header: translateMessage("catalogue.field.brand"), isSortable: true, isSecondary: true, render: (row) => row.brandName ?? "" },
       { key: "priceBand", header: translateMessage("catalogue.field.priceBand"), isSortable: true, isSecondary: true, render: (row) => row.priceBandName ?? "" },
       { key: "status", header: translateMessage("catalogue.field.status"), isSecondary: true, render: (row) => <ProductStatusBadge statusCode={row.status} /> },

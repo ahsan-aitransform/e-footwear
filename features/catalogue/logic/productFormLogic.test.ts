@@ -22,7 +22,7 @@ function row(overrides: Partial<ProductVariantFormRow> = {}): ProductVariantForm
 }
 
 function validForm(overrides: Partial<ProductFormValues> = {}): ProductFormValues {
-  return { ...createEmptyProductForm(), name: "Sandal", departmentId: "d", categoryId: "c", variants: [row()], ...overrides };
+  return { ...createEmptyProductForm(), name: "Sandal", departmentId: "d", categoryId: "c", vendorId: "v", variants: [row()], ...overrides };
 }
 
 describe("size range of the sizes grid", () => {
