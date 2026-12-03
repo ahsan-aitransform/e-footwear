@@ -1750,6 +1750,28 @@
           ]
         },
         {
+          "screenCode": "PURCHASE_RETURN_REPORT",
+          "displayName": "Purchase Return Report",
+          "subGroupCode": null,
+          "actions": [
+            {
+              "permissionCode": "REPORTS.PURCHASE_RETURN_REPORT.VIEW",
+              "actionCode": "VIEW",
+              "displayName": "View"
+            },
+            {
+              "permissionCode": "REPORTS.PURCHASE_RETURN_REPORT.PRINT",
+              "actionCode": "PRINT",
+              "displayName": "Print"
+            },
+            {
+              "permissionCode": "REPORTS.PURCHASE_RETURN_REPORT.EXPORT",
+              "actionCode": "EXPORT",
+              "displayName": "Export"
+            }
+          ]
+        },
+        {
           "screenCode": "SALE_REPORT",
           "displayName": "Sale Report",
           "subGroupCode": null,

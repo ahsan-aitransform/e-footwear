@@ -99,6 +99,8 @@ export const navigationEnglishMessages = {
   "navigation.item.viewInvoices": "View Invoices",
   "navigation.item.viewDeletedInvoices": "View Deleted Invoices",
   "navigation.item.stockAdjustment": "Stock Adjustment",
+  "navigation.item.purchaseReturn": "Purchase Return",
+  "navigation.item.purchaseReturnReport": "Purchase Return Report",
   "navigation.item.nonZeroStockAdjustment": "Stock Adjustment (Non Zero Stock)",
   "navigation.item.stockAudit": "Stock Audit",
   "navigation.item.stockTransfer": "Stock Transfer",

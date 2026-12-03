@@ -188,6 +188,12 @@ export const ApiEndpoints = {
     expense: { entryContext: "/vouchers/expense/entry-context", targets: "/vouchers/expense/targets", post: "/vouchers/expense" },
     journal: { entryContext: "/vouchers/journal/entry-context", targets: "/vouchers/journal/targets", post: "/vouchers/journal" },
   },
+  purchaseReturns: {
+    create: "/purchase-returns",
+    byId: (documentId: string) => `/purchase-returns/${encodeURIComponent(documentId)}`,
+    report: "/purchase-returns/report",
+    itemSearch: "/purchase-returns/items/search",
+  },
   businessReports: {
     salesSummary: "/business-reports/sales-summary",
     salesByGroup: "/business-reports/sales-by-group",

@@ -98,6 +98,8 @@ export const navigationUrduMessages: Record<keyof typeof navigationEnglishMessag
   "navigation.item.exchangeInvoice": "تبادلہ انوائس",
   "navigation.item.viewInvoices": "انوائسز دیکھیں",
   "navigation.item.viewDeletedInvoices": "حذف شدہ انوائسز دیکھیں",
+  "navigation.item.purchaseReturn": "خریداری واپسی",
+  "navigation.item.purchaseReturnReport": "خریداری واپسی رپورٹ",
   "navigation.item.stockAdjustment": "اسٹاک ایڈجسٹمنٹ",
   "navigation.item.nonZeroStockAdjustment": "اسٹاک ایڈجسٹمنٹ (غیر صفر اسٹاک)",
   "navigation.item.stockAudit": "اسٹاک آڈٹ",

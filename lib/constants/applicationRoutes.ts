@@ -106,6 +106,8 @@ export const ApplicationRoutes = {
   viewDeletedInvoices: "/sales/deleted-invoices",
   // Inventory and stock (Parts 10 and 19; docx 4.16, 4.17, 5.7 to 5.12, 8.20 to 8.24, 8.31).
   stockAdjustment: "/inventory/stock-adjustment",
+  purchaseReturn: "/inventory/purchase-return",
+  purchaseReturnReport: "/reports/purchase-return",
   nonZeroStockAdjustment: "/inventory/non-zero-stock-adjustment",
   stockAudit: "/inventory/stock-audit",
   stockTransfer: "/inventory/stock-transfer",
@@ -224,6 +226,8 @@ export const ApplicationRoutePatterns = {
   viewInvoices: "/sales/invoices",
   viewDeletedInvoices: "/sales/deleted-invoices",
   stockAdjustment: "/inventory/stock-adjustment",
+  purchaseReturn: "/inventory/purchase-return",
+  purchaseReturnReport: "/reports/purchase-return",
   nonZeroStockAdjustment: "/inventory/non-zero-stock-adjustment",
   stockAudit: "/inventory/stock-audit",
   stockTransfer: "/inventory/stock-transfer",

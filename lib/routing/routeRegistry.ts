@@ -402,6 +402,7 @@ export const applicationRouteRegistry: readonly ApplicationRouteDefinition[] = [
     [
       // These five are in the Inventory group of the menu; their permissions stay in the Invoice module of the permission catalog (docx 1.2).
       ["stockAdjustment", ApplicationRoutePatterns.stockAdjustment, PermissionCodes.INVOICE.STOCK_ADJUSTMENT.VIEW, "navigation.item.stockAdjustment", "stockAdjustment", PermissionModuleCodes.INVENTORY, 2],
+      ["purchaseReturn", ApplicationRoutePatterns.purchaseReturn, PermissionCodes.INVOICE.PURCHASE_RETURN.VIEW, "navigation.item.purchaseReturn", "transfer", PermissionModuleCodes.INVENTORY, 5],
       ["nonZeroStockAdjustment", ApplicationRoutePatterns.nonZeroStockAdjustment, PermissionCodes.INVOICE.STOCK_ADJUSTMENT_NON_ZERO_STOCK.VIEW, "navigation.item.nonZeroStockAdjustment", "stockAdjustment", PermissionModuleCodes.INVENTORY, 4],
       ["stockAudit", ApplicationRoutePatterns.stockAudit, PermissionCodes.INVOICE.STOCK_AUDIT.VIEW, "navigation.item.stockAudit", "stockAudit", PermissionModuleCodes.INVENTORY, 6],
       ["stockTransfer", ApplicationRoutePatterns.stockTransfer, PermissionCodes.INVOICE.STOCK_TRANSFER.VIEW, "navigation.item.stockTransfer", "transfer", PermissionModuleCodes.INVENTORY, 7],
@@ -412,6 +413,7 @@ export const applicationRouteRegistry: readonly ApplicationRouteDefinition[] = [
       ["shoppingBags", ApplicationRoutePatterns.shoppingBags, PermissionCodes.INVENTORY.SHOPPING_BAGS.VIEW, "navigation.item.shoppingBags", "product", PermissionModuleCodes.INVENTORY, 40],
       ["productClaim", ApplicationRoutePatterns.productClaim, PermissionCodes.PRODUCTS.PRODUCT_CLAIM.VIEW, "navigation.item.productClaim", "product", PermissionModuleCodes.PRODUCTS, 170],
       ["claimApproval", ApplicationRoutePatterns.claimApproval, PermissionCodes.PRODUCTS.CLAIM_APPROVAL.VIEW, "navigation.item.claimApproval", "product", PermissionModuleCodes.PRODUCTS, 180],
+      ["purchaseReturnReport", ApplicationRoutePatterns.purchaseReturnReport, PermissionCodes.REPORTS.PURCHASE_RETURN_REPORT.VIEW, "navigation.item.purchaseReturnReport", "transfer", PermissionModuleCodes.REPORTS, 205],
       ["stockAdjustmentReport", ApplicationRoutePatterns.stockAdjustmentReport, PermissionCodes.REPORTS.STOCK_ADJUSTMENT_REPORT.VIEW, "navigation.item.stockAdjustmentReport", "stockAdjustment", PermissionModuleCodes.REPORTS, 200],
       ["stockTransferReport", ApplicationRoutePatterns.stockTransferReport, PermissionCodes.REPORTS.STOCK_TRANSFER_REPORT.VIEW, "navigation.item.stockTransferReport", "transfer", PermissionModuleCodes.REPORTS, 210],
       ["claimReport", ApplicationRoutePatterns.claimReport, PermissionCodes.REPORTS.CLAIM_REPORT.VIEW, "navigation.item.claimReport", "product", PermissionModuleCodes.REPORTS, 240],
