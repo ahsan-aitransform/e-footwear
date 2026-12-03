@@ -363,8 +363,7 @@ export const applicationRouteRegistry: readonly ApplicationRouteDefinition[] = [
       ["voucherReport", ApplicationRoutePatterns.voucherReport, PermissionCodes.VOUCHER.VOUCHER_REPORT.VIEW, "navigation.item.voucherReport", "chartOfAccounts", PermissionModuleCodes.VOUCHER, 60],
       ["cashAndBankBalances", ApplicationRoutePatterns.cashAndBankBalances, PermissionCodes.VOUCHER.CASH_AND_BANK_BALANCES.VIEW, "navigation.item.cashAndBankBalances", "cash", PermissionModuleCodes.VOUCHER, 70],
       ["accountingPeriods", ApplicationRoutePatterns.accountingPeriods, PermissionCodes.VOUCHER.ACCOUNTING_PERIODS.VIEW, "navigation.item.accountingPeriods", "settings", PermissionModuleCodes.VOUCHER, 80],
-      ["salesSummary", ApplicationRoutePatterns.salesSummary, PermissionCodes.REPORTS.SALE_REPORT.VIEW, "navigation.item.salesSummary", "invoice", PermissionModuleCodes.REPORTS, 40],
-      ["salesByProduct", ApplicationRoutePatterns.salesByProduct, PermissionCodes.REPORTS.PRODUCT_PERFORMANCE_BY_STORE_REPORT.VIEW, "navigation.item.salesByProduct", "product", PermissionModuleCodes.REPORTS, 50],
+      ["salesReport", ApplicationRoutePatterns.salesReport, PermissionCodes.REPORTS.SALE_REPORT.VIEW, "navigation.item.salesReport", "invoice", PermissionModuleCodes.REPORTS, 40],
       ["stockPosition", ApplicationRoutePatterns.stockPosition, PermissionCodes.REPORTS.STOCK_VALUE_REPORT.VIEW, "navigation.item.stockPosition", "stockAudit", PermissionModuleCodes.REPORTS, 60],
       ["deadStock", ApplicationRoutePatterns.deadStock, PermissionCodes.REPORTS.DEAD_STOCK_REPORT.VIEW, "navigation.item.deadStock", "stockAudit", PermissionModuleCodes.REPORTS, 65],
     ] as const

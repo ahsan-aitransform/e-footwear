@@ -190,7 +190,9 @@ export const ApiEndpoints = {
   },
   businessReports: {
     salesSummary: "/business-reports/sales-summary",
-    salesByProduct: "/business-reports/sales-by-product",
+    salesByGroup: "/business-reports/sales-by-group",
+    salesInvoices: "/business-reports/sales-invoices",
+    salesFilterOptions: "/business-reports/sales-filter-options",
     stockPosition: "/business-reports/stock-position",
     deadStock: "/business-reports/dead-stock",
   },

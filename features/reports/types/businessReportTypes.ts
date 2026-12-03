@@ -1,4 +1,4 @@
-// The answers of the business report endpoints (Sales Summary, Sales by Product, Stock Position). Money is whole rupees.
+// The answers of the business report endpoints (the Sales Report, Stock Position). Money is whole rupees.
 
 export type SalesGroupByCode = "DAY" | "WEEK" | "MONTH";
 
@@ -20,10 +20,26 @@ export type SalesSummaryResponse = {
   rows: SalesSummaryRowResponse[];
 };
 
-export type SalesByProductRowResponse = {
-  productId: string;
-  productCode: string;
-  productName: string;
+export type SalesReportQuery = {
+  storeId?: string;
+  fromDate: string;
+  fromTime: string;
+  toDate: string;
+  toTime: string;
+  product?: string;
+  vendorId?: string;
+  categoryId?: string;
+  genderId?: string;
+  seasonId?: string;
+  salesmanId?: string;
+};
+
+export type SalesDimensionCode = "PRODUCT" | "VENDOR" | "CATEGORY" | "GENDER" | "SEASON" | "SALESMAN";
+
+export type SalesByGroupRowResponse = {
+  groupKey: string;
+  groupName: string;
+  groupCode: string;
   storeId: string;
   storeName: string;
   quantitySold: number;
@@ -32,19 +48,40 @@ export type SalesByProductRowResponse = {
   costAmount: number;
 };
 
-export type SalesByProductTopResponse = {
-  productId: string;
-  productName: string;
-  netQuantity: number;
+export type SalesByGroupResponse = {
+  dimensionCode: SalesDimensionCode;
+  isTruncated: boolean;
+  rows: SalesByGroupRowResponse[];
+  topGroups: { groupKey: string; groupName: string; netQuantity: number; netSalesAmount: number; costAmount: number }[];
+};
+
+export type SalesInvoiceReportRowResponse = {
+  invoiceId: string;
+  invoiceNo: string;
+  docType: string;
+  occurredAt: string;
+  storeId: string;
+  storeName: string;
+  salesmanName: string | null;
+  quantity: number;
+  discountAmount: number;
   netSalesAmount: number;
   costAmount: number;
 };
 
-export type SalesByProductResponse = {
-  storeId: string | null;
+export type SalesInvoiceReportResponse = {
   isTruncated: boolean;
-  rows: SalesByProductRowResponse[];
-  topProducts: SalesByProductTopResponse[];
+  rows: SalesInvoiceReportRowResponse[];
+};
+
+export type SalesFilterOption = { id: string; name: string };
+
+export type SalesFilterOptionsResponse = {
+  vendors: SalesFilterOption[];
+  categories: SalesFilterOption[];
+  genders: SalesFilterOption[];
+  seasons: SalesFilterOption[];
+  salesmen: SalesFilterOption[];
 };
 
 export type StockGroupByCode = "STORE" | "CATEGORY" | "BRAND" | "SEASON" | "GENDER" | "PRODUCT";

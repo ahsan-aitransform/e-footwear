@@ -6,10 +6,9 @@ import { openFilters } from "@/tests/support/filters";
 import { installFetchMock, type RecordedRequest } from "@/tests/support/fetchMock";
 import { TEST_STORE_ID, buildCompanyUserSession, resetBrowserStateForTests, seedVerifiedSession } from "@/tests/support/sessionFixtures";
 import type { CurrentSessionResponse } from "@/lib/types/session";
-import type { DeadStockResponse, SalesByProductResponse, SalesSummaryResponse, StockPositionResponse } from "../types/businessReportTypes";
+import type { DeadStockResponse, SalesByGroupResponse, SalesSummaryResponse, StockPositionResponse } from "../types/businessReportTypes";
 import { DeadStockPage } from "./DeadStockPage";
-import { SalesByProductPage } from "./SalesByProductPage";
-import { SalesSummaryPage } from "./SalesSummaryPage";
+import { SalesReportPage } from "./SalesReportPage";
 import { StockPositionPage } from "./StockPositionPage";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => "/reports/sales-summary" }));
@@ -26,6 +25,7 @@ async function openScreen(session: CurrentSessionResponse, answer: (path: string
   const handler = (request: RecordedRequest) => {
     const path = request.url.replace("/api/v1", "");
     if (path.startsWith("/stores")) return { body: [store, otherStore] };
+    if (path.startsWith("/business-reports/sales-filter-options")) return { body: { vendors: [], categories: [], genders: [], seasons: [], salesmen: [] } };
     return { body: answer(path) ?? [] };
   };
   await seedVerifiedSession(session, () => installFetchMock((request) => (request.url.endsWith("/auth/me") ? { body: session } : handler(request))));
@@ -48,7 +48,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("sales summary screen", () => {
+describe("sales report: summary tab", () => {
   const report: SalesSummaryResponse = {
     groupByCode: "DAY",
     storeId: null,
@@ -64,14 +64,14 @@ describe("sales summary screen", () => {
     const requests = await openScreen(
       sessionWith(PermissionCodes.REPORTS.SALE_REPORT.VIEW),
       (path) => (path.startsWith("/business-reports/sales-summary") ? report : undefined),
-      <SalesSummaryPage />,
+      <SalesReportPage />,
     );
 
     await openFilters(user);
     const dialog = await screen.findByRole("dialog");
     await within(dialog).findByRole("option", { name: "Annex Store" });
-    await user.selectOptions(within(dialog).getByLabelText("Group by"), "WEEK");
     await user.click(within(dialog).getByRole("button", { name: "Show" }));
+    await user.selectOptions(await screen.findByLabelText("Group by"), "WEEK");
 
     await waitFor(() => expect(requests.some((request) => request.url.includes("/business-reports/sales-summary") && request.url.includes("groupBy=WEEK"))).toBe(true));
     // net 2,800 + 900 + 500; cost 2,150; profit 2,150
@@ -88,7 +88,7 @@ describe("sales summary screen", () => {
     await openScreen(
       sessionWith(PermissionCodes.REPORTS.SALE_REPORT.VIEW),
       (path) => (path.startsWith("/business-reports/sales-summary") ? { ...report, storeId: TEST_STORE_ID, rows: [report.rows[0]] } : undefined),
-      <SalesSummaryPage />,
+      <SalesReportPage />,
     );
 
     await openFilters(user);
@@ -107,7 +107,7 @@ describe("sales summary screen", () => {
     await openScreen(
       sessionWith(PermissionCodes.REPORTS.SALE_REPORT.VIEW, PermissionCodes.REPORTS.SALE_REPORT.PRINT),
       (path) => (path.startsWith("/business-reports/sales-summary") ? report : undefined),
-      <SalesSummaryPage />,
+      <SalesReportPage />,
     );
 
     await showReport(user);
@@ -117,37 +117,40 @@ describe("sales summary screen", () => {
   });
 });
 
-describe("sales by product screen", () => {
-  const report: SalesByProductResponse = {
-    storeId: null,
+describe("sales report: grouped tabs", () => {
+  const report: SalesByGroupResponse = {
+    dimensionCode: "PRODUCT",
     isTruncated: true,
     rows: [
-      { productId: "p1", productCode: "SND-1", productName: "Gents Sandal", storeId: TEST_STORE_ID, storeName: "Main Store", quantitySold: 5, quantityReturned: 1, netSalesAmount: 4_000, costAmount: 2_000 },
-      { productId: "p2", productCode: "SHO-2", productName: "Kids Shoe", storeId: otherStoreId, storeName: "Annex Store", quantitySold: 2, quantityReturned: 0, netSalesAmount: 1_000, costAmount: 700 },
+      { groupKey: "p1", groupCode: "SND-1", groupName: "Gents Sandal", storeId: TEST_STORE_ID, storeName: "Main Store", quantitySold: 5, quantityReturned: 1, netSalesAmount: 4_000, costAmount: 2_000 },
+      { groupKey: "p2", groupCode: "SHO-2", groupName: "Kids Shoe", storeId: otherStoreId, storeName: "Annex Store", quantitySold: 2, quantityReturned: 0, netSalesAmount: 1_000, costAmount: 700 },
     ],
-    topProducts: [
-      { productId: "p1", productName: "Gents Sandal", netQuantity: 4, netSalesAmount: 4_000, costAmount: 2_000 },
-      { productId: "p2", productName: "Kids Shoe", netQuantity: 2, netSalesAmount: 1_000, costAmount: 700 },
-    ],
+    topGroups: [{ groupKey: "p1", groupName: "Gents Sandal", netQuantity: 4, netSalesAmount: 4_000, costAmount: 2_000 }],
   };
 
-  it("lists the products best seller first with their margin, ranks the top ones in a chart and warns when the list is cut", async () => {
+  it("keeps the filters when the tab changes and asks for the tab's grouping", async () => {
     const user = userEvent.setup();
-    await openScreen(
-      sessionWith(PermissionCodes.REPORTS.PRODUCT_PERFORMANCE_BY_STORE_REPORT.VIEW),
-      (path) => (path.startsWith("/business-reports/sales-by-product") ? report : undefined),
-      <SalesByProductPage />,
+    const requests = await openScreen(
+      sessionWith(PermissionCodes.REPORTS.SALE_REPORT.VIEW),
+      (path) => (path.startsWith("/business-reports/sales-by-group") ? report : undefined),
+      <SalesReportPage />,
     );
 
-    await showReport(user);
+    await openFilters(user);
+    const dialog = await screen.findByRole("dialog");
+    await within(dialog).findByRole("option", { name: "Annex Store" });
+    await user.type(within(dialog).getByLabelText("Product name or code"), "sandal");
+    await user.click(within(dialog).getByRole("button", { name: "Show" }));
+    await user.click(screen.getByRole("tab", { name: "Product" }));
 
-    const rows = await screen.findAllByRole("row");
+    expect(await screen.findByRole("img", { name: "Chart: Top 10 by net sales: Product" })).toBeInTheDocument();
+    const rows = screen.getAllByRole("row");
     expect(within(rows[1]).getByText("Gents Sandal")).toBeInTheDocument();
     expect(within(rows[1]).getByText("50%")).toBeInTheDocument();
-    expect(within(rows[1]).getByText("Main Store")).toBeInTheDocument();
-    expect(within(rows[2]).getByText("30%")).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "Chart: Top 10 products by net sales" })).toBeInTheDocument();
     expect(screen.getByText(/Only the first 5000 rows are shown/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("tab", { name: "Vendor" }));
+    await waitFor(() => expect(requests.some((request) => request.url.includes("dimension=VENDOR") && request.url.includes("product=sandal"))).toBe(true));
   });
 });
 
