@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SalesSummaryRowResponse, StockPositionRowResponse } from "../types/businessReportTypes";
-import { largestPoints, totalsByKey, averageBillOf, formatMargin, marginPercentOf, periodLabelOf, profitOf, salesPerPeriod, salesPerStore, stockPerGroup, stockPerStore } from "./reportFigures";
+import { missingPerSize, largestPoints, totalsByKey, averageBillOf, formatMargin, marginPercentOf, periodLabelOf, profitOf, salesPerPeriod, salesPerStore, stockPerGroup, stockPerStore } from "./reportFigures";
 
 function salesRow(periodStart: string, storeId: string, netSalesAmount: number, costAmount: number): SalesSummaryRowResponse {
   return { periodStart, storeId, storeName: `Store ${storeId}`, invoiceCount: 1, grossAmount: netSalesAmount, discountAmount: 0, returnAmount: 0, netSalesAmount, costAmount };
@@ -71,5 +71,11 @@ describe("totals by key", () => {
     ]);
     expect(largestPoints(points, 5).map((point) => point.key)).toEqual(["c", "a"]);
     expect(largestPoints(points, 1).map((point) => point.key)).toEqual(["c"]);
+  });
+});
+
+describe("missing sizes of the cut size report", () => {
+  it("counts the articles lacking each size, in size order", () => {
+    expect(missingPerSize([{ missingSizes: "41, 9" }, { missingSizes: "41" }]).map((point) => [point.label, point.first])).toEqual([["9", 1], ["41", 2]]);
   });
 });

@@ -195,6 +195,7 @@ export const ApiEndpoints = {
     salesFilterOptions: "/business-reports/sales-filter-options",
     stockPosition: "/business-reports/stock-position",
     deadStock: "/business-reports/dead-stock",
+    cutSize: "/business-reports/cut-size",
   },
   accountingPeriods: {
     list: "/accounting-periods",

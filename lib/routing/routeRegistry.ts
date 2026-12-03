@@ -365,6 +365,7 @@ export const applicationRouteRegistry: readonly ApplicationRouteDefinition[] = [
       ["accountingPeriods", ApplicationRoutePatterns.accountingPeriods, PermissionCodes.VOUCHER.ACCOUNTING_PERIODS.VIEW, "navigation.item.accountingPeriods", "settings", PermissionModuleCodes.VOUCHER, 80],
       ["salesReport", ApplicationRoutePatterns.salesReport, PermissionCodes.REPORTS.SALE_REPORT.VIEW, "navigation.item.salesReport", "invoice", PermissionModuleCodes.REPORTS, 40],
       ["stockPosition", ApplicationRoutePatterns.stockPosition, PermissionCodes.REPORTS.STOCK_VALUE_REPORT.VIEW, "navigation.item.stockPosition", "stockAudit", PermissionModuleCodes.REPORTS, 60],
+      ["cutSize", ApplicationRoutePatterns.cutSize, PermissionCodes.REPORTS.CUT_SIZE_REPORT.VIEW, "navigation.item.cutSize", "stockAudit", PermissionModuleCodes.REPORTS, 62],
       ["deadStock", ApplicationRoutePatterns.deadStock, PermissionCodes.REPORTS.DEAD_STOCK_REPORT.VIEW, "navigation.item.deadStock", "stockAudit", PermissionModuleCodes.REPORTS, 65],
     ] as const
   ).map(

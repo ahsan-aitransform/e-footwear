@@ -84,6 +84,27 @@ export type SalesFilterOptionsResponse = {
   salesmen: SalesFilterOption[];
 };
 
+export type CutSizeRowResponse = {
+  productId: string;
+  productCode: string;
+  productName: string;
+  colorName: string | null;
+  storeId: string;
+  storeName: string;
+  availableSizes: string;
+  missingSizes: string;
+  missingSizeCount: number;
+  totalSizeCount: number;
+  pieceCount: number;
+  costValueAmount: number;
+};
+
+export type CutSizeResponse = {
+  storeId: string | null;
+  isTruncated: boolean;
+  rows: CutSizeRowResponse[];
+};
+
 export type StockGroupByCode = "STORE" | "CATEGORY" | "BRAND" | "SEASON" | "GENDER" | "PRODUCT";
 
 export type StockPositionRowResponse = {

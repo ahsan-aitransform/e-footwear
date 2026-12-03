@@ -101,3 +101,9 @@ export function totalsByKey<TRow>(
 export function largestPoints(points: readonly ChartPoint[], count: number): ChartPoint[] {
   return points.filter((point) => point.first > 0).sort((left, right) => right.first - left.first).slice(0, count);
 }
+
+// How many articles lack each size, sizes in their natural order ("39" before "40").
+export function missingPerSize(rows: readonly { missingSizes: string }[]): ChartPoint[] {
+  const sizes = rows.flatMap((row) => row.missingSizes.split(", ").filter(Boolean));
+  return totalsByKey(sizes, (size) => size, (size) => size, () => 1).sort((left, right) => left.key.localeCompare(right.key, undefined, { numeric: true }));
+}

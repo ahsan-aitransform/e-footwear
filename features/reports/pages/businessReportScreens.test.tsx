@@ -8,6 +8,7 @@ import { TEST_STORE_ID, buildCompanyUserSession, resetBrowserStateForTests, seed
 import type { CurrentSessionResponse } from "@/lib/types/session";
 import type { DeadStockResponse, SalesByGroupResponse, SalesSummaryResponse, StockPositionResponse } from "../types/businessReportTypes";
 import { DeadStockPage } from "./DeadStockPage";
+import { CutSizePage } from "./CutSizePage";
 import { SalesReportPage } from "./SalesReportPage";
 import { StockPositionPage } from "./StockPositionPage";
 
@@ -224,5 +225,26 @@ describe("stock position screen", () => {
     expect(screen.getByRole("columnheader", { name: "Store" })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Chart: Stock value by group" })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Chart: Stock value by store" })).toBeInTheDocument();
+  });
+});
+
+describe("cut size screen", () => {
+  it("lists the broken articles with their missing sizes and charts them", async () => {
+    const user = userEvent.setup();
+    const requests = await openScreen(
+      sessionWith(PermissionCodes.REPORTS.CUT_SIZE_REPORT.VIEW),
+      (path) =>
+        path.startsWith("/business-reports/cut-size")
+          ? { storeId: null, isTruncated: false, rows: [{ productId: "p1", productCode: "SND-1", productName: "Gents Sandal", colorName: "Black", storeId: TEST_STORE_ID, storeName: "Main Store", availableSizes: "40 (2)", missingSizes: "41, 42", missingSizeCount: 2, totalSizeCount: 3, pieceCount: 2, costValueAmount: 1_000 }] }
+          : undefined,
+      <CutSizePage />,
+    );
+
+    await showReport(user);
+
+    expect(await screen.findByText("41, 42")).toBeInTheDocument();
+    expect(screen.getByText("2 of 3")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Chart: Articles missing each size" })).toBeInTheDocument();
+    expect(requests.some((request) => request.url.includes("minimumMissingSizes=1"))).toBe(true);
   });
 });

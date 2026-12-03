@@ -75,6 +75,7 @@ export const ApplicationRoutes = {
   salesReport: "/reports/sales",
   stockPosition: "/reports/stock-position",
   deadStock: "/reports/dead-stock",
+  cutSize: "/reports/cut-size",
   // Products menu (module catalogue, docx chapter 4).
   newProduct: "/products/new-product",
   editProduct: (productId: string) => `/products/new-product/${encodeURIComponent(productId)}`,
@@ -196,6 +197,7 @@ export const ApplicationRoutePatterns = {
   salesReport: "/reports/sales",
   stockPosition: "/reports/stock-position",
   deadStock: "/reports/dead-stock",
+  cutSize: "/reports/cut-size",
   newProduct: "/products/new-product",
   editProduct: "/products/new-product/[productId]",
   viewProducts: "/products/view-products",
