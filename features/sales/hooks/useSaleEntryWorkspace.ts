@@ -203,7 +203,8 @@ export function useSaleEntryWorkspace(screen: SaleScreenConfiguration) {
     setPaymentRows,
     addPaymentRow,
     paymentAccounts,
-    salesmen: salesmenQuery.data ?? [],
+    // managers are not offered as salesmen; one already on the entry (a correction of an older bill) stays visible
+    salesmen: (salesmenQuery.data ?? []).filter((salesman) => !salesman.isManager || salesman.staffId === header.salesmanStaffId),
     posTerminals: posTerminalsQuery.data ?? [],
     totals,
     buildPaymentSplit,

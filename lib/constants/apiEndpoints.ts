@@ -382,6 +382,7 @@ export const ApiEndpoints = {
     entries: "/commissions/entries",
     entryTotals: "/commissions/entries/totals",
     approveEntries: "/commissions/entries/approve",
+    approveEntry: (entryId: string) => `/commissions/entries/${encodeURIComponent(entryId)}/approve`,
     commissionReportSummary: "/commissions/reports/commission/summary",
     commissionReportDetail: "/commissions/reports/commission/detail",
   },

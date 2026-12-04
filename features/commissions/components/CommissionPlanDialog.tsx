@@ -140,7 +140,7 @@ export function CommissionPlanDialog({
           />
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField label={translateMessage("commissions.planForm.appliesTo")} name="commissionPlanAppliesTo" isRequired hint={translateMessage("commissions.planForm.appliesToHint")} errorMessage={translateValidationMessage(translateMessage, errors.appliesToCode)}>
-              {(controlProps) => <OptionSelect {...controlProps} options={appliesToOptions} value={values.appliesToCode} onValueChange={(appliesToCode) => change({ appliesToCode })} />}
+              {(controlProps) => <OptionSelect {...controlProps} options={appliesToOptions} value={values.appliesToCode} onValueChange={(appliesToCode) => change(appliesToCode === values.appliesToCode ? {} : { appliesToCode, memberStaffIds: [] })} />}
             </FormField>
             <FormField label={translateMessage("commissions.planForm.basis")} name="commissionPlanBasis" isRequired hint={translateMessage("commissions.planForm.basisHint")} errorMessage={translateValidationMessage(translateMessage, errors.basisCode)}>
               {(controlProps) => <OptionSelect {...controlProps} options={basisOptions} value={values.basisCode} onValueChange={(basisCode) => change({ basisCode })} />}
@@ -172,6 +172,7 @@ export function CommissionPlanDialog({
             memberStaffIds={values.memberStaffIds}
             onMemberStaffIdsChange={(memberStaffIds) => change({ memberStaffIds })}
             knownMembers={plan?.members ?? []}
+            isManagerPlan={isManagerPlan}
           />
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField label={translateMessage("commissions.planForm.store")} name="commissionPlanStore" hint={translateMessage("commissions.planForm.storeHint")}>

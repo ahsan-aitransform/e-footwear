@@ -225,7 +225,7 @@ export type CommissionDetailReportResponse = {
 };
 
 // The staff pickers read /staff-members/lookup (no permission needed beyond being signed in), so a person who plans commission need not hold the staff screens.
-export type StaffLookupResponse = { id: string; code: string; name: string; phone: string | null; storeId: string };
+export type StaffLookupResponse = { id: string; code: string; name: string; phone: string | null; storeId: string; isManager: boolean };
 
 // Limits the server also checks (EFootwear.Domain/Commissions/CommissionRules); a quick message here saves a round trip.
 export const CommissionLimits = {

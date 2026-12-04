@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckCheck } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ServerPaginatedDataGrid } from "@/components/data/ServerPaginatedDataGrid";
 import type { DataGridColumn } from "@/components/data/dataGridTypes";
 import { InlineNotice } from "@/components/feedback/InlineNotice";
@@ -13,6 +13,7 @@ import { SectionCard } from "@/components/layout/SectionCard";
 import { PermissionGate } from "@/components/permissions/PermissionGate";
 import { Button } from "@/components/ui/button";
 import { StoreFilterSelect } from "@/features/payroll/components/StoreFilterSelect";
+import { apiRequest } from "@/lib/api/apiRequest";
 import { useApiQuery } from "@/lib/api/hooks/useApiQuery";
 import { ApiEndpoints } from "@/lib/constants/apiEndpoints";
 import { PermissionCodes } from "@/lib/contracts/permissionCodes";
@@ -20,19 +21,21 @@ import { ToneNames } from "@/lib/design/semanticTones";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { formatWholeRupees } from "@/lib/money/wholeRupeeAmount";
 import { requireAnyPermission } from "@/lib/permissions/permissionChecks";
+import { showToast } from "@/lib/toast/toastStore";
 import { ApproveCommissionsDialog } from "../components/ApproveCommissionsDialog";
 import { CommissionStaffFilterSelect } from "../components/CommissionStaffFilterSelect";
 import { CommissionStatusBadge } from "../components/CommissionStatusBadge";
-import { describeCommission } from "../logic/commissionFormatting";
 import {
+  CommissionEntryStatusCodes,
   commissionEntryStatusFilterCodeList,
+  type ApproveCommissionsResponse,
   type CommissionEntryResponse,
   type CommissionEntryTotalsResponse,
 } from "../types/commissionTypes";
 
 const money = (amount: number) => formatWholeRupees(amount, { withSymbol: false });
 
-// Commission Entries (Part 16.2): the commission every sale earned, one row per sold line and person, with what is waiting for approval, what is approved and what
+// Commission Entries (Part 16.2): the commission every sale earned, one row per invoice and person, with what is waiting for approval, what is approved and what
 // was paid with salary. A return or a voided invoice shows as a "taken back" row with a negative amount. Approving is a separate action with its own permission.
 export function CommissionEntriesPage() {
   const { translateMessage } = useTranslation();
@@ -43,6 +46,7 @@ export function CommissionEntriesPage() {
   const [toDate, setToDate] = useState("");
   const [isApproving, setIsApproving] = useState(false);
   const [refreshCounter, setRefreshCounter] = useState(0);
+  const [approvingId, setApprovingId] = useState("");
 
   const hasValidDates = (fromDate === "" || isValidIsoDate(fromDate)) && (toDate === "" || isValidIsoDate(toDate));
   const isDateOrderWrong = fromDate !== "" && toDate !== "" && hasValidDates && fromDate > toDate;
@@ -56,21 +60,49 @@ export function CommissionEntriesPage() {
 
   const statusOptions: OptionSelectOption[] = commissionEntryStatusFilterCodeList.map((code) => ({ value: code, label: translateMessage(`commissions.status.${code}`) }));
 
+  const approveEntry = useCallback(
+    async (entry: CommissionEntryResponse) => {
+      setApprovingId(entry.id);
+      const result = await apiRequest<ApproveCommissionsResponse>(ApiEndpoints.commissions.approveEntry(entry.id), { method: "POST" });
+      setApprovingId("");
+      if (!result.ok) return showToast(result.problem.message, ToneNames.danger);
+      const isApproved = result.data.approvedEntryCount > 0;
+      showToast(
+        isApproved ? translateMessage("commissions.entries.row.approved", { invoice: entry.invoiceNumber }) : translateMessage("commissions.entries.row.notApproved"),
+        isApproved ? ToneNames.success : ToneNames.info,
+      );
+      setRefreshCounter((counter) => counter + 1);
+    },
+    [translateMessage],
+  );
+
   const columns = useMemo<DataGridColumn<CommissionEntryResponse>[]>(
     () => [
       { key: "saleDate", header: translateMessage("commissions.entries.column.date"), isSortable: true, render: (entry) => <span dir="ltr">{entry.saleDate}</span> },
       { key: "invoiceNumber", header: translateMessage("commissions.entries.column.invoice"), isSortable: true, render: (entry) => <span dir="ltr">{entry.invoiceNumber}</span> },
       { key: "staffName", header: translateMessage("commissions.entries.column.staff"), isSortable: true, render: (entry) => `${entry.staffName} (${entry.staffCode})` },
+      { key: "baseAmount", header: translateMessage("commissions.entries.column.base"), isSortable: true, alignment: "end", render: (entry) => <span dir="ltr">{money(entry.baseAmount)}</span> },
+      { key: "commissionAmount", header: translateMessage("commissions.entries.column.commission"), isSortable: true, alignment: "end", render: (entry) => <span dir="ltr" className="font-semibold">{formatWholeRupees(entry.commissionAmount)}</span> },
       { key: "storeName", header: translateMessage("commissions.entries.column.store"), isSecondary: true, render: (entry) => entry.storeName },
       { key: "planName", header: translateMessage("commissions.entries.column.plan"), isSecondary: true, render: (entry) => entry.planName },
       { key: "entryTypeCode", header: translateMessage("commissions.entries.column.type"), render: (entry) => translateMessage(`commissions.entries.type.${entry.entryTypeCode as "EARN" | "REVERSAL"}`) },
-      { key: "rate", header: translateMessage("commissions.entries.column.rate"), isSecondary: true, render: (entry) => describeCommission(translateMessage, entry.calculationTypeCode, entry.rate, entry.fixedAmountPerPiece) },
-      { key: "baseAmount", header: translateMessage("commissions.entries.column.base"), isSortable: true, alignment: "end", render: (entry) => <span dir="ltr">{money(entry.baseAmount)}</span> },
-      { key: "commissionAmount", header: translateMessage("commissions.entries.column.commission"), isSortable: true, alignment: "end", render: (entry) => <span dir="ltr">{money(entry.commissionAmount)}</span> },
       { key: "statusCode", header: translateMessage("commissions.entries.column.status"), isSortable: true, render: (entry) => <CommissionStatusBadge statusCode={entry.statusCode} /> },
       { key: "salaryMonth", header: translateMessage("commissions.entries.column.salaryMonth"), isSecondary: true, render: (entry) => <span dir="ltr">{entry.salaryMonth ? entry.salaryMonth.slice(0, 7) : ""}</span> },
+      {
+        key: "actions",
+        header: "",
+        alignment: "end",
+        render: (entry) =>
+          entry.statusCode === CommissionEntryStatusCodes.pending && (
+            <PermissionGate requirement={requireAnyPermission(PermissionCodes.COMMISSIONS.COMMISSION_ENTRIES.APPROVE)}>
+              <Button type="button" size="sm" variant="outline" disabled={approvingId !== ""} onClick={() => void approveEntry(entry)}>
+                {translateMessage("commissions.entries.row.approve")}
+              </Button>
+            </PermissionGate>
+          ),
+      },
     ],
-    [translateMessage],
+    [translateMessage, approvingId, approveEntry],
   );
 
   return (

@@ -211,7 +211,19 @@ describe("Commission Entries", () => {
     expect(await screen.findByText("Waiting for approval")).toBeInTheDocument();
     expect(await screen.findByText("Taken back")).toBeInTheDocument();
     expect(screen.getAllByText("Zaman Salesman (10300002)").length).toBe(2);
-    expect(screen.getByText("3 entries")).toBeInTheDocument();
+    expect(screen.getByText("3 invoice rows")).toBeInTheDocument();
+  });
+
+  it("approves a single waiting row", async () => {
+    const user = userEvent.setup();
+    const requests = await openScreen(
+      sessionWith(PermissionCodes.COMMISSIONS.COMMISSION_ENTRIES.VIEW, PermissionCodes.COMMISSIONS.COMMISSION_ENTRIES.APPROVE),
+      server(),
+      <CommissionEntriesPage />,
+    );
+
+    await user.click((await screen.findAllByRole("button", { name: "Approve" }))[0]);
+    expect(requests.some((request) => request.url.includes("/commissions/entries/entry-") && request.url.endsWith("/approve"))).toBe(true);
   });
 
   it("offers Approve commission only to a person who may approve", async () => {
