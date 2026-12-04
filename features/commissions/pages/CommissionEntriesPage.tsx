@@ -80,7 +80,7 @@ export function CommissionEntriesPage() {
     () => [
       { key: "saleDate", header: translateMessage("commissions.entries.column.date"), isSortable: true, render: (entry) => <span dir="ltr">{entry.saleDate}</span> },
       { key: "invoiceNumber", header: translateMessage("commissions.entries.column.invoice"), isSortable: true, render: (entry) => <span dir="ltr">{entry.invoiceNumber}</span> },
-      { key: "staffName", header: translateMessage("commissions.entries.column.staff"), isSortable: true, render: (entry) => `${entry.staffName} (${entry.staffCode})` },
+      { key: "staffName", header: translateMessage("commissions.entries.column.staff"), isSortable: true, render: (entry) => `${entry.staffName} (${entry.staffDesignation})` },
       { key: "baseAmount", header: translateMessage("commissions.entries.column.base"), isSortable: true, alignment: "end", render: (entry) => <span dir="ltr">{money(entry.baseAmount)}</span> },
       { key: "commissionAmount", header: translateMessage("commissions.entries.column.commission"), isSortable: true, alignment: "end", render: (entry) => <span dir="ltr" className="font-semibold">{formatWholeRupees(entry.commissionAmount)}</span> },
       { key: "storeName", header: translateMessage("commissions.entries.column.store"), isSecondary: true, render: (entry) => entry.storeName },

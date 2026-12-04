@@ -174,6 +174,7 @@ export type CommissionEntryResponse = {
   approvedAt: string | null;
   salaryMonth: string | null;
   savedAt: string;
+  staffDesignation: string;
 };
 
 export type CommissionEntryTotalsResponse = {

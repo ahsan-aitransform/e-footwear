@@ -77,6 +77,7 @@ function entry(overrides: Partial<CommissionEntryResponse> = {}): CommissionEntr
     planName: "Zaman 3 percent",
     saleDate: "2026-11-10",
     savedAt: "2026-11-10 14:30",
+    staffDesignation: "Salesman",
     invoiceId: "invoice-1",
     invoiceNumber: 17,
     entryTypeCode: "EARN",
@@ -210,7 +211,7 @@ describe("Commission Entries", () => {
 
     expect(await screen.findByText("Waiting for approval")).toBeInTheDocument();
     expect(await screen.findByText("Taken back")).toBeInTheDocument();
-    expect(screen.getAllByText("Zaman Salesman (10300002)").length).toBe(2);
+    expect(screen.getAllByText("Zaman Salesman (Salesman)").length).toBe(2);
     expect(screen.getByText("3 invoice rows")).toBeInTheDocument();
   });
 
