@@ -32,7 +32,6 @@ export function CommissionSummaryReportTable({ report, isStoreShown }: { report:
               <TableHead className="text-end">{translateMessage("commissions.report.column.earned")}</TableHead>
               <TableHead className="text-end">{translateMessage("commissions.report.column.reversed")}</TableHead>
               <TableHead className="text-end">{translateMessage("commissions.report.column.net")}</TableHead>
-              <TableHead className="text-end">{translateMessage("commissions.report.column.pending")}</TableHead>
               <TableHead className="text-end">{translateMessage("commissions.report.column.approved")}</TableHead>
               <TableHead className="text-end">{translateMessage("commissions.report.column.paid")}</TableHead>
             </TableRow>
@@ -47,8 +46,7 @@ export function CommissionSummaryReportTable({ report, isStoreShown }: { report:
                 <TableCell className="text-end" dir="ltr">{money(row.earnedAmount)}</TableCell>
                 <TableCell className="text-end" dir="ltr">{money(row.reversedAmount)}</TableCell>
                 <TableCell className="text-end font-medium" dir="ltr">{money(row.netAmount)}</TableCell>
-                <TableCell className="text-end" dir="ltr">{money(row.pendingAmount)}</TableCell>
-                <TableCell className="text-end" dir="ltr">{money(row.approvedAmount)}</TableCell>
+                <TableCell className="text-end" dir="ltr">{money(row.pendingAmount + row.approvedAmount)}</TableCell>
                 <TableCell className="text-end" dir="ltr">{money(row.paidAmount)}</TableCell>
               </TableRow>
             ))}
@@ -62,8 +60,7 @@ export function CommissionSummaryReportTable({ report, isStoreShown }: { report:
               <TableCell className="text-end" dir="ltr">{money(report.totalEarnedAmount)}</TableCell>
               <TableCell className="text-end" dir="ltr">{money(report.totalReversedAmount)}</TableCell>
               <TableCell className="text-end" dir="ltr" data-testid="commission-report-total-net">{money(report.totalNetAmount)}</TableCell>
-              <TableCell className="text-end" dir="ltr">{money(report.totalPendingAmount)}</TableCell>
-              <TableCell className="text-end" dir="ltr">{money(report.totalApprovedAmount)}</TableCell>
+              <TableCell className="text-end" dir="ltr">{money(report.totalPendingAmount + report.totalApprovedAmount)}</TableCell>
               <TableCell className="text-end" dir="ltr" data-testid="commission-report-total-paid">{money(report.totalPaidAmount)}</TableCell>
             </TableRow>
           </TableFooter>

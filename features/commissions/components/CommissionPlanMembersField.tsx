@@ -17,12 +17,15 @@ export function CommissionPlanMembersField({
   onMemberStaffIdsChange,
   knownMembers,
   isManagerPlan,
+  storeId,
 }: {
   memberStaffIds: string[];
   onMemberStaffIdsChange: (memberStaffIds: string[]) => void;
   knownMembers: readonly CommissionPlanMemberResponse[];
   // a manager plan pays store managers only, so nobody else is offered
   isManagerPlan: boolean;
+  // the store of the plan; "" = every store
+  storeId: string;
 }) {
   const { translateMessage } = useTranslation();
   const staff = useApiQuery<StaffLookupResponse[]>(ApiEndpoints.staffMembers.lookup, { offlineCacheName: "commission-staff-lookup" });
@@ -35,7 +38,7 @@ export function CommissionPlanMembersField({
   }, [knownMembers, staff.data]);
 
   const options: SearchableSelectOption<string>[] = (staff.data ?? [])
-    .filter((person) => !memberStaffIds.includes(person.id) && (!isManagerPlan || person.isManager))
+    .filter((person) => !memberStaffIds.includes(person.id) && (!isManagerPlan || person.isManager) && (storeId === "" || person.storeId === storeId))
     .map((person) => ({ value: person.id, label: person.name, description: person.code }));
 
   return (

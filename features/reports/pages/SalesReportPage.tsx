@@ -46,6 +46,10 @@ export function SalesReportPage() {
   const [narrowing, setNarrowing] = useState(emptyNarrowing);
   const [query, setQuery] = useState<SalesReportQuery>();
   const options = useApiQuery<SalesFilterOptionsResponse>(ApiEndpoints.businessReports.salesFilterOptions);
+  const [storeId, setStoreId] = useState("");
+  const storeStaff = useApiQuery<{ id: string }[]>(storeId === "" ? null : ApiEndpoints.staffMembers.lookup, { query: { storeId }, enabled: storeId !== "" });
+  // with a store chosen only its own salesmen are offered
+  const staffOfStore = storeId === "" ? null : new Set((storeStaff.data ?? []).map((person) => person.id));
   const title = translateMessage("reports.sales.title");
   const change = (name: keyof typeof emptyNarrowing, value: string) => setNarrowing((current) => ({ ...current, [name]: value }));
 
@@ -53,6 +57,10 @@ export function SalesReportPage() {
     <div className="space-y-6">
       <PageHeader title={title} subtitle={translateMessage("reports.sales.subtitle")} />
       <InventoryReportFilterBar
+        onStoreChange={(next) => {
+          setStoreId(next);
+          change("salesmanId", "");
+        }}
         onShow={(filters) => {
           const chosen = Object.fromEntries(Object.entries(narrowing).map(([name, value]) => [name, value.trim() || undefined]));
           setQuery({ ...filters, ...chosen, storeId: filters.storeId || undefined });
@@ -67,7 +75,7 @@ export function SalesReportPage() {
                 {(controlProps) => (
                   <NativeSelect {...controlProps} value={narrowing[name]} onChange={(event) => change(name, event.target.value)}>
                     <option value="">{translateMessage("reports.sales.filter.all")}</option>
-                    {(options.data?.[list] ?? []).map((option) => (
+                    {(options.data?.[list] ?? []).filter((option) => list !== "salesmen" || !staffOfStore || staffOfStore.has(option.id)).map((option) => (
                       <option key={option.id} value={option.id}>
                         {option.name}
                       </option>

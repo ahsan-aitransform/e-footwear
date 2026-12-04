@@ -54,9 +54,7 @@ export type CommissionEntryStatusCode = (typeof CommissionEntryStatusCodes)[keyo
 
 // The statuses a person can filter the entries by (cancelled entries are never listed unless asked for).
 export const commissionEntryStatusFilterCodeList: readonly CommissionEntryStatusCode[] = [
-  CommissionEntryStatusCodes.pending,
   CommissionEntryStatusCodes.approved,
-  CommissionEntryStatusCodes.onHold,
   CommissionEntryStatusCodes.paid,
   CommissionEntryStatusCodes.cancelled,
 ];
@@ -183,11 +181,8 @@ export type CommissionEntryTotalsResponse = {
   paidAmount: number;
   totalAmount: number;
   entryCount: number;
+  saleAmount: number; // each sold line once, however many people earned on it
 };
-
-export type ApproveCommissionsRequest = { storeId: string; fromDate: string; toDate: string };
-
-export type ApproveCommissionsResponse = { approvedEntryCount: number };
 
 export type CommissionSummaryRowResponse = {
   staffId: string;

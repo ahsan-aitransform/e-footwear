@@ -190,7 +190,7 @@ describe("Commission Plans", () => {
 });
 
 describe("Commission Entries", () => {
-  const totals: CommissionEntryTotalsResponse = { pendingAmount: 60, approvedAmount: 30, paidAmount: 10, totalAmount: 100, entryCount: 3 };
+  const totals: CommissionEntryTotalsResponse = { pendingAmount: 60, approvedAmount: 30, paidAmount: 10, totalAmount: 100, entryCount: 3, saleAmount: 5_000 };
 
   function server() {
     return (request: RecordedRequest) => {
@@ -198,7 +198,6 @@ describe("Commission Entries", () => {
       if (path.startsWith("/stores")) return { body: [store] };
       if (path.startsWith("/staff-members/lookup")) return { body: staffLookup };
       if (path.startsWith("/commissions/entries/totals")) return { body: totals };
-      if (path.startsWith("/commissions/entries/approve")) return { body: { approvedEntryCount: 2 } };
       if (path.startsWith("/commissions/entries")) {
         return { body: { items: [entry(), entry({ id: "entry-2", entryTypeCode: "REVERSAL", commissionAmount: -60, baseAmount: -2_000, statusCode: "PENDING" })], page: 1, pageSize: 25, totalCount: 2, totalPageCount: 1 } };
       }
@@ -209,51 +208,17 @@ describe("Commission Entries", () => {
   it("shows the totals of every matching entry and the entries with their status", async () => {
     await openScreen(sessionWith(PermissionCodes.COMMISSIONS.COMMISSION_ENTRIES.VIEW), server(), <CommissionEntriesPage />);
 
-    expect(await screen.findByText("Waiting for approval")).toBeInTheDocument();
+    expect(await screen.findByText("To be paid with salary")).toBeInTheDocument();
     expect(await screen.findByText("Taken back")).toBeInTheDocument();
     expect(screen.getAllByText("Zaman Salesman (Salesman)").length).toBe(2);
     expect(screen.getByText("3 invoice rows")).toBeInTheDocument();
   });
 
-  it("approves a single waiting row", async () => {
-    const user = userEvent.setup();
-    const requests = await openScreen(
-      sessionWith(PermissionCodes.COMMISSIONS.COMMISSION_ENTRIES.VIEW, PermissionCodes.COMMISSIONS.COMMISSION_ENTRIES.APPROVE),
-      server(),
-      <CommissionEntriesPage />,
-    );
+  it("needs no approval and shows the totals of the sales and the commission below the list", async () => {
+    await openScreen(sessionWith(PermissionCodes.COMMISSIONS.COMMISSION_ENTRIES.VIEW, PermissionCodes.COMMISSIONS.COMMISSION_ENTRIES.APPROVE), server(), <CommissionEntriesPage />);
 
-    await user.click((await screen.findAllByRole("button", { name: "Approve" }))[0]);
-    expect(requests.some((request) => request.url.includes("/commissions/entries/entry-") && request.url.endsWith("/approve"))).toBe(true);
-  });
-
-  it("offers Approve commission only to a person who may approve", async () => {
-    await openScreen(sessionWith(PermissionCodes.COMMISSIONS.COMMISSION_ENTRIES.VIEW), server(), <CommissionEntriesPage />);
-    await screen.findByText("Waiting for approval");
-    expect(screen.queryByRole("button", { name: "Approve commission" })).not.toBeInTheDocument();
-  });
-
-  it("asks for a store before approving, then approves the chosen store and period", async () => {
-    const user = userEvent.setup();
-    const requests = await openScreen(
-      sessionWith(PermissionCodes.COMMISSIONS.COMMISSION_ENTRIES.VIEW, PermissionCodes.COMMISSIONS.COMMISSION_ENTRIES.APPROVE),
-      server(),
-      <CommissionEntriesPage />,
-    );
-
-    await user.click(await screen.findByRole("button", { name: "Approve commission" }));
-    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Approve" }));
-    expect(await screen.findByText("Choose the store.")).toBeInTheDocument();
-    expect(requests.some((request) => request.url.includes("/entries/approve"))).toBe(false);
-
-    const dialog = screen.getByRole("dialog");
-    await user.click(within(dialog).getByLabelText(/^Store/));
-    await user.click(await screen.findByRole("option", { name: "Main Store" }));
-    await user.click(within(dialog).getByRole("button", { name: "Approve" }));
-
-    await waitFor(() => expect(requests.some((request) => request.method === "POST" && request.url.includes("/entries/approve"))).toBe(true));
-    const post = requests.find((request) => request.method === "POST" && request.url.includes("/entries/approve"));
-    expect(post?.body).toMatchObject({ storeId: TEST_STORE_ID });
+    expect(await screen.findByText("5,000")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Approve/ })).not.toBeInTheDocument();
   });
 });
 

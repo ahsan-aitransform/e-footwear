@@ -17,10 +17,13 @@ export function InventoryReportFilterBar({
   onShow,
   extraFields,
   actions,
+  onStoreChange,
 }: {
   onShow: (filters: InventoryReportFilters) => void;
   extraFields?: ReactNode;
   actions?: ReactNode;
+  // for a screen whose own fields depend on the chosen store
+  onStoreChange?: (storeId: string) => void;
 }) {
   const { translateMessage } = useTranslation();
   const [filters, setFilters] = useState({ storeId: "", from: startOfCurrentMonthAsDateTime(), to: endOfTodayAsDateTime() });
@@ -46,7 +49,7 @@ export function InventoryReportFilterBar({
     <>
       <FilterToolbar submitLabel={translateMessage("inventory.report.show")} onSubmit={handleSubmit} actions={actions}>
         <div className="grid gap-4 sm:grid-cols-2">
-          <ReportStoreSelect name="inventoryReportStore" storeId={filters.storeId} onStoreIdChange={(storeId) => setFilters((current) => ({ ...current, storeId }))} />
+          <ReportStoreSelect name="inventoryReportStore" storeId={filters.storeId} onStoreIdChange={(storeId) => { setFilters((current) => ({ ...current, storeId })); onStoreChange?.(storeId); }} />
           <DateTimeField label={translateMessage("inventory.common.fromDate")} name="inventoryReportFrom" value={filters.from} onValueChange={(from) => setFilters((current) => ({ ...current, from }))} />
           <DateTimeField label={translateMessage("inventory.common.toDate")} name="inventoryReportTo" value={filters.to} onValueChange={(to) => setFilters((current) => ({ ...current, to }))} />
           {extraFields}

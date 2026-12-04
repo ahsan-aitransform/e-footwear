@@ -38,6 +38,7 @@ import {
   commissionPlanAppliesToCodeList,
   type CommissionPlanResponse,
 } from "../types/commissionTypes";
+import { formatWholeRupees } from "@/lib/money/wholeRupeeAmount";
 import { CommissionPlanMembersField } from "./CommissionPlanMembersField";
 
 function valuesOfPlan(plan: CommissionPlanResponse | null): CommissionPlanFormValues {
@@ -168,16 +169,20 @@ export function CommissionPlanDialog({
               />
             )}
           </div>
+          {isPercentage && values.defaultRate !== null && values.defaultRate > 0 && (
+            <p className="text-sm text-muted-foreground">{translateMessage("commissions.planForm.rateExample", { amount: formatWholeRupees(Math.round(values.defaultRate * 100)) })}</p>
+          )}
           <CommissionPlanMembersField
             memberStaffIds={values.memberStaffIds}
             onMemberStaffIdsChange={(memberStaffIds) => change({ memberStaffIds })}
             knownMembers={plan?.members ?? []}
             isManagerPlan={isManagerPlan}
+            storeId={values.storeId}
           />
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField label={translateMessage("commissions.planForm.store")} name="commissionPlanStore" hint={translateMessage("commissions.planForm.storeHint")}>
               {(controlProps) => (
-                <OptionSelect {...controlProps} options={storeOptions} value={values.storeId} onValueChange={(storeId) => change({ storeId })} emptyOptionLabel={translateMessage("commissions.plans.allStores")} />
+                <OptionSelect {...controlProps} options={storeOptions} value={values.storeId} onValueChange={(storeId) => change(storeId === values.storeId ? {} : { storeId, memberStaffIds: [] })} emptyOptionLabel={translateMessage("commissions.plans.allStores")} />
               )}
             </FormField>
             {isManagerPlan && (
