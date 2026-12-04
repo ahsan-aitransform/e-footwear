@@ -4,6 +4,7 @@ import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { useState, type FormEvent } from "react";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
 import { FormField } from "@/components/forms/FormField";
+import { NativeSelect } from "@/components/forms/NativeSelect";
 import { PercentageField } from "@/components/forms/PercentageField";
 import { SubmitButton } from "@/components/forms/SubmitButton";
 import { TextInputField } from "@/components/forms/TextInputField";
@@ -50,6 +51,8 @@ export function PromotionRuleDialog({
   endpoint,
   endpointOfRule,
   rule,
+  kindChoices = [],
+  onKindChange,
   onClose,
   onSaved,
 }: {
@@ -57,6 +60,9 @@ export function PromotionRuleDialog({
   endpoint: string;
   endpointOfRule: (ruleId: string) => string;
   rule: PromotionRuleResponse | null;
+  // for a new sale on the combined screen: what the discount can apply to
+  kindChoices?: readonly PromotionKindCode[];
+  onKindChange?: (kindCode: PromotionKindCode) => void;
   onClose: () => void;
   onSaved: () => void;
 }) {
@@ -111,6 +117,29 @@ export function PromotionRuleDialog({
               onChange={(event) => change({ name: event.target.value })}
               errorMessage={translateValidationMessage(translateMessage, errors.name)}
             />
+            {kindChoices.length > 1 && (
+              <FormField label={translateMessage("promotions.ruleForm.appliesTo")} name="promotionAppliesTo">
+                {(controlProps) => (
+                  <NativeSelect {...controlProps} value={kindCode} onChange={(event) => { setErrors({}); onKindChange?.(event.target.value as PromotionKindCode); }}>
+                    {kindChoices.map((code) => (
+                      <option key={code} value={code}>
+                        {translateMessage(code === PromotionKindCodes.saleOnCategories ? "promotions.ruleForm.appliesTo.categories" : "promotions.ruleForm.appliesTo.everything")}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                )}
+              </FormField>
+            )}
+            {isCategorySale && (
+              <div className="space-y-2">
+                <Label>{translateMessage("promotions.ruleForm.categories")}</Label>
+                <PromotionCategoryCheckboxes
+                  categoryIds={values.categoryIds}
+                  onCategoryIdsChange={(categoryIds) => change({ categoryIds })}
+                  errorMessage={translateValidationMessage(translateMessage, errors.categoryIds)}
+                />
+              </div>
+            )}
             {!isOffer && (
               <PercentageField
                 label={translateMessage("promotions.ruleForm.percentage")}
@@ -139,16 +168,6 @@ export function PromotionRuleDialog({
                 errorMessage={translateValidationMessage(translateMessage, errors.storeIds)}
               />
             </div>
-            {isCategorySale && (
-              <div className="space-y-2">
-                <Label>{translateMessage("promotions.ruleForm.categories")}</Label>
-                <PromotionCategoryCheckboxes
-                  categoryIds={values.categoryIds}
-                  onCategoryIdsChange={(categoryIds) => change({ categoryIds })}
-                  errorMessage={translateValidationMessage(translateMessage, errors.categoryIds)}
-                />
-              </div>
-            )}
             <div className="flex items-center gap-2">
               <Switch id="promotion-is-active" checked={values.isActive} onCheckedChange={(isActive) => change({ isActive })} />
               <Label htmlFor="promotion-is-active">{translateMessage("promotions.ruleForm.isActive")}</Label>

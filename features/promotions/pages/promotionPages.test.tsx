@@ -13,8 +13,7 @@ import type {
 } from "../types/promotionTypes";
 import { DealsPage } from "./DealsPage";
 import { PromotionConflictsPage } from "./PromotionConflictsPage";
-import { SaleOnCategoriesPage } from "./SaleOnCategoriesPage";
-import { SaleOnStoresPage } from "./SaleOnStoresPage";
+import { SalesPromotionsPage } from "./SalesPromotionsPage";
 import { SpecialOfferDetailsPage } from "./SpecialOfferDetailsPage";
 import { SpecialOffersPage } from "./SpecialOffersPage";
 
@@ -64,7 +63,7 @@ function rule(overrides: Partial<PromotionRuleResponse> = {}): PromotionRuleResp
 
 const saleOnStoresPermissions = [PermissionCodes.SETTINGS.SALE_ON_STORES.VIEW, PermissionCodes.SETTINGS.SALE_ON_STORES.ADD, PermissionCodes.SETTINGS.SALE_ON_STORES.EDIT, PermissionCodes.SETTINGS.SALE_ON_STORES.DELETE];
 
-describe("Sale on Stores", () => {
+describe("Store and Category Sales", () => {
   function server(rules: PromotionRuleResponse[]) {
     return (request: RecordedRequest) => {
       const path = request.url.replace("/api/v1", "");
@@ -77,9 +76,9 @@ describe("Sale on Stores", () => {
   }
 
   it("lists the sales with their discount, status and stores", async () => {
-    await openScreen(sessionWith(...saleOnStoresPermissions), server([rule(), rule({ id: "rule-2", name: "Next week", phaseCode: "SCHEDULED", discountPercent: 25 })]), <SaleOnStoresPage />);
+    await openScreen(sessionWith(...saleOnStoresPermissions), server([rule(), rule({ id: "rule-2", name: "Next week", phaseCode: "SCHEDULED", discountPercent: 25 })]), <SalesPromotionsPage />);
 
-    const table = await screen.findByRole("table", { name: "All sales on stores" });
+    const table = await screen.findByRole("table", { name: "All store and category sales" });
     expect(within(table).getByText("Eid sale")).toBeInTheDocument();
     expect(within(table).getByText("10%")).toBeInTheDocument();
     expect(within(table).getByText("25%")).toBeInTheDocument();
@@ -88,12 +87,12 @@ describe("Sale on Stores", () => {
   });
 
   it("shows the empty state when there are no sales", async () => {
-    await openScreen(sessionWith(...saleOnStoresPermissions), server([]), <SaleOnStoresPage />);
-    expect(await screen.findByText("No sales on stores yet")).toBeInTheDocument();
+    await openScreen(sessionWith(...saleOnStoresPermissions), server([]), <SalesPromotionsPage />);
+    expect(await screen.findByText("No sales yet")).toBeInTheDocument();
   });
 
   it("hides New sale, Edit, Delete and Apply schedule now from a person who may only view", async () => {
-    await openScreen(sessionWith(PermissionCodes.SETTINGS.SALE_ON_STORES.VIEW), server([rule()]), <SaleOnStoresPage />);
+    await openScreen(sessionWith(PermissionCodes.SETTINGS.SALE_ON_STORES.VIEW), server([rule()]), <SalesPromotionsPage />);
 
     await screen.findByText("Eid sale");
     expect(screen.queryByRole("button", { name: /New sale/ })).not.toBeInTheDocument();
@@ -107,7 +106,7 @@ describe("Sale on Stores", () => {
     const requests = await openScreen(
       sessionWith(PermissionCodes.SETTINGS.SALE_ON_STORES.VIEW, PermissionCodes.RESTRICTED_OPERATIONS.PROMOTIONS.PROMO_MANAGE),
       (request) => (request.method === "POST" && request.url.includes("/refresh-prices") ? { status: 204, body: undefined } : server([rule()])(request)),
-      <SaleOnStoresPage />,
+      <SalesPromotionsPage />,
     );
 
     await user.click(await screen.findByRole("button", { name: "Apply schedule now" }));
@@ -117,7 +116,7 @@ describe("Sale on Stores", () => {
 
   it("checks the sale before sending it and shows the messages next to the fields", async () => {
     const user = userEvent.setup();
-    const requests = await openScreen(sessionWith(...saleOnStoresPermissions), server([]), <SaleOnStoresPage />);
+    const requests = await openScreen(sessionWith(...saleOnStoresPermissions), server([]), <SalesPromotionsPage />);
 
     await user.click(await screen.findByRole("button", { name: /New sale/ }));
     await user.click(screen.getByRole("button", { name: "Create" }));
@@ -130,7 +129,7 @@ describe("Sale on Stores", () => {
 
   it("creates a sale for a chosen store with a percentage", async () => {
     const user = userEvent.setup();
-    const requests = await openScreen(sessionWith(...saleOnStoresPermissions), server([]), <SaleOnStoresPage />);
+    const requests = await openScreen(sessionWith(...saleOnStoresPermissions), server([]), <SalesPromotionsPage />);
 
     await user.click(await screen.findByRole("button", { name: /New sale/ }));
     await user.type(screen.getByLabelText(/^Name/), "Eid sale");
@@ -173,7 +172,7 @@ describe("Sale on Categories", () => {
         if (path.startsWith("/promotions/sales-on-categories/category-options")) return { body: [{ categoryId: CATEGORY_ID, categoryName: "Casual", departmentName: "Shoes" }] };
         return { body: [] };
       },
-      <SaleOnCategoriesPage />,
+      <SalesPromotionsPage />,
     );
 
     await user.click(await screen.findByRole("button", { name: /New sale/ }));
@@ -185,6 +184,27 @@ describe("Sale on Categories", () => {
 
     expect(await screen.findByText("Choose at least one category.")).toBeInTheDocument();
     expect(requests.some((request) => request.method === "POST")).toBe(false);
+  });
+});
+
+describe("New sale for a person who may add both kinds", () => {
+  it("shows the categories as soon as Selected categories is chosen", async () => {
+    const user = userEvent.setup();
+    await openScreen(
+      sessionWith(...saleOnStoresPermissions, PermissionCodes.SETTINGS.SALE_ON_CATEGORIES.VIEW, PermissionCodes.SETTINGS.SALE_ON_CATEGORIES.ADD),
+      (request) => {
+        const path = request.url.replace("/api/v1", "");
+        if (path.startsWith("/stores")) return { body: [store] };
+        if (path.startsWith("/promotions/sales-on-categories/category-options")) return { body: [{ categoryId: CATEGORY_ID, categoryName: "Casual", departmentName: "Shoes" }] };
+        return { body: [] };
+      },
+      <SalesPromotionsPage />,
+    );
+
+    await user.click(await screen.findByRole("button", { name: /New sale/ }));
+    expect(screen.queryByRole("checkbox", { name: "Shoes -- Casual" })).not.toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText(/Applies to/), "SALE_ON_CATEGORIES");
+    expect(await screen.findByRole("checkbox", { name: "Shoes -- Casual" })).toBeInTheDocument();
   });
 });
 

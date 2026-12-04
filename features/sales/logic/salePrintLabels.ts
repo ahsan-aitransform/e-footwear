@@ -25,6 +25,7 @@ export type SalePrintLabelKey =
   | "totalQuantity"
   | "grossBill"
   | "discount"
+  | "offer"
   | "netBill"
   | "paid"
   | "cashReturned"
@@ -67,6 +68,7 @@ const englishLabels: Record<SalePrintLabelKey, string> = {
   totalQuantity: "Total Qty",
   grossBill: "Gross Bill",
   discount: "Discount",
+  offer: "Offer",
   netBill: "Net Bill",
   paid: "Paid",
   cashReturned: "Cash Return",
@@ -110,6 +112,7 @@ const urduLabels: Record<SalePrintLabelKey, string> = {
   totalQuantity: "کل تعداد",
   grossBill: "کل بل",
   discount: "رعایت",
+  offer: "آفر",
   netBill: "قابل ادا بل",
   paid: "ادا شدہ",
   cashReturned: "واپس کی گئی رقم",

@@ -133,6 +133,7 @@ export type SaleInvoiceLineResponse = {
   originalInvoiceNumber: number | null;
   returnReason: string | null;
   itemConditionCode: ReturnedItemConditionCode | null;
+  promotionName?: string | null; // the offer or sale that gave the discount
 };
 
 export type SaleInvoicePaymentResponse = {

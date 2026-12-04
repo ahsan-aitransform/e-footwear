@@ -103,7 +103,7 @@ describe("printed sale document", () => {
     expect(sheet).toHaveTextContent("Demo Footwear");
     expect(sheet).toHaveTextContent("Sale Invoice");
     expect(sheet).toHaveTextContent("Gents Sandal (42)");
-    expect(sheet).toHaveTextContent("2 × 900");
+    expect(sheet).toHaveTextContent("2 × 1,000");
     expect(sheet).toHaveTextContent("Net Bill");
     expect(sheet).toHaveTextContent("1,800");
     expect(sheet).toHaveTextContent("Cash Return");
@@ -244,5 +244,23 @@ describe("the paper of a receipt", () => {
     expect(pageRule()).toBe("");
     view.rerender(page("visible"));
     expect(pageRule()).toBe("@page { margin: 0; }");
+  });
+});
+
+describe("the promotion on a printed line", () => {
+  const discounted: SaleInvoiceResponse = { ...invoice, lines: [{ ...invoice.lines[0], discountSourceCode: "RULE", promotionName: "New Opening Sale" }] };
+
+  it("is named on the thermal receipt and on A4", () => {
+    for (const formatCode of ["THERMAL", "A4"] as const) {
+      const { unmount } = renderPrint({ formatCode }, discounted);
+      expect(screen.getByTestId("sale-document-sheet")).toHaveTextContent("Offer: New Opening Sale");
+      if (formatCode === "THERMAL") expect(screen.getByTestId("sale-document-sheet")).toHaveTextContent("New Opening Sale (10%)");
+      unmount();
+    }
+  });
+
+  it("is left out when no promotion gave the discount", () => {
+    renderPrint();
+    expect(screen.getByTestId("sale-document-sheet")).not.toHaveTextContent("Offer:");
   });
 });

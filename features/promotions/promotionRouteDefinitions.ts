@@ -24,15 +24,8 @@ export const promotionRouteDefinitions: readonly ApplicationRouteDefinition[] = 
     routeKey: "saleOnStores",
     pathPattern: ApplicationRoutePatterns.saleOnStores,
     audience: "companyUser",
-    requiredPermissions: requireAnyPermission(PermissionCodes.SETTINGS.SALE_ON_STORES.VIEW),
+    requiredPermissions: requireAnyPermission(PermissionCodes.SETTINGS.SALE_ON_STORES.VIEW, PermissionCodes.SETTINGS.SALE_ON_CATEGORIES.VIEW),
     navigation: { labelMessageKey: "navigation.item.saleOnStores", iconName: "priceTag", groupCode: PermissionModuleCodes.PROMOTIONS, sortOrder: 30 },
-  },
-  {
-    routeKey: "saleOnCategories",
-    pathPattern: ApplicationRoutePatterns.saleOnCategories,
-    audience: "companyUser",
-    requiredPermissions: requireAnyPermission(PermissionCodes.SETTINGS.SALE_ON_CATEGORIES.VIEW),
-    navigation: { labelMessageKey: "navigation.item.saleOnCategories", iconName: "priceTag", groupCode: PermissionModuleCodes.PROMOTIONS, sortOrder: 40 },
   },
   {
     routeKey: "deals",

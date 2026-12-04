@@ -1,6 +1,6 @@
-import { SaleOnStoresPage } from "@/features/promotions/pages/SaleOnStoresPage";
+import { SalesPromotionsPage } from "@/features/promotions/pages/SalesPromotionsPage";
 
-// /promotions/sale-on-stores: Sale on Stores (docx 2.15).
-export default function SaleOnStoresRoutePage() {
-  return <SaleOnStoresPage />;
+// /promotions/sale-on-stores: Store and Category Sales (docx 2.15, 2.16).
+export default function SalesPromotionsRoutePage() {
+  return <SalesPromotionsPage />;
 }

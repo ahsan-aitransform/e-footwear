@@ -79,7 +79,7 @@ export function ExchangeDocumentPrint({
   const label = (key: SalePrintLabelKey) => getSalePrintLabel(languageCode, key);
   const amount = (value: number) => formatWholeRupees(value, { withSymbol: false });
   // A return is booked with negative figures; on paper they stand under "Returned items" as ordinary amounts.
-  const returnedLines = returnInvoice.lines.map((line) => ({ ...line, quantity: Math.abs(line.quantity), netAmount: Math.abs(line.netAmount) }));
+  const returnedLines = returnInvoice.lines.map((line) => ({ ...line, quantity: Math.abs(line.quantity), netAmount: Math.abs(line.netAmount), listPrice: line.unitPrice }));
   const returnAmount = Math.abs(returnInvoice.netAmount);
   const originalInvoiceNumbers = [...new Set([returnInvoice.originalInvoiceNumber, ...returnInvoice.lines.map((line) => line.originalInvoiceNumber)])]
     .filter((invoiceNumber) => invoiceNumber !== null);
@@ -246,6 +246,13 @@ function SaleDocumentSheet({
   );
 }
 
+// A sold line is printed at its original price, so the discount comes off only in the totals. A returned line keeps the price that was paid for it.
+function printedPriceOf(line: SaleInvoiceLineResponse): { unitPrice: number; amount: number } {
+  const isSold = line.quantity > 0 && line.listPrice > line.unitPrice;
+  if (!isSold) return { unitPrice: line.unitPrice, amount: line.netAmount };
+  return { unitPrice: line.listPrice, amount: line.listPrice * line.quantity };
+}
+
 // The items of a sheet: two rows each on the narrow thermal roll, a table on A4 and A5.
 function InvoiceLines({ lines, options }: { lines: readonly SaleInvoiceLineResponse[]; options: SalePrintOptions }) {
   const languageCode = options.languageCode;
@@ -260,10 +267,15 @@ function InvoiceLines({ lines, options }: { lines: readonly SaleInvoiceLineRespo
             </div>
             <div className={styles.thermalLineAmounts}>
               <span dir="ltr">
-                {formatQuantity(line.quantity)} × {formatWholeRupees(line.unitPrice, { withSymbol: false })}
+                {formatQuantity(line.quantity)} × {formatWholeRupees(printedPriceOf(line).unitPrice, { withSymbol: false })}
               </span>
-              <span dir="ltr">{formatWholeRupees(line.netAmount, { withSymbol: false })}</span>
+              <span dir="ltr">{formatWholeRupees(printedPriceOf(line).amount, { withSymbol: false })}</span>
             </div>
+            {line.promotionName && (
+              <div>
+                {label("offer")}: {line.promotionName} (<span dir="ltr">{formatQuantity(Math.round(line.discountPercent * 10) / 10)}%</span>)
+              </div>
+            )}
           </div>
         ))}
       </div>
@@ -287,13 +299,20 @@ function InvoiceLines({ lines, options }: { lines: readonly SaleInvoiceLineRespo
         {lines.map((line) => (
           <tr key={line.lineId}>
             <td>{line.productCode}</td>
-            <td>{productNameFor(line, languageCode)}</td>
+            <td>
+              {productNameFor(line, languageCode)}
+              {line.promotionName && (
+                <div>
+                  {label("offer")}: {line.promotionName}
+                </div>
+              )}
+            </td>
             <td>{line.sizeCode}</td>
             <td className={styles.numberCell}>{formatQuantity(line.quantity)}</td>
             <td className={styles.numberCell}>{formatWholeRupees(line.listPrice, { withSymbol: false })}</td>
             <td className={styles.numberCell}>{formatQuantity(line.discountPercent)}</td>
             <td className={styles.numberCell}>{formatWholeRupees(line.discountPerUnit, { withSymbol: false })}</td>
-            <td className={styles.numberCell}>{formatWholeRupees(line.netAmount, { withSymbol: false })}</td>
+            <td className={styles.numberCell}>{formatWholeRupees(printedPriceOf(line).amount, { withSymbol: false })}</td>
           </tr>
         ))}
       </tbody>
