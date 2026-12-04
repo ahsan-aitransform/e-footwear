@@ -6,6 +6,7 @@ import type { DataGridColumn } from "@/components/data/dataGridTypes";
 import { InlineNotice } from "@/components/feedback/InlineNotice";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionCard } from "@/components/layout/SectionCard";
+import { useReportSearch } from "@/components/data/useReportSearch";
 import { useApiQuery } from "@/lib/api/hooks/useApiQuery";
 import { ApiEndpoints } from "@/lib/constants/apiEndpoints";
 import { PermissionCodes } from "@/lib/contracts/permissionCodes";
@@ -21,11 +22,16 @@ import { ChartCard, RankedBars, StatTile, StatTiles, type ChartSeries } from "@/
 import { sumOf, type ChartPoint } from "@/features/reports/logic/reportFigures";
 import { VendorPicker } from "../components/VendorPicker";
 import type { PurchaseReturnReportResponse, PurchaseReturnReportRowResponse, VendorLookupItemResponse } from "../types/purchaseReturnTypes";
+import { productFilterQuery } from "@/features/catalogue/components/ProductFilterFields";
 
 const money = (amount: number) => formatWholeRupees(amount);
 const ROW_LIMIT_SHOWN = 5000;
 
 type Shown = { filters: InventoryReportFilters; vendorId: string };
+
+function totalsOf(list: readonly PurchaseReturnReportRowResponse[]) {
+  return ({ quantity: sumOf(list, (row) => row.quantity), amount: sumOf(list, (row) => row.amountAmount), documents: new Set(list.map((row) => row.documentId)).size });
+}
 
 // Purchase Return Report: every size returned to a vendor in the time chosen (one row per size of a return), newest first, with the vendor, the store, the quantity
 // and its value at cost. Narrow it to one vendor or one store.
@@ -35,13 +41,15 @@ export function PurchaseReturnReportPage() {
   const [vendor, setVendor] = useState<VendorLookupItemResponse | null>(null);
   const [shown, setShown] = useState<Shown>();
   const report = useApiQuery<PurchaseReturnReportResponse>(ApiEndpoints.purchaseReturns.report, {
-    query: shown ? { fromDate: shown.filters.fromDate, toDate: shown.filters.toDate, storeId: shown.filters.storeId || undefined, vendorId: shown.vendorId || undefined } : {},
+    query: shown ? { fromDate: shown.filters.fromDate, toDate: shown.filters.toDate, storeId: shown.filters.storeId || undefined, vendorId: shown.vendorId || undefined, ...productFilterQuery(shown.filters) } : {},
     enabled: shown !== undefined,
   });
   const rows = useMemo(() => report.data?.rows ?? [], [report.data]);
   const isStoreShown = shown?.filters.storeId === "";
 
-  const totals = useMemo(() => ({ quantity: sumOf(rows, (row) => row.quantity), amount: sumOf(rows, (row) => row.amountAmount), documents: new Set(rows.map((row) => row.documentId)).size }), [rows]);
+  const totals = useMemo(() => totalsOf(rows), [rows]);
+  const search = useReportSearch(rows);
+  const tableTotals = useMemo(() => totalsOf(search.visibleRows), [search.visibleRows]);
   const byVendor = useMemo<ChartPoint[]>(() => {
     const sums = new Map<string, ChartPoint>();
     for (const row of rows) {
@@ -61,11 +69,11 @@ export function PurchaseReturnReportPage() {
       { key: "productName", header: translateMessage("reports.column.product"), render: (row) => row.productName },
       { key: "productCode", header: translateMessage("reports.column.code"), isSecondary: true, render: (row) => <span dir="ltr">{row.productCode}</span> },
       { key: "sizeCode", header: translateMessage("inventory.column.size"), render: (row) => row.sizeCode },
-      { key: "quantity", header: translateMessage("inventory.column.quantity"), alignment: "end", render: (row) => formatQuantity(row.quantity), totalCell: formatQuantity(totals.quantity) },
+      { key: "quantity", header: translateMessage("inventory.column.quantity"), alignment: "end", render: (row) => formatQuantity(row.quantity), totalCell: formatQuantity(tableTotals.quantity) },
       { key: "unitCostAmount", header: translateMessage("purchaseReturn.column.unitCost"), alignment: "end", isSecondary: true, render: (row) => money(row.unitCostAmount) },
-      { key: "amountAmount", header: translateMessage("purchaseReturn.column.amount"), alignment: "end", render: (row) => money(row.amountAmount), totalCell: money(totals.amount) },
+      { key: "amountAmount", header: translateMessage("purchaseReturn.column.amount"), alignment: "end", render: (row) => money(row.amountAmount), totalCell: money(tableTotals.amount) },
     ],
-    [isStoreShown, totals, translateMessage],
+    [isStoreShown, tableTotals, translateMessage],
   );
 
   const series: ChartSeries = { key: "first", name: translateMessage("purchaseReturn.column.amount"), colorVariable: "--viz-1" };
@@ -114,15 +122,16 @@ export function PurchaseReturnReportPage() {
               </ChartCard>
             </>
           )}
+          {search.searchBar}
           <SectionCard isPadded={false}>
             <DataGridTable
-              rows={rows}
+              rows={search.visibleRows}
               columns={columns}
               getRowKey={(row) => `${row.documentId}-${row.productCode}-${row.sizeCode}`}
               caption={title}
               isLoading={report.status === "loading"}
               errorMessage={report.status === "error" ? (report.problem?.message ?? translateMessage("reports.common.failed")) : undefined}
-              emptyTitle={translateMessage("reports.common.empty")}
+              emptyTitle={translateMessage(search.isSearching ? "dataGrid.noRowsMatchingSearch" : "reports.common.empty")}
               showTotalsRow
               totalsRowLabel={translateMessage("reports.common.totals")}
             />

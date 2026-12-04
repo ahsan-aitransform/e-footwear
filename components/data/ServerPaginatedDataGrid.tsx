@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { Fragment, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { InlineNotice } from "@/components/feedback/InlineNotice";
 import { SearchButton } from "@/components/forms/SearchButton";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,7 @@ import type { PageRequest, SortState } from "@/lib/types/pagination";
 import { DataGridTable, type DataGridSelection } from "./DataGridTable";
 import { FilterDialog } from "./FilterDialog";
 import type { DataGridColumn } from "./dataGridTypes";
+import { SectionCard } from "@/components/layout/SectionCard";
 
 export type ServerPaginatedDataGridProps<TRow> = {
   // The list endpoint, for example ApiEndpoints.users.list. It must answer { items, pageSize, totalCount, nextCursor }.
@@ -54,7 +55,17 @@ export type ServerPaginatedDataGridProps<TRow> = {
   toolbarActions?: ReactNode;
   // Keeps the last answer on the device so the list still opens offline.
   offlineCacheName?: string;
+  // The search stands on its own above the table's card (reports); the grid then draws that card itself.
+  isSearchDetached?: boolean;
 };
+
+function DetachedTableCard({ children }: { children: ReactNode }) {
+  return (
+    <SectionCard isPadded={false}>
+      <div className="space-y-3">{children}</div>
+    </SectionCard>
+  );
+}
 
 // A list screen in one component: search box, Search button, sortable columns, server paging, totals row, selection, double-click to
 // open, loading/empty/error states, and the saved copy when offline. The server does the sorting, searching and paging (cursor paging: Previous and Next, one page at a time).
@@ -85,6 +96,7 @@ export function ServerPaginatedDataGrid<TRow>({
   buildTotalsRow,
   toolbarActions,
   offlineCacheName,
+  isSearchDetached = false,
 }: ServerPaginatedDataGridProps<TRow>) {
   const { translateMessage } = useTranslation();
   const [pageSize, setPageSize] = useState(initialPageSize);
@@ -156,10 +168,12 @@ export function ServerPaginatedDataGrid<TRow>({
   const hasSearch = appliedSearch.trim() !== "";
   const savedAtText = state.savedAtIsoTimestamp ? new Date(state.savedAtIsoTimestamp).toLocaleString() : "";
 
+  const Frame = isSearchDetached ? DetachedTableCard : Fragment;
+
   return (
     <div className="space-y-3">
       {(hasSearchButton || toolbarActions || filterFields) && (
-        <div className="flex flex-wrap items-center gap-2 px-5 pt-4 sm:px-6">
+        <div className={isSearchDetached ? "flex flex-wrap items-center gap-2 print:hidden" : "flex flex-wrap items-center gap-2 px-5 pt-4 sm:px-6"}>
           {hasSearchButton && (
             <form role="search" onSubmit={handleSearch} className="flex flex-wrap items-center gap-2">
               {isSearchEnabled && (
@@ -186,72 +200,74 @@ export function ServerPaginatedDataGrid<TRow>({
         </div>
       )}
 
-      {state.source === "cache" && (
-        <div className="px-5 sm:px-6">
-          <InlineNotice tone={ToneNames.warning}>
-            {translateMessage("dataGrid.savedDataNotice", { savedAt: savedAtText })}
-          </InlineNotice>
-        </div>
-      )}
+      <Frame>
+        {state.source === "cache" && (
+          <div className="px-5 sm:px-6">
+            <InlineNotice tone={ToneNames.warning}>
+              {translateMessage("dataGrid.savedDataNotice", { savedAt: savedAtText })}
+            </InlineNotice>
+          </div>
+        )}
 
-      <DataGridTable
-        rows={state.items}
-        columns={columnsWithTotals}
-        getRowKey={getRowKey}
-        caption={caption}
-        sort={sort}
-        onSortChange={setSort}
-        isLoading={state.status === "loading"}
-        errorMessage={state.status === "error" ? (state.problem?.message ?? translateMessage("dataGrid.loadFailed")) : undefined}
-        emptyTitle={hasSearch ? translateMessage("dataGrid.noRowsMatchingSearch") : emptyTitle}
-        emptyText={hasSearch ? undefined : emptyText}
-        onRowOpen={onRowOpen}
-        selection={selection}
-        showTotalsRow={totalsCells !== undefined}
-      />
+        <DataGridTable
+          rows={state.items}
+          columns={columnsWithTotals}
+          getRowKey={getRowKey}
+          caption={caption}
+          sort={sort}
+          onSortChange={setSort}
+          isLoading={state.status === "loading"}
+          errorMessage={state.status === "error" ? (state.problem?.message ?? translateMessage("dataGrid.loadFailed")) : undefined}
+          emptyTitle={hasSearch ? translateMessage("dataGrid.noRowsMatchingSearch") : emptyTitle}
+          emptyText={hasSearch ? undefined : emptyText}
+          onRowOpen={onRowOpen}
+          selection={selection}
+          showTotalsRow={totalsCells !== undefined}
+        />
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t px-5 py-3 text-sm text-muted-foreground sm:px-6">
-        <span>
-          {translateMessage("dataGrid.totalCount", { count: state.totalCount })}
-          {selectedRowKeys.size > 0 && ` · ${translateMessage("dataGrid.selectedCount", { count: selectedRowKeys.size })}`}
-        </span>
-        <div className="flex items-center gap-2">
-          <label className="flex items-center gap-2">
-            <span>{translateMessage("dataGrid.rowsPerPage")}</span>
-            <select
-              value={pageSize}
-              onChange={(event) => setPageSize(Number(event.target.value))}
-              className="h-8 rounded-lg border border-input bg-transparent px-2 text-sm"
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t px-5 py-3 text-sm text-muted-foreground sm:px-6">
+          <span>
+            {translateMessage("dataGrid.totalCount", { count: state.totalCount })}
+            {selectedRowKeys.size > 0 && ` · ${translateMessage("dataGrid.selectedCount", { count: selectedRowKeys.size })}`}
+          </span>
+          <div className="flex items-center gap-2">
+            <label className="flex items-center gap-2">
+              <span>{translateMessage("dataGrid.rowsPerPage")}</span>
+              <select
+                value={pageSize}
+                onChange={(event) => setPageSize(Number(event.target.value))}
+                className="h-8 rounded-lg border border-input bg-transparent px-2 text-sm"
+              >
+                {PAGE_SIZE_OPTIONS.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={pages.pageNumber <= 1}
+              onClick={pages.goToPreviousPage}
             >
-              {PAGE_SIZE_OPTIONS.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
-          </label>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={pages.pageNumber <= 1}
-            onClick={pages.goToPreviousPage}
-          >
-            {translateMessage("dataGrid.previousPage")}
-          </Button>
-          <span>{translateMessage("dataGrid.pageStatus", { page: pages.pageNumber, pageCount: Math.max(pages.pageNumber, state.pageCount) })}</span>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            // A saved copy shown offline cannot lead to a further page.
-            disabled={!state.nextCursor || state.source === "cache"}
-            onClick={() => state.nextCursor && pages.goToNextPage(state.nextCursor)}
-          >
-            {translateMessage("dataGrid.nextPage")}
-          </Button>
+              {translateMessage("dataGrid.previousPage")}
+            </Button>
+            <span>{translateMessage("dataGrid.pageStatus", { page: pages.pageNumber, pageCount: Math.max(pages.pageNumber, state.pageCount) })}</span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              // A saved copy shown offline cannot lead to a further page.
+              disabled={!state.nextCursor || state.source === "cache"}
+              onClick={() => state.nextCursor && pages.goToNextPage(state.nextCursor)}
+            >
+              {translateMessage("dataGrid.nextPage")}
+            </Button>
+          </div>
         </div>
-      </div>
+      </Frame>
     </div>
   );
 }

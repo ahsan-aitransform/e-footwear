@@ -30,13 +30,10 @@ const tabMessageKeys = {
 
 const selectFilters = [
   ["vendorId", "vendors", "reports.sales.tab.vendor"],
-  ["categoryId", "categories", "reports.sales.tab.category"],
-  ["genderId", "genders", "reports.sales.tab.gender"],
-  ["seasonId", "seasons", "reports.sales.tab.season"],
   ["salesmanId", "salesmen", "reports.sales.tab.salesman"],
 ] as const;
 
-const emptyNarrowing = { product: "", vendorId: "", categoryId: "", genderId: "", seasonId: "", salesmanId: "" };
+const emptyNarrowing = { product: "", vendorId: "", salesmanId: "" };
 
 // The Sales Report: one set of filters over every tab (summary, invoice, product, vendor, category, gender, season, salesman). The filters stay when the tab
 // changes; only the open tab loads its figures.

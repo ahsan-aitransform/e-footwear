@@ -5,6 +5,7 @@ import { DataGridTable } from "@/components/data/DataGridTable";
 import type { DataGridColumn } from "@/components/data/dataGridTypes";
 import { InlineNotice } from "@/components/feedback/InlineNotice";
 import { SectionCard } from "@/components/layout/SectionCard";
+import { useReportSearch } from "@/components/data/useReportSearch";
 import { useApiQuery } from "@/lib/api/hooks/useApiQuery";
 import { ApiEndpoints } from "@/lib/constants/apiEndpoints";
 import { ToneNames } from "@/lib/design/semanticTones";
@@ -19,6 +20,12 @@ import { SalesReportActions } from "./SalesReportActions";
 const money = (amount: number) => formatWholeRupees(amount);
 const ROW_LIMIT_SHOWN = 5000;
 
+function totalsOf(list: readonly SalesByGroupRowResponse[]) {
+  const net = sumOf(list, (row) => row.netSalesAmount);
+  const cost = sumOf(list, (row) => row.costAmount);
+  return { net, cost, profit: profitOf(net, cost), margin: marginPercentOf(net, cost), sold: sumOf(list, (row) => row.quantitySold), returned: sumOf(list, (row) => row.quantityReturned) };
+}
+
 // A grouped tab (product, vendor, category, gender, season or salesman): what each sold, what came back and what it earned, best first; for all stores each
 // store has its own row. The chart ranks the ten best over every store asked for.
 export function SalesGroupTab({ query, dimension, dimensionName }: { query: SalesReportQuery; dimension: SalesDimensionCode; dimensionName: string }) {
@@ -28,11 +35,9 @@ export function SalesGroupTab({ query, dimension, dimensionName }: { query: Sale
   const isStoreShown = !query.storeId;
   const isProduct = dimension === "PRODUCT";
 
-  const totals = useMemo(() => {
-    const net = sumOf(rows, (row) => row.netSalesAmount);
-    const cost = sumOf(rows, (row) => row.costAmount);
-    return { net, cost, profit: profitOf(net, cost), margin: marginPercentOf(net, cost), sold: sumOf(rows, (row) => row.quantitySold), returned: sumOf(rows, (row) => row.quantityReturned) };
-  }, [rows]);
+  const totals = useMemo(() => totalsOf(rows), [rows]);
+  const search = useReportSearch(rows);
+  const tableTotals = useMemo(() => totalsOf(search.visibleRows), [search.visibleRows]);
   const topPoints = useMemo<ChartPoint[]>(
     () => (report.data?.topGroups ?? []).map((group) => ({ key: group.groupKey, label: group.groupName, first: group.netSalesAmount })),
     [report.data],
@@ -43,15 +48,15 @@ export function SalesGroupTab({ query, dimension, dimensionName }: { query: Sale
       { key: "groupName", header: dimensionName, render: (row) => row.groupName },
       ...(isProduct ? [{ key: "groupCode", header: translateMessage("reports.column.code"), isSecondary: true, render: (row: SalesByGroupRowResponse) => <span dir="ltr">{row.groupCode}</span> }] : []),
       ...(isStoreShown ? [{ key: "storeName", header: translateMessage("reports.common.store"), render: (row: SalesByGroupRowResponse) => row.storeName }] : []),
-      { key: "quantitySold", header: translateMessage("reports.column.sold"), alignment: "end", render: (row) => formatQuantity(row.quantitySold), totalCell: formatQuantity(totals.sold) },
-      { key: "quantityReturned", header: translateMessage("reports.column.returned"), alignment: "end", isSecondary: true, render: (row) => formatQuantity(row.quantityReturned), totalCell: formatQuantity(totals.returned) },
-      { key: "netQuantity", header: translateMessage("reports.column.netQuantity"), alignment: "end", render: (row) => formatQuantity(row.quantitySold - row.quantityReturned), sortValue: (row) => row.quantitySold - row.quantityReturned, totalCell: formatQuantity(totals.sold - totals.returned) },
-      { key: "netSalesAmount", header: translateMessage("reports.column.netSales"), alignment: "end", render: (row) => money(row.netSalesAmount), totalCell: money(totals.net) },
-      { key: "costAmount", header: translateMessage("reports.column.cost"), alignment: "end", isSecondary: true, render: (row) => money(row.costAmount), totalCell: money(totals.cost) },
-      { key: "profit", header: translateMessage("reports.column.profit"), alignment: "end", render: (row) => money(profitOf(row.netSalesAmount, row.costAmount)), sortValue: (row) => profitOf(row.netSalesAmount, row.costAmount), totalCell: money(totals.profit) },
-      { key: "margin", header: translateMessage("reports.column.margin"), alignment: "end", isSecondary: true, render: (row) => formatMargin(marginPercentOf(row.netSalesAmount, row.costAmount)), sortValue: (row) => marginPercentOf(row.netSalesAmount, row.costAmount), totalCell: formatMargin(totals.margin) },
+      { key: "quantitySold", header: translateMessage("reports.column.sold"), alignment: "end", render: (row) => formatQuantity(row.quantitySold), totalCell: formatQuantity(tableTotals.sold) },
+      { key: "quantityReturned", header: translateMessage("reports.column.returned"), alignment: "end", isSecondary: true, render: (row) => formatQuantity(row.quantityReturned), totalCell: formatQuantity(tableTotals.returned) },
+      { key: "netQuantity", header: translateMessage("reports.column.netQuantity"), alignment: "end", render: (row) => formatQuantity(row.quantitySold - row.quantityReturned), sortValue: (row) => row.quantitySold - row.quantityReturned, totalCell: formatQuantity(tableTotals.sold - tableTotals.returned) },
+      { key: "netSalesAmount", header: translateMessage("reports.column.netSales"), alignment: "end", render: (row) => money(row.netSalesAmount), totalCell: money(tableTotals.net) },
+      { key: "costAmount", header: translateMessage("reports.column.cost"), alignment: "end", isSecondary: true, render: (row) => money(row.costAmount), totalCell: money(tableTotals.cost) },
+      { key: "profit", header: translateMessage("reports.column.profit"), alignment: "end", render: (row) => money(profitOf(row.netSalesAmount, row.costAmount)), sortValue: (row) => profitOf(row.netSalesAmount, row.costAmount), totalCell: money(tableTotals.profit) },
+      { key: "margin", header: translateMessage("reports.column.margin"), alignment: "end", isSecondary: true, render: (row) => formatMargin(marginPercentOf(row.netSalesAmount, row.costAmount)), sortValue: (row) => marginPercentOf(row.netSalesAmount, row.costAmount), totalCell: formatMargin(tableTotals.margin) },
     ],
-    [isStoreShown, isProduct, dimensionName, totals, translateMessage],
+    [isStoreShown, isProduct, dimensionName, tableTotals, translateMessage],
   );
 
   const netSeries: ChartSeries = { key: "first", name: translateMessage("reports.series.netSales"), colorVariable: "--viz-1" };
@@ -83,15 +88,16 @@ export function SalesGroupTab({ query, dimension, dimensionName }: { query: Sale
           </ChartCard>
         </>
       )}
+      {search.searchBar}
       <SectionCard isPadded={false}>
         <DataGridTable
-          rows={rows}
+          rows={search.visibleRows}
           columns={columns}
           getRowKey={(row) => `${row.groupKey}-${row.storeId}`}
           caption={dimensionName}
           isLoading={report.status === "loading"}
           errorMessage={report.status === "error" ? (report.problem?.message ?? translateMessage("reports.common.failed")) : undefined}
-          emptyTitle={translateMessage("reports.common.empty")}
+          emptyTitle={translateMessage(search.isSearching ? "dataGrid.noRowsMatchingSearch" : "reports.common.empty")}
           showTotalsRow
           totalsRowLabel={translateMessage("reports.common.totals")}
         />

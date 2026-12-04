@@ -4,9 +4,11 @@ import { EmptyState } from "@/components/feedback/EmptyState";
 import { InlineNotice } from "@/components/feedback/InlineNotice";
 import { SectionCard } from "@/components/layout/SectionCard";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { useReportSearch } from "@/components/data/useReportSearch";
 import { ToneNames } from "@/lib/design/semanticTones";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { formatWholeRupees } from "@/lib/money/wholeRupeeAmount";
+import { sumOf } from "@/features/reports/logic/reportFigures";
 import type { CommissionSummaryReportResponse } from "../types/commissionTypes";
 
 const money = (amount: number) => formatWholeRupees(amount, { withSymbol: false });
@@ -15,12 +17,27 @@ const money = (amount: number) => formatWholeRupees(amount, { withSymbol: false 
 // shown, so a report cut at the row limit still has the right totals.
 export function CommissionSummaryReportTable({ report, isStoreShown }: { report: CommissionSummaryReportResponse; isStoreShown: boolean }) {
   const { translateMessage } = useTranslation();
+  const search = useReportSearch(report.rows);
   if (report.rows.length === 0) {
     return <EmptyState title={translateMessage("commissions.report.noRows")} text={translateMessage("commissions.report.noRowsText")} />;
   }
+  // While searching, the totals are of the rows found.
+  const totals = search.isSearching
+    ? {
+        staffCount: new Set(search.visibleRows.map((row) => row.staffId)).size,
+        totalBaseAmount: sumOf(search.visibleRows, (row) => row.baseAmount),
+        totalEarnedAmount: sumOf(search.visibleRows, (row) => row.earnedAmount),
+        totalReversedAmount: sumOf(search.visibleRows, (row) => row.reversedAmount),
+        totalNetAmount: sumOf(search.visibleRows, (row) => row.netAmount),
+        totalPaidAmount: sumOf(search.visibleRows, (row) => row.paidAmount),
+        totalPendingAmount: sumOf(search.visibleRows, (row) => row.pendingAmount),
+        totalApprovedAmount: sumOf(search.visibleRows, (row) => row.approvedAmount),
+      }
+    : report;
   return (
     <div className="space-y-3">
       {report.isRowLimitReached && <InlineNotice tone={ToneNames.warning}>{translateMessage("commissions.report.truncated")}</InlineNotice>}
+      {search.searchBar}
       <SectionCard isPadded={false}>
         <Table aria-label={translateMessage("commissions.report.title")}>
           <TableHeader>
@@ -37,7 +54,7 @@ export function CommissionSummaryReportTable({ report, isStoreShown }: { report:
             </TableRow>
           </TableHeader>
           <TableBody>
-            {report.rows.map((row) => (
+            {search.visibleRows.map((row) => (
               <TableRow key={`${row.staffId}-${row.storeId}`}>
                 <TableCell dir="ltr">{row.staffCode}</TableCell>
                 <TableCell>{row.staffName}</TableCell>
@@ -54,17 +71,18 @@ export function CommissionSummaryReportTable({ report, isStoreShown }: { report:
           <TableFooter>
             <TableRow>
               <TableCell colSpan={isStoreShown ? 3 : 2}>
-                {translateMessage("commissions.report.totals")} ({translateMessage("commissions.report.staffCount", { count: report.staffCount })})
+                {translateMessage("commissions.report.totals")} ({translateMessage("commissions.report.staffCount", { count: totals.staffCount })})
               </TableCell>
-              <TableCell className="text-end" dir="ltr">{money(report.totalBaseAmount)}</TableCell>
-              <TableCell className="text-end" dir="ltr">{money(report.totalEarnedAmount)}</TableCell>
-              <TableCell className="text-end" dir="ltr">{money(report.totalReversedAmount)}</TableCell>
-              <TableCell className="text-end" dir="ltr" data-testid="commission-report-total-net">{money(report.totalNetAmount)}</TableCell>
-              <TableCell className="text-end" dir="ltr">{money(report.totalPendingAmount + report.totalApprovedAmount)}</TableCell>
-              <TableCell className="text-end" dir="ltr" data-testid="commission-report-total-paid">{money(report.totalPaidAmount)}</TableCell>
+              <TableCell className="text-end" dir="ltr">{money(totals.totalBaseAmount)}</TableCell>
+              <TableCell className="text-end" dir="ltr">{money(totals.totalEarnedAmount)}</TableCell>
+              <TableCell className="text-end" dir="ltr">{money(totals.totalReversedAmount)}</TableCell>
+              <TableCell className="text-end" dir="ltr" data-testid="commission-report-total-net">{money(totals.totalNetAmount)}</TableCell>
+              <TableCell className="text-end" dir="ltr">{money(totals.totalPendingAmount + totals.totalApprovedAmount)}</TableCell>
+              <TableCell className="text-end" dir="ltr" data-testid="commission-report-total-paid">{money(totals.totalPaidAmount)}</TableCell>
             </TableRow>
           </TableFooter>
         </Table>
+        {search.isSearching && search.visibleRows.length === 0 && <p className="px-5 pb-4 text-sm text-muted-foreground sm:px-6">{translateMessage("dataGrid.noRowsMatchingSearch")}</p>}
       </SectionCard>
     </div>
   );

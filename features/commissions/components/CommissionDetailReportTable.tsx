@@ -4,10 +4,12 @@ import { EmptyState } from "@/components/feedback/EmptyState";
 import { InlineNotice } from "@/components/feedback/InlineNotice";
 import { SectionCard } from "@/components/layout/SectionCard";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { useReportSearch } from "@/components/data/useReportSearch";
 import { ToneNames } from "@/lib/design/semanticTones";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { formatWholeRupees } from "@/lib/money/wholeRupeeAmount";
 import { describeCommission } from "../logic/commissionFormatting";
+import { sumOf } from "@/features/reports/logic/reportFigures";
 import type { CommissionDetailReportResponse } from "../types/commissionTypes";
 import { CommissionStatusBadge } from "./CommissionStatusBadge";
 
@@ -16,12 +18,18 @@ const money = (amount: number) => formatWholeRupees(amount, { withSymbol: false 
 // One row per commission entry (an invoice line and the person it was credited to), with totals over every matching entry. The detail adds up to the summary.
 export function CommissionDetailReportTable({ report, isStoreShown }: { report: CommissionDetailReportResponse; isStoreShown: boolean }) {
   const { translateMessage } = useTranslation();
+  const search = useReportSearch(report.rows, (entry) => [translateMessage(`commissions.entries.type.${entry.entryTypeCode as "EARN" | "REVERSAL"}`), translateMessage(`commissions.status.${entry.statusCode as "APPROVED" | "PAID"}`)]);
   if (report.rows.length === 0) {
     return <EmptyState title={translateMessage("commissions.report.noRows")} text={translateMessage("commissions.report.noRowsText")} />;
   }
+  // While searching, the totals are of the rows found.
+  const totals = search.isSearching
+    ? { entryCount: search.visibleRows.length, totalBaseAmount: sumOf(search.visibleRows, (entry) => entry.baseAmount), totalCommissionAmount: sumOf(search.visibleRows, (entry) => entry.commissionAmount) }
+    : report;
   return (
     <div className="space-y-3">
       {report.isRowLimitReached && <InlineNotice tone={ToneNames.warning}>{translateMessage("commissions.report.truncated")}</InlineNotice>}
+      {search.searchBar}
       <SectionCard isPadded={false}>
         <Table aria-label={translateMessage("commissions.report.title")}>
           <TableHeader>
@@ -39,7 +47,7 @@ export function CommissionDetailReportTable({ report, isStoreShown }: { report: 
             </TableRow>
           </TableHeader>
           <TableBody>
-            {report.rows.map((entry) => (
+            {search.visibleRows.map((entry) => (
               <TableRow key={entry.id}>
                 <TableCell>{entry.staffName} ({entry.staffCode})</TableCell>
                 <TableCell dir="ltr">{entry.saleDate}</TableCell>
@@ -59,14 +67,15 @@ export function CommissionDetailReportTable({ report, isStoreShown }: { report: 
           <TableFooter>
             <TableRow>
               <TableCell colSpan={isStoreShown ? 7 : 6}>
-                {translateMessage("commissions.report.totals")} ({translateMessage("commissions.report.entryCount", { count: report.entryCount })})
+                {translateMessage("commissions.report.totals")} ({translateMessage("commissions.report.entryCount", { count: totals.entryCount })})
               </TableCell>
-              <TableCell className="text-end" dir="ltr">{money(report.totalBaseAmount)}</TableCell>
-              <TableCell className="text-end" dir="ltr" data-testid="commission-detail-total-commission">{money(report.totalCommissionAmount)}</TableCell>
+              <TableCell className="text-end" dir="ltr">{money(totals.totalBaseAmount)}</TableCell>
+              <TableCell className="text-end" dir="ltr" data-testid="commission-detail-total-commission">{money(totals.totalCommissionAmount)}</TableCell>
               <TableCell />
             </TableRow>
           </TableFooter>
         </Table>
+        {search.isSearching && search.visibleRows.length === 0 && <p className="px-5 pb-4 text-sm text-muted-foreground sm:px-6">{translateMessage("dataGrid.noRowsMatchingSearch")}</p>}
       </SectionCard>
     </div>
   );

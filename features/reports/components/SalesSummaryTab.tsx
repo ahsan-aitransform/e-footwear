@@ -6,6 +6,7 @@ import type { DataGridColumn } from "@/components/data/dataGridTypes";
 import { FormField } from "@/components/forms/FormField";
 import { NativeSelect } from "@/components/forms/NativeSelect";
 import { SectionCard } from "@/components/layout/SectionCard";
+import { useReportSearch } from "@/components/data/useReportSearch";
 import { useApiQuery } from "@/lib/api/hooks/useApiQuery";
 import { ApiEndpoints } from "@/lib/constants/apiEndpoints";
 import { useTranslation } from "@/lib/i18n/useTranslation";
@@ -19,6 +20,13 @@ const groupByCodes: readonly SalesGroupByCode[] = ["DAY", "WEEK", "MONTH"];
 const groupMessageKeys = { DAY: "reports.salesSummary.group.day", WEEK: "reports.salesSummary.group.week", MONTH: "reports.salesSummary.group.month" } as const;
 const money = (amount: number) => formatWholeRupees(amount);
 
+function totalsOf(list: readonly SalesSummaryRowResponse[]) {
+  const net = sumOf(list, (row) => row.netSalesAmount);
+  const cost = sumOf(list, (row) => row.costAmount);
+  const invoices = sumOf(list, (row) => row.invoiceCount);
+  return { net, cost, invoices, profit: profitOf(net, cost), margin: marginPercentOf(net, cost), gross: sumOf(list, (row) => row.grossAmount), discount: sumOf(list, (row) => row.discountAmount), returns: sumOf(list, (row) => row.returnAmount) };
+}
+
 // The Summary tab: what the posted bills came to, by day, week or month and by store. Charts show the net sales and profit over the periods and, for all
 // stores, the net sales of each store.
 export function SalesSummaryTab({ query }: { query: SalesReportQuery }) {
@@ -28,12 +36,9 @@ export function SalesSummaryTab({ query }: { query: SalesReportQuery }) {
   const rows = useMemo(() => report.data?.rows ?? [], [report.data]);
   const isStoreShown = !query.storeId;
 
-  const totals = useMemo(() => {
-    const net = sumOf(rows, (row) => row.netSalesAmount);
-    const cost = sumOf(rows, (row) => row.costAmount);
-    const invoices = sumOf(rows, (row) => row.invoiceCount);
-    return { net, cost, invoices, profit: profitOf(net, cost), margin: marginPercentOf(net, cost), gross: sumOf(rows, (row) => row.grossAmount), discount: sumOf(rows, (row) => row.discountAmount), returns: sumOf(rows, (row) => row.returnAmount) };
-  }, [rows]);
+  const totals = useMemo(() => totalsOf(rows), [rows]);
+  const search = useReportSearch(rows);
+  const tableTotals = useMemo(() => totalsOf(search.visibleRows), [search.visibleRows]);
 
   const periodLabel = (periodStart: string) => periodLabelOf(periodStart, groupBy, languageCode, (date) => translateMessage("reports.salesSummary.weekOf", { date }));
   const overTime = useMemo(() => salesPerPeriod(rows, periodLabel), [rows, groupBy, languageCode]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -43,17 +48,17 @@ export function SalesSummaryTab({ query }: { query: SalesReportQuery }) {
     () => [
       { key: "periodStart", header: translateMessage("reports.column.period"), render: (row) => <span dir="ltr">{periodLabel(row.periodStart)}</span>, sortValue: (row) => row.periodStart },
       ...(isStoreShown ? [{ key: "storeName", header: translateMessage("reports.common.store"), render: (row: SalesSummaryRowResponse) => row.storeName }] : []),
-      { key: "invoiceCount", header: translateMessage("reports.column.invoices"), alignment: "end", render: (row) => row.invoiceCount, totalCell: totals.invoices },
-      { key: "grossAmount", header: translateMessage("reports.column.gross"), alignment: "end", render: (row) => money(row.grossAmount), totalCell: money(totals.gross) },
-      { key: "discountAmount", header: translateMessage("reports.column.discount"), alignment: "end", isSecondary: true, render: (row) => money(row.discountAmount), totalCell: money(totals.discount) },
-      { key: "returnAmount", header: translateMessage("reports.column.returns"), alignment: "end", isSecondary: true, render: (row) => money(row.returnAmount), totalCell: money(totals.returns) },
-      { key: "netSalesAmount", header: translateMessage("reports.column.netSales"), alignment: "end", render: (row) => money(row.netSalesAmount), totalCell: money(totals.net) },
-      { key: "costAmount", header: translateMessage("reports.column.cost"), alignment: "end", isSecondary: true, render: (row) => money(row.costAmount), totalCell: money(totals.cost) },
-      { key: "profit", header: translateMessage("reports.column.profit"), alignment: "end", render: (row) => money(profitOf(row.netSalesAmount, row.costAmount)), sortValue: (row) => profitOf(row.netSalesAmount, row.costAmount), totalCell: money(totals.profit) },
-      { key: "margin", header: translateMessage("reports.column.margin"), alignment: "end", isSecondary: true, render: (row) => formatMargin(marginPercentOf(row.netSalesAmount, row.costAmount)), sortValue: (row) => marginPercentOf(row.netSalesAmount, row.costAmount), totalCell: formatMargin(totals.margin) },
+      { key: "invoiceCount", header: translateMessage("reports.column.invoices"), alignment: "end", render: (row) => row.invoiceCount, totalCell: tableTotals.invoices },
+      { key: "grossAmount", header: translateMessage("reports.column.gross"), alignment: "end", render: (row) => money(row.grossAmount), totalCell: money(tableTotals.gross) },
+      { key: "discountAmount", header: translateMessage("reports.column.discount"), alignment: "end", isSecondary: true, render: (row) => money(row.discountAmount), totalCell: money(tableTotals.discount) },
+      { key: "returnAmount", header: translateMessage("reports.column.returns"), alignment: "end", isSecondary: true, render: (row) => money(row.returnAmount), totalCell: money(tableTotals.returns) },
+      { key: "netSalesAmount", header: translateMessage("reports.column.netSales"), alignment: "end", render: (row) => money(row.netSalesAmount), totalCell: money(tableTotals.net) },
+      { key: "costAmount", header: translateMessage("reports.column.cost"), alignment: "end", isSecondary: true, render: (row) => money(row.costAmount), totalCell: money(tableTotals.cost) },
+      { key: "profit", header: translateMessage("reports.column.profit"), alignment: "end", render: (row) => money(profitOf(row.netSalesAmount, row.costAmount)), sortValue: (row) => profitOf(row.netSalesAmount, row.costAmount), totalCell: money(tableTotals.profit) },
+      { key: "margin", header: translateMessage("reports.column.margin"), alignment: "end", isSecondary: true, render: (row) => formatMargin(marginPercentOf(row.netSalesAmount, row.costAmount)), sortValue: (row) => marginPercentOf(row.netSalesAmount, row.costAmount), totalCell: formatMargin(tableTotals.margin) },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [isStoreShown, totals, translateMessage, groupBy, languageCode],
+    [isStoreShown, tableTotals, translateMessage, groupBy, languageCode],
   );
 
   const netSeries: ChartSeries = { key: "first", name: translateMessage("reports.series.netSales"), colorVariable: "--viz-1" };
@@ -104,15 +109,16 @@ export function SalesSummaryTab({ query }: { query: SalesReportQuery }) {
           )}
         </>
       )}
+      {search.searchBar}
       <SectionCard isPadded={false}>
         <DataGridTable
-          rows={rows}
+          rows={search.visibleRows}
           columns={columns}
           getRowKey={(row) => `${row.periodStart}-${row.storeId}`}
           caption={title}
           isLoading={report.status === "loading"}
           errorMessage={report.status === "error" ? (report.problem?.message ?? translateMessage("reports.common.failed")) : undefined}
-          emptyTitle={translateMessage("reports.common.empty")}
+          emptyTitle={translateMessage(search.isSearching ? "dataGrid.noRowsMatchingSearch" : "reports.common.empty")}
           showTotalsRow
           totalsRowLabel={translateMessage("reports.common.totals")}
         />

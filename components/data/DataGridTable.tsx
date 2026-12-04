@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, ChevronRight } from "lucide-react";
 import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorToast } from "@/components/feedback/ErrorToast";
@@ -10,7 +10,7 @@ import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, Table
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import type { SortState } from "@/lib/types/pagination";
 import { cn } from "@/lib/utils";
-import type { DataGridColumn, DataGridColumnAlignment } from "./dataGridTypes";
+import { columnGroupsOf, columnsWithCollapsedGroups, type DataGridColumn, type DataGridColumnAlignment } from "./dataGridTypes";
 
 const alignmentClassNames: Record<DataGridColumnAlignment, string> = {
   start: "text-start",
@@ -90,6 +90,16 @@ export function DataGridTable<TRow>({
   const bodyReference = useRef<HTMLTableSectionElement>(null);
   const [activeRowIndex, setActiveRowIndex] = useState(0);
   const [clientSort, setClientSort] = useState<SortState | undefined>(undefined);
+  const [collapsedGroups, setCollapsedGroups] = useState<ReadonlySet<string>>(new Set());
+  const visibleColumns = columnsWithCollapsedGroups(columns, collapsedGroups);
+
+  function toggleGroup(group: string) {
+    setCollapsedGroups((current) => {
+      const next = new Set(current);
+      if (!next.delete(group)) next.add(group);
+      return next;
+    });
+  }
 
   const isClientSorted = onSortChange === undefined && !isClientSortDisabled;
   const activeSort = isClientSorted ? clientSort : sort;
@@ -220,6 +230,21 @@ export function DataGridTable<TRow>({
   return (
     <Table aria-label={caption}>
       <TableHeader>
+        {visibleColumns.some((column) => column.group) && (
+          <TableRow>
+            {selection && <TableHead />}
+            {columnGroupsOf(visibleColumns).map((group, index) => (
+              <TableHead key={`${group.header}-${index}`} scope="colgroup" colSpan={group.span} className="border-x text-center font-semibold">
+                {group.header && (
+                  <button type="button" aria-expanded={!collapsedGroups.has(group.header)} onClick={() => toggleGroup(group.header)} className="inline-flex items-center gap-1 hover:text-foreground">
+                    {collapsedGroups.has(group.header) ? <ChevronRight className="size-4 rtl:rotate-180" aria-hidden="true" /> : <ChevronDown className="size-4" aria-hidden="true" />}
+                    {group.header}
+                  </button>
+                )}
+              </TableHead>
+            ))}
+          </TableRow>
+        )}
         <TableRow>
           {selection && (
             <TableHead className="w-10">
@@ -230,7 +255,7 @@ export function DataGridTable<TRow>({
               />
             </TableHead>
           )}
-          {columns.map((column) => (
+          {visibleColumns.map((column) => (
             <TableHead
               key={column.key}
               scope="col"
@@ -263,7 +288,7 @@ export function DataGridTable<TRow>({
               key={rowKey}
               data-row-index={index}
               data-state={isSelected ? "selected" : undefined}
-              tabIndex={index === activeRowIndex ? 0 : -1}
+              tabIndex={index === Math.min(activeRowIndex, rows.length - 1) ? 0 : -1}
               onFocus={() => setActiveRowIndex(index)}
               onKeyDown={(event) => handleRowKeyDown(event, row, index)}
               onDoubleClick={onRowOpen ? () => onRowOpen(row) : undefined}
@@ -278,7 +303,7 @@ export function DataGridTable<TRow>({
                   />
                 </TableCell>
               )}
-              {columns.map((column) => (
+              {visibleColumns.map((column) => (
                 <TableCell
                   key={column.key}
                   className={cn(alignmentClassNames[column.alignment ?? "start"], column.isSecondary && "hidden md:table-cell")}
@@ -294,7 +319,7 @@ export function DataGridTable<TRow>({
         <TableFooter>
           <TableRow>
             {selection && <TableCell />}
-            {columns.map((column, columnIndex) => (
+            {visibleColumns.map((column, columnIndex) => (
               <TableCell
                 key={column.key}
                 className={cn("font-semibold", alignmentClassNames[column.alignment ?? "start"], column.isSecondary && "hidden md:table-cell")}

@@ -16,6 +16,7 @@ import { CommissionDetailReportTable } from "../components/CommissionDetailRepor
 import { CommissionReportFilters, CommissionReportForms, type SubmittedCommissionReportFilters } from "../components/CommissionReportFilters";
 import { CommissionSummaryReportTable } from "../components/CommissionSummaryReportTable";
 import type { CommissionDetailReportResponse, CommissionSummaryReportResponse } from "../types/commissionTypes";
+import { productFilterQuery } from "@/features/catalogue/components/ProductFilterFields";
 
 // Commission Report (docx 8.14): the commission of a store and period, for everybody or one salesman, as a summary (one row per person) or in detail (one row per
 // entry). Its totals equal the commission the salary sheet takes for the same period. Only one of the two answers is requested, depending on the chosen form.
@@ -24,7 +25,7 @@ export function CommissionReportPage() {
   const [submitted, setSubmitted] = useState<SubmittedCommissionReportFilters | null>(null);
   const isDetail = submitted?.form === CommissionReportForms.detail;
   const query = submitted
-    ? { storeId: submitted.storeId, staffId: submitted.staffId, fromDate: submitted.fromDate, fromTime: submitted.fromTime, toDate: submitted.toDate, toTime: submitted.toTime }
+    ? { storeId: submitted.storeId, staffId: submitted.staffId, fromDate: submitted.fromDate, fromTime: submitted.fromTime, toDate: submitted.toDate, toTime: submitted.toTime, ...productFilterQuery(submitted) }
     : {};
 
   const summary = useApiQuery<CommissionSummaryReportResponse>(ApiEndpoints.commissions.commissionReportSummary, { query, enabled: submitted !== null && !isDetail });

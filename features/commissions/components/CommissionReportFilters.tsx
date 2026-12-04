@@ -11,6 +11,7 @@ import { endOfTodayAsDateTime, splitDateTime, startOfCurrentMonthAsDateTime } fr
 import { StoreFilterSelect } from "@/features/payroll/components/StoreFilterSelect";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { CommissionStaffFilterSelect } from "./CommissionStaffFilterSelect";
+import { ProductFilterFields, productFilterQuery, type ProductFilters } from "@/features/catalogue/components/ProductFilterFields";
 
 export const CommissionReportForms = { summary: "summary", detail: "detail" } as const;
 export type CommissionReportForm = (typeof CommissionReportForms)[keyof typeof CommissionReportForms];
@@ -23,7 +24,7 @@ export type SubmittedCommissionReportFilters = {
   toDate: string;
   toTime: string;
   form: CommissionReportForm;
-};
+} & ProductFilters;
 
 // The filters of the Commission Report (docx 8.14: store, then its salesmen, from, to, and Summary or Detail). From and To are the date and time the entries
 // were saved. The report is asked for only when the person presses Show report, so a half-typed date never sends a request.
@@ -34,6 +35,7 @@ export function CommissionReportFilters({ onSubmit }: { onSubmit: (filters: Subm
   const [from, setFrom] = useState(startOfCurrentMonthAsDateTime);
   const [to, setTo] = useState(endOfTodayAsDateTime);
   const [form, setForm] = useState<CommissionReportForm>(CommissionReportForms.summary);
+  const [productFilters, setProductFilters] = useState<ProductFilters>({});
   const [message, setMessage] = useErrorMessage();
 
   const formOptions: OptionSelectOption[] = [
@@ -59,7 +61,7 @@ export function CommissionReportFilters({ onSubmit }: { onSubmit: (filters: Subm
     setMessage(undefined);
     const first = splitDateTime(from);
     const last = splitDateTime(to);
-    onSubmit({ storeId, staffId, fromDate: first.date, fromTime: first.time, toDate: last.date, toTime: last.time, form });
+    onSubmit({ storeId, staffId, fromDate: first.date, fromTime: first.time, toDate: last.date, toTime: last.time, form, ...productFilterQuery(productFilters) });
   }
 
   return (
@@ -73,6 +75,9 @@ export function CommissionReportFilters({ onSubmit }: { onSubmit: (filters: Subm
           <FormField label={translateMessage("commissions.report.form")} name="commission-report-form">
             {(controlProps) => <OptionSelect {...controlProps} options={formOptions} value={form} onValueChange={(next) => setForm(next === CommissionReportForms.detail ? CommissionReportForms.detail : CommissionReportForms.summary)} />}
           </FormField>
+        </div>
+        <div className="mt-4">
+          <ProductFilterFields values={productFilters} onChange={setProductFilters} />
         </div>
       </FilterToolbar>
       <FormResultNotice errorMessage={message} />

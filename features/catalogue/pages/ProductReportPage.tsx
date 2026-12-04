@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import { ServerPaginatedDataGrid } from "@/components/data/ServerPaginatedDataGrid";
 import type { DataGridColumn } from "@/components/data/dataGridTypes";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { SectionCard } from "@/components/layout/SectionCard";
 import { PrintButton, PrintedReportHeading } from "@/features/accounting/components/PrintControls";
 import { ApiEndpoints } from "@/lib/constants/apiEndpoints";
 import { PermissionCodes } from "@/lib/contracts/permissionCodes";
@@ -18,8 +17,8 @@ import { fetchAllPagesOfList } from "../hooks/fetchAllPagesOfList";
 import { useCatalogueLookups } from "../hooks/useCatalogueLookups";
 import type { ProductListFilterValues, ProductReportRowResponse } from "../types/catalogueTypes";
 
-// Product Report (docx 4.15): one line per product and store with its prices, brand, season, colour and stock, filtered by brand,
-// season, colour and price band. A product whose sizes have different prices shows the highest purchase and sale price (recorded in the status file).
+// Product Report (docx 4.15): one line per product and store with its prices, brand, season, colour and stock, filtered by category,
+// brand, season, gender, colour and price band. A product whose sizes have different prices shows the highest purchase and sale price (recorded in the status file).
 export function ProductReportPage() {
   const { translateMessage } = useTranslation();
   const { hasPermission } = usePermissions();
@@ -27,7 +26,7 @@ export function ProductReportPage() {
   const [filter, setFilter] = useState<ProductListFilterValues>({});
   const mayPrint = hasPermission(PermissionCodes.PRODUCTS.PRODUCT_REPORT.PRINT);
   const mayExport = hasPermission(PermissionCodes.PRODUCTS.PRODUCT_REPORT.EXPORT);
-  const reportFilters = { brandId: filter.brandId, seasonId: filter.seasonId, colorId: filter.colorId, priceBandId: filter.priceBandId };
+  const reportFilters = { categoryId: filter.categoryId, genderId: filter.genderId, brandId: filter.brandId, seasonId: filter.seasonId, colorId: filter.colorId, priceBandId: filter.priceBandId };
   const [searchedFilters, setSearchedFilters] = useState(reportFilters);
 
   const columns = useMemo<DataGridColumn<ProductReportRowResponse>[]>(
@@ -69,11 +68,10 @@ export function ProductReportPage() {
         }
       />
       <PrintedReportHeading title={translateMessage("navigation.item.productReport")} />
-      <SectionCard isPadded={false}>
         <ServerPaginatedDataGrid<ProductReportRowResponse>
           filterFields={
             <div className="space-y-4">
-              <CatalogueFilterFields isInDialog fields={["brandId", "seasonId", "colorId", "priceBandId"]} values={filter} onChange={setFilter} lookups={lookups} />
+              <CatalogueFilterFields isInDialog fields={["categoryId", "brandId", "seasonId", "genderId", "colorId", "priceBandId"]} values={filter} onChange={setFilter} lookups={lookups} />
             </div>
           }
           path={ApiEndpoints.products.report}
@@ -86,8 +84,8 @@ export function ProductReportPage() {
           onSearch={() => setSearchedFilters(reportFilters)}
           searchPlaceholder={translateMessage("catalogue.search.placeholder")}
           offlineCacheName="catalogueProductReport"
+          isSearchDetached
         />
-      </SectionCard>
     </div>
   );
 }

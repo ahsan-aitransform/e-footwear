@@ -7,6 +7,7 @@ import { InlineNotice } from "@/components/feedback/InlineNotice";
 import { TextInputField } from "@/components/forms/TextInputField";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionCard } from "@/components/layout/SectionCard";
+import { useReportSearch } from "@/components/data/useReportSearch";
 import { useApiQuery } from "@/lib/api/hooks/useApiQuery";
 import { ApiEndpoints } from "@/lib/constants/apiEndpoints";
 import { PermissionCodes } from "@/lib/contracts/permissionCodes";
@@ -41,6 +42,10 @@ function formatDay(day: string, languageCode: string): string {
   return new Intl.DateTimeFormat(languageCode, { day: "numeric", month: "short", year: "numeric" }).format(new Date(year, month - 1, date));
 }
 
+function totalsOf(list: readonly DeadStockRowResponse[]) {
+  return ({ pieces: sumOf(list, (row) => row.piecesInStock), sold: sumOf(list, (row) => row.piecesSold), cost: sumOf(list, (row) => row.costValueAmount) });
+}
+
 // Dead Stock: the products still in stock that sold fewer pieces than the minimum in the time chosen (1 = did not sell at all), with the day each last sold
 // and the money tied up in them at cost. Products that never sold come first, then the ones that sold longest ago.
 export function DeadStockPage() {
@@ -56,7 +61,9 @@ export function DeadStockPage() {
   const rows = useMemo(() => report.data?.rows ?? [], [report.data]);
   const isStoreShown = shown?.filters.storeId === "";
 
-  const totals = useMemo(() => ({ pieces: sumOf(rows, (row) => row.piecesInStock), sold: sumOf(rows, (row) => row.piecesSold), cost: sumOf(rows, (row) => row.costValueAmount) }), [rows]);
+  const totals = useMemo(() => totalsOf(rows), [rows]);
+  const search = useReportSearch(rows);
+  const tableTotals = useMemo(() => totalsOf(search.visibleRows), [search.visibleRows]);
   const topPoints = useMemo<ChartPoint[]>(
     () =>
       [...rows]
@@ -72,18 +79,18 @@ export function DeadStockPage() {
       { key: "productName", header: translateMessage("reports.column.product"), render: (row) => row.productName },
       { key: "productCode", header: translateMessage("reports.column.code"), isSecondary: true, render: (row) => <span dir="ltr">{row.productCode}</span> },
       ...(isStoreShown ? [{ key: "storeName", header: translateMessage("reports.common.store"), render: (row: DeadStockRowResponse) => row.storeName }] : []),
-      { key: "piecesInStock", header: translateMessage("reports.column.inStock"), alignment: "end", render: (row) => formatQuantity(row.piecesInStock), totalCell: formatQuantity(totals.pieces) },
-      { key: "piecesSold", header: translateMessage("reports.column.sold"), alignment: "end", render: (row) => formatQuantity(row.piecesSold), totalCell: formatQuantity(totals.sold) },
+      { key: "piecesInStock", header: translateMessage("reports.column.inStock"), alignment: "end", render: (row) => formatQuantity(row.piecesInStock), totalCell: formatQuantity(tableTotals.pieces) },
+      { key: "piecesSold", header: translateMessage("reports.column.sold"), alignment: "end", render: (row) => formatQuantity(row.piecesSold), totalCell: formatQuantity(tableTotals.sold) },
       {
         key: "lastSoldOn",
         header: translateMessage("reports.column.lastSold"),
         render: (row) => lastSoldText(row),
         sortValue: (row) => row.lastSoldOn ?? "",
       },
-      { key: "costValueAmount", header: translateMessage("reports.column.costValue"), alignment: "end", render: (row) => money(row.costValueAmount), totalCell: money(totals.cost) },
+      { key: "costValueAmount", header: translateMessage("reports.column.costValue"), alignment: "end", render: (row) => money(row.costValueAmount), totalCell: money(tableTotals.cost) },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [isStoreShown, totals, translateMessage, languageCode],
+    [isStoreShown, tableTotals, translateMessage, languageCode],
   );
 
   const costSeries: ChartSeries = { key: "first", name: translateMessage("reports.column.costValue"), colorVariable: "--viz-1" };
@@ -140,15 +147,16 @@ export function DeadStockPage() {
               </ChartCard>
             </>
           )}
+          {search.searchBar}
           <SectionCard isPadded={false}>
             <DataGridTable
-              rows={rows}
+              rows={search.visibleRows}
               columns={columns}
               getRowKey={(row) => `${row.productId}-${row.storeId}`}
               caption={title}
               isLoading={report.status === "loading"}
               errorMessage={report.status === "error" ? (report.problem?.message ?? translateMessage("reports.common.failed")) : undefined}
-              emptyTitle={translateMessage("reports.common.empty")}
+              emptyTitle={translateMessage(search.isSearching ? "dataGrid.noRowsMatchingSearch" : "reports.common.empty")}
               showTotalsRow
               totalsRowLabel={translateMessage("reports.common.totals")}
             />

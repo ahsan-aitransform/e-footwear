@@ -5,6 +5,7 @@ import { DataGridTable } from "@/components/data/DataGridTable";
 import type { DataGridColumn } from "@/components/data/dataGridTypes";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionCard } from "@/components/layout/SectionCard";
+import { useReportSearch } from "@/components/data/useReportSearch";
 import { useApiQuery } from "@/lib/api/hooks/useApiQuery";
 import { ApiEndpoints } from "@/lib/constants/apiEndpoints";
 import { PermissionCodes } from "@/lib/contracts/permissionCodes";
@@ -15,9 +16,11 @@ import { usePermissions } from "@/lib/permissions/usePermissions";
 import { PrintButton, PrintedReportHeading } from "@/features/accounting/components/PrintControls";
 import { ExportCsvButton } from "@/features/catalogue/components/ExportCsvButton";
 import { AdjustmentCharts } from "@/features/reports/components/ReportChartSections";
+import { sumOf } from "@/features/reports/logic/reportFigures";
 import { InventoryReportFilterBar, type InventoryReportFilters } from "../components/InventoryReportFilterBar";
 import { kindMessageKey } from "../logic/inventoryStatusPresentation";
 import type { StockAdjustmentReportResponse } from "../types/inventoryTypes";
+import { productFilterQuery } from "@/features/catalogue/components/ProductFilterFields";
 
 type Row = StockAdjustmentReportResponse["rows"][number];
 
@@ -28,10 +31,12 @@ export function StockAdjustmentReportPage() {
   const { hasPermission } = usePermissions();
   const [filters, setFilters] = useState<InventoryReportFilters>();
   const report = useApiQuery<StockAdjustmentReportResponse>(ApiEndpoints.inventory.reports.stockAdjustments, {
-    query: { storeId: filters?.storeId || undefined, fromDate: filters?.fromDate, fromTime: filters?.fromTime, toDate: filters?.toDate, toTime: filters?.toTime },
+    query: { storeId: filters?.storeId || undefined, fromDate: filters?.fromDate, fromTime: filters?.fromTime, toDate: filters?.toDate, toTime: filters?.toTime, ...productFilterQuery(filters ?? {}) },
     enabled: filters !== undefined,
   });
   const data = report.data;
+  const rows = useMemo(() => data?.rows ?? [], [data]);
+  const search = useReportSearch(rows, (row) => [translateMessage(kindMessageKey(row.kindCode))]);
 
   const columns = useMemo<DataGridColumn<Row>[]>(
     () => [
@@ -43,11 +48,11 @@ export function StockAdjustmentReportPage() {
       { key: "barcode", header: translateMessage("inventory.column.barcode"), render: (row) => <span dir="ltr">{row.barcode}</span> },
       { key: "product", header: translateMessage("inventory.column.product"), render: (row) => row.productName },
       { key: "size", header: translateMessage("inventory.column.size"), render: (row) => row.sizeCode },
-      { key: "added", header: translateMessage("inventory.column.added"), alignment: "end", render: (row) => (row.addedQuantity > 0 ? formatQuantity(row.addedQuantity) : ""), totalCell: data ? formatQuantity(data.totalAddedQuantity) : "" },
-      { key: "removed", header: translateMessage("inventory.column.removed"), alignment: "end", render: (row) => (row.removedQuantity > 0 ? formatQuantity(row.removedQuantity) : ""), totalCell: data ? formatQuantity(data.totalRemovedQuantity) : "" },
-      { key: "value", header: translateMessage("inventory.column.total"), alignment: "end", render: (row) => formatWholeRupees(row.valueAmount), totalCell: data ? formatWholeRupees(data.netValueAmount) : "" },
+      { key: "added", header: translateMessage("inventory.column.added"), alignment: "end", render: (row) => (row.addedQuantity > 0 ? formatQuantity(row.addedQuantity) : ""), totalCell: data ? formatQuantity(search.isSearching ? sumOf(search.visibleRows, (row) => row.addedQuantity) : data.totalAddedQuantity) : "" },
+      { key: "removed", header: translateMessage("inventory.column.removed"), alignment: "end", render: (row) => (row.removedQuantity > 0 ? formatQuantity(row.removedQuantity) : ""), totalCell: data ? formatQuantity(search.isSearching ? sumOf(search.visibleRows, (row) => row.removedQuantity) : data.totalRemovedQuantity) : "" },
+      { key: "value", header: translateMessage("inventory.column.total"), alignment: "end", render: (row) => formatWholeRupees(row.valueAmount), totalCell: data ? formatWholeRupees(search.isSearching ? sumOf(search.visibleRows, (row) => row.valueAmount) : data.netValueAmount) : "" },
     ],
-    [data, translateMessage],
+    [data, search.isSearching, search.visibleRows, translateMessage],
   );
 
   return (
@@ -74,20 +79,23 @@ export function StockAdjustmentReportPage() {
       />
       {data && <AdjustmentCharts rows={data.rows} />}
       {filters && (
-        <SectionCard isPadded={false}>
-          <PrintedReportHeading title={translateMessage("inventory.report.adjustment.title")} />
-          <DataGridTable
-            rows={data?.rows ?? []}
-            columns={columns}
-            getRowKey={(row) => `${row.documentNumber}-${row.barcode}-${row.storeName}`}
-            caption={translateMessage("inventory.report.adjustment.title")}
-            isLoading={report.status === "loading"}
-            errorMessage={report.status === "error" ? (report.problem?.message ?? translateMessage("inventory.report.failed")) : undefined}
-            emptyTitle={translateMessage("inventory.report.empty")}
-            showTotalsRow
-            totalsRowLabel={translateMessage("inventory.column.totals")}
-          />
-        </SectionCard>
+        <>
+          {search.searchBar}
+          <SectionCard isPadded={false}>
+            <PrintedReportHeading title={translateMessage("inventory.report.adjustment.title")} />
+            <DataGridTable
+              rows={search.visibleRows}
+              columns={columns}
+              getRowKey={(row) => `${row.documentNumber}-${row.barcode}-${row.storeName}`}
+              caption={translateMessage("inventory.report.adjustment.title")}
+              isLoading={report.status === "loading"}
+              errorMessage={report.status === "error" ? (report.problem?.message ?? translateMessage("inventory.report.failed")) : undefined}
+              emptyTitle={translateMessage(search.isSearching ? "dataGrid.noRowsMatchingSearch" : "inventory.report.empty")}
+              showTotalsRow
+              totalsRowLabel={translateMessage("inventory.column.totals")}
+            />
+          </SectionCard>
+        </>
       )}
     </div>
   );

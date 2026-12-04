@@ -28,6 +28,7 @@ export type SalesReportQuery = {
   toTime: string;
   product?: string;
   vendorId?: string;
+  brandId?: string;
   categoryId?: string;
   genderId?: string;
   seasonId?: string;

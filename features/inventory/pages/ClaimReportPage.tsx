@@ -6,6 +6,7 @@ import { FormField } from "@/components/forms/FormField";
 import { NativeSelect } from "@/components/forms/NativeSelect";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionCard } from "@/components/layout/SectionCard";
+import { useReportSearch } from "@/components/data/useReportSearch";
 import { useApiQuery } from "@/lib/api/hooks/useApiQuery";
 import { ApiEndpoints } from "@/lib/constants/apiEndpoints";
 import { PermissionCodes } from "@/lib/contracts/permissionCodes";
@@ -16,9 +17,12 @@ import { usePermissions } from "@/lib/permissions/usePermissions";
 import { PrintButton, PrintedReportHeading } from "@/features/accounting/components/PrintControls";
 import { ExportCsvButton } from "@/features/catalogue/components/ExportCsvButton";
 import { ClaimCharts } from "@/features/reports/components/ReportChartSections";
+import { sumOf } from "@/features/reports/logic/reportFigures";
 import { InventoryReportFilterBar, type InventoryReportFilters } from "../components/InventoryReportFilterBar";
 import { buildProductClaimColumns } from "../logic/productClaimColumns";
+import { claimReasonMessageKey, presentStatusCode } from "../logic/inventoryStatusPresentation";
 import { ProductClaimStatusCodes, type ProductClaimReportResponse } from "../types/inventoryTypes";
+import { productFilterQuery } from "@/features/catalogue/components/ProductFilterFields";
 
 // Claim Report (docx 8.31): the product claims of a store and period with their status; the total is the quantity and the value at the purchase price of all the claims
 // listed (requested, approved and rejected claims are listed together unless a status is chosen).
@@ -28,15 +32,17 @@ export function ClaimReportPage() {
   const [statusCode, setStatusCode] = useState("");
   const [submitted, setSubmitted] = useState<{ filters: InventoryReportFilters; statusCode: string }>();
   const report = useApiQuery<ProductClaimReportResponse>(ApiEndpoints.inventory.productClaims.report, {
-    query: submitted ? { storeId: submitted.filters.storeId || undefined, fromDate: submitted.filters.fromDate, fromTime: submitted.filters.fromTime, toDate: submitted.filters.toDate, toTime: submitted.filters.toTime, statusCode: submitted.statusCode || undefined } : {},
+    query: submitted ? { storeId: submitted.filters.storeId || undefined, fromDate: submitted.filters.fromDate, fromTime: submitted.filters.fromTime, toDate: submitted.filters.toDate, toTime: submitted.filters.toTime, statusCode: submitted.statusCode || undefined, ...productFilterQuery(submitted.filters) } : {},
     enabled: submitted !== undefined,
   });
   const data = report.data;
+  const rows = useMemo(() => data?.rows ?? [], [data]);
+  const search = useReportSearch(rows, (claim) => [translateMessage(presentStatusCode(claim.statusCode).messageKey), translateMessage(claimReasonMessageKey(claim.reasonCode))]);
   const columns = useMemo(() => {
     const base = buildProductClaimColumns(translateMessage, { showStatus: true });
     base.splice(base.findIndex((column) => column.key === "date") + 1, 0, { key: "savedAt", header: translateMessage("inventory.column.savedAt"), render: (claim) => <span dir="ltr">{claim.savedAt}</span> });
-    return base.map((column) => (column.key === "quantity" ? { ...column, totalCell: data ? formatQuantity(data.totalQuantity) : "" } : column.key === "purchase" ? { ...column, totalCell: data ? formatWholeRupees(data.totalValueAmount) : "" } : column));
-  }, [data, translateMessage]);
+    return base.map((column) => (column.key === "quantity" ? { ...column, totalCell: data ? formatQuantity(search.isSearching ? sumOf(search.visibleRows, (row) => row.quantity) : data.totalQuantity) : "" } : column.key === "purchase" ? { ...column, totalCell: data ? formatWholeRupees(search.isSearching ? sumOf(search.visibleRows, (row) => row.quantity * row.purchasePriceAmount) : data.totalValueAmount) : "" } : column));
+  }, [data, search.isSearching, search.visibleRows, translateMessage]);
 
   return (
     <div className="space-y-6">
@@ -74,20 +80,23 @@ export function ClaimReportPage() {
       />
       {data && <ClaimCharts rows={data.rows} />}
       {submitted && (
-        <SectionCard isPadded={false}>
-          <PrintedReportHeading title={translateMessage("inventory.report.claim.title")} />
-          <DataGridTable
-            rows={data?.rows ?? []}
-            columns={columns}
-            getRowKey={(claim) => claim.id}
-            caption={translateMessage("inventory.report.claim.title")}
-            isLoading={report.status === "loading"}
-            errorMessage={report.status === "error" ? (report.problem?.message ?? translateMessage("inventory.report.failed")) : undefined}
-            emptyTitle={translateMessage("inventory.report.empty")}
-            showTotalsRow
-            totalsRowLabel={translateMessage("inventory.column.totals")}
-          />
-        </SectionCard>
+        <>
+          {search.searchBar}
+          <SectionCard isPadded={false}>
+            <PrintedReportHeading title={translateMessage("inventory.report.claim.title")} />
+            <DataGridTable
+              rows={search.visibleRows}
+              columns={columns}
+              getRowKey={(claim) => claim.id}
+              caption={translateMessage("inventory.report.claim.title")}
+              isLoading={report.status === "loading"}
+              errorMessage={report.status === "error" ? (report.problem?.message ?? translateMessage("inventory.report.failed")) : undefined}
+              emptyTitle={translateMessage(search.isSearching ? "dataGrid.noRowsMatchingSearch" : "inventory.report.empty")}
+              showTotalsRow
+              totalsRowLabel={translateMessage("inventory.column.totals")}
+            />
+          </SectionCard>
+        </>
       )}
     </div>
   );

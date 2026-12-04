@@ -9,6 +9,7 @@ import { FormField } from "@/components/forms/FormField";
 import { NativeSelect } from "@/components/forms/NativeSelect";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionCard } from "@/components/layout/SectionCard";
+import { useReportSearch } from "@/components/data/useReportSearch";
 import { useApiQuery } from "@/lib/api/hooks/useApiQuery";
 import { ApiEndpoints } from "@/lib/constants/apiEndpoints";
 import { PermissionCodes } from "@/lib/contracts/permissionCodes";
@@ -33,6 +34,10 @@ const minimumChoices = ["1", "2", "3", "4"];
 const money = (amount: number) => formatWholeRupees(amount);
 const ROW_LIMIT_SHOWN = 5000;
 
+function totalsOf(list: readonly CutSizeRowResponse[]) {
+  return ({ pieces: sumOf(list, (row) => row.pieceCount), missing: sumOf(list, (row) => row.missingSizeCount), cost: sumOf(list, (row) => row.costValueAmount) });
+}
+
 // Cut Size: the articles (product and colour) a store still holds whose size run is broken: some sizes in stock, others gone. The chart shows which sizes are
 // missing most often, which is what to reorder or transfer in first.
 export function CutSizePage() {
@@ -50,10 +55,9 @@ export function CutSizePage() {
   const rows = useMemo(() => report.data?.rows ?? [], [report.data]);
   const isStoreShown = shown?.storeId === "";
 
-  const totals = useMemo(
-    () => ({ pieces: sumOf(rows, (row) => row.pieceCount), missing: sumOf(rows, (row) => row.missingSizeCount), cost: sumOf(rows, (row) => row.costValueAmount) }),
-    [rows],
-  );
+  const totals = useMemo(() => totalsOf(rows), [rows]);
+  const search = useReportSearch(rows);
+  const tableTotals = useMemo(() => totalsOf(search.visibleRows), [search.visibleRows]);
   const sizePoints = useMemo(() => missingPerSize(rows), [rows]);
 
   const columns = useMemo<DataGridColumn<CutSizeRowResponse>[]>(
@@ -64,11 +68,11 @@ export function CutSizePage() {
       ...(isStoreShown ? [{ key: "storeName", header: translateMessage("reports.common.store"), render: (row: CutSizeRowResponse) => row.storeName }] : []),
       { key: "availableSizes", header: translateMessage("reports.cutSize.column.available"), render: (row) => <span dir="ltr">{row.availableSizes}</span> },
       { key: "missingSizes", header: translateMessage("reports.cutSize.column.missing"), render: (row) => <span dir="ltr">{row.missingSizes}</span> },
-      { key: "missingSizeCount", header: translateMessage("reports.cutSize.column.missingCount"), alignment: "end", render: (row) => translateMessage("reports.cutSize.column.missingOf", { missing: row.missingSizeCount, total: row.totalSizeCount }), sortValue: (row) => row.missingSizeCount, totalCell: totals.missing },
-      { key: "pieceCount", header: translateMessage("reports.column.pieces"), alignment: "end", render: (row) => formatQuantity(row.pieceCount), totalCell: formatQuantity(totals.pieces) },
-      { key: "costValueAmount", header: translateMessage("reports.column.costValue"), alignment: "end", isSecondary: true, render: (row) => money(row.costValueAmount), totalCell: money(totals.cost) },
+      { key: "missingSizeCount", header: translateMessage("reports.cutSize.column.missingCount"), alignment: "end", render: (row) => translateMessage("reports.cutSize.column.missingOf", { missing: row.missingSizeCount, total: row.totalSizeCount }), sortValue: (row) => row.missingSizeCount, totalCell: tableTotals.missing },
+      { key: "pieceCount", header: translateMessage("reports.column.pieces"), alignment: "end", render: (row) => formatQuantity(row.pieceCount), totalCell: formatQuantity(tableTotals.pieces) },
+      { key: "costValueAmount", header: translateMessage("reports.column.costValue"), alignment: "end", isSecondary: true, render: (row) => money(row.costValueAmount), totalCell: money(tableTotals.cost) },
     ],
-    [isStoreShown, totals, translateMessage],
+    [isStoreShown, tableTotals, translateMessage],
   );
 
   function handleSubmit() {
@@ -139,15 +143,16 @@ export function CutSizePage() {
               </ChartCard>
             </>
           )}
+          {search.searchBar}
           <SectionCard isPadded={false}>
             <DataGridTable
-              rows={rows}
+              rows={search.visibleRows}
               columns={columns}
               getRowKey={(row) => `${row.productId}-${row.colorName}-${row.storeId}`}
               caption={title}
               isLoading={report.status === "loading"}
               errorMessage={report.status === "error" ? (report.problem?.message ?? translateMessage("reports.common.failed")) : undefined}
-              emptyTitle={translateMessage("reports.common.empty")}
+              emptyTitle={translateMessage(search.isSearching ? "dataGrid.noRowsMatchingSearch" : "reports.common.empty")}
               showTotalsRow
               totalsRowLabel={translateMessage("reports.common.totals")}
             />

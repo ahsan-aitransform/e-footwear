@@ -8,6 +8,7 @@ import { InlineNotice } from "@/components/feedback/InlineNotice";
 import { TextInputField } from "@/components/forms/TextInputField";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionCard } from "@/components/layout/SectionCard";
+import { useReportSearch } from "@/components/data/useReportSearch";
 import { useApiQuery } from "@/lib/api/hooks/useApiQuery";
 import { ApiEndpoints } from "@/lib/constants/apiEndpoints";
 import { PermissionCodes } from "@/lib/contracts/permissionCodes";
@@ -38,6 +39,15 @@ const buckets = [
 const money = (amount: number) => formatWholeRupees(amount);
 const ROW_LIMIT_SHOWN = 5000;
 
+function totalsOf(list: readonly StockAgingRowResponse[]) {
+  return {
+    pieces: sumOf(list, (row) => row.pieceCount),
+    over90: sumOf(list, (row) => row.pieces91To180 + row.piecesOver180),
+    cost: sumOf(list, (row) => row.costValueAmount),
+    oldCost: sumOf(list, (row) => row.costValueOver90Amount),
+  };
+}
+
 // Stock Aging: the pieces in hand of each product and store, split by how long ago they arrived there. The charts show the pieces in each age and the
 // products with the most money in stock older than 90 days: what to discount or move first.
 export function StockAgingPage() {
@@ -55,15 +65,9 @@ export function StockAgingPage() {
   const rows = useMemo(() => report.data?.rows ?? [], [report.data]);
   const isStoreShown = shown?.storeId === "";
 
-  const totals = useMemo(
-    () => ({
-      pieces: sumOf(rows, (row) => row.pieceCount),
-      over90: sumOf(rows, (row) => row.pieces91To180 + row.piecesOver180),
-      cost: sumOf(rows, (row) => row.costValueAmount),
-      oldCost: sumOf(rows, (row) => row.costValueOver90Amount),
-    }),
-    [rows],
-  );
+  const totals = useMemo(() => totalsOf(rows), [rows]);
+  const search = useReportSearch(rows);
+  const tableTotals = useMemo(() => totalsOf(search.visibleRows), [search.visibleRows]);
   const agePoints = useMemo<ChartPoint[]>(() => buckets.map(([field, labelKey]) => ({ key: field, label: translateMessage(labelKey), first: sumOf(rows, (row) => row[field]) })), [rows, translateMessage]);
   const oldPoints = useMemo(
     () => largestPoints(totalsByKey(rows, (row) => row.productId, (row) => row.productName, (row) => row.costValueOver90Amount), 10),
@@ -76,11 +80,11 @@ export function StockAgingPage() {
       { key: "productCode", header: translateMessage("reports.column.code"), isSecondary: true, render: (row) => <span dir="ltr">{row.productCode}</span> },
       ...(isStoreShown ? [{ key: "storeName", header: translateMessage("reports.common.store"), render: (row: StockAgingRowResponse) => row.storeName }] : []),
       { key: "sizes", header: translateMessage("reports.aging.column.sizes"), render: (row) => <span dir="ltr">{row.sizes}</span> },
-      { key: "pieceCount", header: translateMessage("reports.column.pieces"), alignment: "end", render: (row) => formatQuantity(row.pieceCount), totalCell: formatQuantity(totals.pieces) },
+      { key: "pieceCount", header: translateMessage("reports.column.pieces"), alignment: "end", render: (row) => formatQuantity(row.pieceCount), totalCell: formatQuantity(tableTotals.pieces) },
       { key: "oldestDays", header: translateMessage("reports.aging.column.oldest"), alignment: "end", render: (row) => row.oldestDays },
-      { key: "costValueAmount", header: translateMessage("reports.column.costValue"), alignment: "end", isSecondary: true, render: (row) => money(row.costValueAmount), totalCell: money(totals.cost) },
+      { key: "costValueAmount", header: translateMessage("reports.column.costValue"), alignment: "end", isSecondary: true, render: (row) => money(row.costValueAmount), totalCell: money(tableTotals.cost) },
     ],
-    [isStoreShown, totals, translateMessage],
+    [isStoreShown, tableTotals, translateMessage],
   );
 
   function handleSubmit() {
@@ -148,15 +152,16 @@ export function StockAgingPage() {
               )}
             </>
           )}
+          {search.searchBar}
           <SectionCard isPadded={false}>
             <DataGridTable
-              rows={rows}
+              rows={search.visibleRows}
               columns={columns}
               getRowKey={(row) => `${row.productId}-${row.storeId}`}
               caption={title}
               isLoading={report.status === "loading"}
               errorMessage={report.status === "error" ? (report.problem?.message ?? translateMessage("reports.common.failed")) : undefined}
-              emptyTitle={translateMessage("reports.common.empty")}
+              emptyTitle={translateMessage(search.isSearching ? "dataGrid.noRowsMatchingSearch" : "reports.common.empty")}
               showTotalsRow
               totalsRowLabel={translateMessage("reports.common.totals")}
             />

@@ -6,6 +6,7 @@ import type { DataGridColumn } from "@/components/data/dataGridTypes";
 import { TextInputField } from "@/components/forms/TextInputField";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionCard } from "@/components/layout/SectionCard";
+import { useReportSearch } from "@/components/data/useReportSearch";
 import { useApiQuery } from "@/lib/api/hooks/useApiQuery";
 import { ApiEndpoints } from "@/lib/constants/apiEndpoints";
 import { PermissionCodes } from "@/lib/contracts/permissionCodes";
@@ -16,9 +17,12 @@ import { usePermissions } from "@/lib/permissions/usePermissions";
 import { PrintButton, PrintedReportHeading } from "@/features/accounting/components/PrintControls";
 import { ExportCsvButton } from "@/features/catalogue/components/ExportCsvButton";
 import { TransferCharts } from "@/features/reports/components/ReportChartSections";
+import { sumOf } from "@/features/reports/logic/reportFigures";
 import { InventoryReportFilterBar, type InventoryReportFilters } from "../components/InventoryReportFilterBar";
 import { InventoryStatusBadge } from "../components/InventoryStatusBadge";
+import { presentStatusCode } from "../logic/inventoryStatusPresentation";
 import { TransferReportScopeCodes, type StockTransferReportResponse } from "../types/inventoryTypes";
+import { productFilterQuery } from "@/features/catalogue/components/ProductFilterFields";
 
 type Row = StockTransferReportResponse["rows"][number];
 
@@ -41,11 +45,14 @@ export function StockTransferReportPage() {
           fromTime: submitted.filters.fromTime,
           toDate: submitted.filters.toDate,
           toTime: submitted.filters.toTime,
+          ...productFilterQuery(submitted.filters),
         }
       : {},
     enabled: submitted !== undefined,
   });
   const data = report.data;
+  const rows = useMemo(() => data?.rows ?? [], [data]);
+  const search = useReportSearch(rows, (row) => [translateMessage(presentStatusCode(row.statusCode).messageKey)]);
 
   const columns = useMemo<DataGridColumn<Row>[]>(
     () => [
@@ -56,12 +63,12 @@ export function StockTransferReportPage() {
       { key: "status", header: translateMessage("inventory.detail.status"), isSecondary: true, render: (row) => <InventoryStatusBadge statusCode={row.statusCode} /> },
       { key: "barcode", header: translateMessage("inventory.column.barcode"), render: (row) => <span dir="ltr">{row.barcode}</span> },
       { key: "product", header: translateMessage("inventory.column.product"), render: (row) => `${row.productName} (${row.sizeCode})` },
-      { key: "shipped", header: translateMessage("inventory.transfer.column.shipped"), alignment: "end", render: (row) => formatQuantity(row.quantityShipped), totalCell: data ? formatQuantity(data.totalQuantityShipped) : "" },
-      { key: "received", header: translateMessage("inventory.transfer.column.received"), alignment: "end", render: (row) => formatQuantity(row.quantityReceived), totalCell: data ? formatQuantity(data.totalQuantityReceived) : "" },
-      { key: "missing", header: translateMessage("inventory.transfer.column.missing"), alignment: "end", render: (row) => formatQuantity(row.quantityMissing), totalCell: data ? formatQuantity(data.totalQuantityMissing) : "" },
-      { key: "value", header: translateMessage("inventory.column.total"), alignment: "end", render: (row) => formatWholeRupees(row.valueAmount), totalCell: data ? formatWholeRupees(data.totalValueAmount) : "" },
+      { key: "shipped", header: translateMessage("inventory.transfer.column.shipped"), alignment: "end", render: (row) => formatQuantity(row.quantityShipped), totalCell: data ? formatQuantity(search.isSearching ? sumOf(search.visibleRows, (row) => row.quantityShipped) : data.totalQuantityShipped) : "" },
+      { key: "received", header: translateMessage("inventory.transfer.column.received"), alignment: "end", render: (row) => formatQuantity(row.quantityReceived), totalCell: data ? formatQuantity(search.isSearching ? sumOf(search.visibleRows, (row) => row.quantityReceived) : data.totalQuantityReceived) : "" },
+      { key: "missing", header: translateMessage("inventory.transfer.column.missing"), alignment: "end", render: (row) => formatQuantity(row.quantityMissing), totalCell: data ? formatQuantity(search.isSearching ? sumOf(search.visibleRows, (row) => row.quantityMissing) : data.totalQuantityMissing) : "" },
+      { key: "value", header: translateMessage("inventory.column.total"), alignment: "end", render: (row) => formatWholeRupees(row.valueAmount), totalCell: data ? formatWholeRupees(search.isSearching ? sumOf(search.visibleRows, (row) => row.valueAmount) : data.totalValueAmount) : "" },
     ],
-    [data, translateMessage],
+    [data, search.isSearching, search.visibleRows, translateMessage],
   );
 
   return (
@@ -91,20 +98,23 @@ export function StockTransferReportPage() {
       />
       {data && <TransferCharts rows={data.rows} />}
       {submitted && (
-        <SectionCard isPadded={false}>
-          <PrintedReportHeading title={translateMessage("inventory.report.transfer.title")} />
-          <DataGridTable
-            rows={data?.rows ?? []}
-            columns={columns}
-            getRowKey={(row) => `${row.transferId}-${row.barcode}`}
-            caption={translateMessage("inventory.report.transfer.title")}
-            isLoading={report.status === "loading"}
-            errorMessage={report.status === "error" ? (report.problem?.message ?? translateMessage("inventory.report.failed")) : undefined}
-            emptyTitle={translateMessage("inventory.report.empty")}
-            showTotalsRow
-            totalsRowLabel={translateMessage("inventory.column.totals")}
-          />
-        </SectionCard>
+        <>
+          {search.searchBar}
+          <SectionCard isPadded={false}>
+            <PrintedReportHeading title={translateMessage("inventory.report.transfer.title")} />
+            <DataGridTable
+              rows={search.visibleRows}
+              columns={columns}
+              getRowKey={(row) => `${row.transferId}-${row.barcode}`}
+              caption={translateMessage("inventory.report.transfer.title")}
+              isLoading={report.status === "loading"}
+              errorMessage={report.status === "error" ? (report.problem?.message ?? translateMessage("inventory.report.failed")) : undefined}
+              emptyTitle={translateMessage(search.isSearching ? "dataGrid.noRowsMatchingSearch" : "inventory.report.empty")}
+              showTotalsRow
+              totalsRowLabel={translateMessage("inventory.column.totals")}
+            />
+          </SectionCard>
+        </>
       )}
     </div>
   );
