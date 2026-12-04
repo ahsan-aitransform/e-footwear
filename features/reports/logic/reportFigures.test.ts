@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SalesSummaryRowResponse, StockPositionRowResponse } from "../types/businessReportTypes";
-import { missingPerSize, largestPoints, totalsByKey, averageBillOf, formatMargin, marginPercentOf, periodLabelOf, profitOf, salesPerPeriod, salesPerStore, stockPerGroup, stockPerStore } from "./reportFigures";
+import { missingPerSize, largestPoints, totalsByKey, averageBillOf, formatMargin, marginPercentOf, periodLabelOf, profitOf, salesPerPeriod, salesPerStore, stockPerGroup, stockPerStore, stockSizeTable } from "./reportFigures";
 
 function salesRow(periodStart: string, storeId: string, netSalesAmount: number, costAmount: number): SalesSummaryRowResponse {
   return { periodStart, storeId, storeName: `Store ${storeId}`, invoiceCount: 1, grossAmount: netSalesAmount, discountAmount: 0, returnAmount: 0, netSalesAmount, costAmount };
@@ -77,5 +77,15 @@ describe("totals by key", () => {
 describe("missing sizes of the cut size report", () => {
   it("counts the articles lacking each size, in size order", () => {
     expect(missingPerSize([{ missingSizes: "41, 9" }, { missingSizes: "41" }]).map((point) => [point.label, point.first])).toEqual([["9", 1], ["41", 2]]);
+  });
+});
+
+describe("stockSizeTable", () => {
+  it("puts the stores of one product size beside each other", () => {
+    const table = stockSizeTable([stockRow("v1", "s1", 2, 100, 200), stockRow("v1", "s2", 3, 150, 300), stockRow("v2", "s2", 1, 50, 100)]);
+
+    expect(table.stores.map((store) => store.id).sort()).toEqual(["s1", "s2"]);
+    expect(table.lines.map((line) => [line.key, line.pieceCount])).toEqual([["v1", 5], ["v2", 1]]);
+    expect(table.lines[0].piecesByStore).toEqual({ s1: 2, s2: 3 });
   });
 });

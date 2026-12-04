@@ -129,7 +129,7 @@ export type StockAgingResponse = {
   rows: StockAgingRowResponse[];
 };
 
-export type StockGroupByCode = "STORE" | "CATEGORY" | "BRAND" | "SEASON" | "GENDER" | "PRODUCT";
+export type StockGroupByCode = "STORE" | "CATEGORY" | "BRAND" | "SEASON" | "GENDER" | "PRODUCT" | "DETAIL";
 
 export type StockPositionRowResponse = {
   groupKey: string;
@@ -139,6 +139,9 @@ export type StockPositionRowResponse = {
   pieceCount: number;
   costValueAmount: number;
   saleValueAmount: number;
+  colorName?: string | null; // only when grouped by product and size
+  sizeCode?: string | null;
+  barcode?: string | null;
 };
 
 export type StockPositionResponse = {

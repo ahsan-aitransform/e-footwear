@@ -24,13 +24,14 @@ import { ExportCsvButton } from "@/features/catalogue/components/ExportCsvButton
 import { useCatalogueLookups } from "@/features/catalogue/hooks/useCatalogueLookups";
 import type { ProductListFilterValues } from "@/features/catalogue/types/catalogueTypes";
 import { ChartCard, ColumnChart, StatTile, StatTiles, type ChartSeries } from "../components/ReportCharts";
-import { stockPerGroup, stockPerStore, sumOf, type ChartPoint } from "../logic/reportFigures";
+import { stockPerGroup, stockPerStore, stockSizeTable, sumOf, type ChartPoint, type StockSizeRow } from "../logic/reportFigures";
 import type { StockGroupByCode, StockPositionResponse, StockPositionRowResponse } from "../types/businessReportTypes";
 
 type Shown = { storeId: string; categoryId?: string; brandId?: string; seasonId?: string; genderId?: string; groupBy: StockGroupByCode };
 
-const groupByCodes: readonly StockGroupByCode[] = ["STORE", "CATEGORY", "BRAND", "SEASON", "GENDER", "PRODUCT"];
+const groupByCodes: readonly StockGroupByCode[] = ["DETAIL", "STORE", "CATEGORY", "BRAND", "SEASON", "GENDER", "PRODUCT"];
 const groupMessageKeys = {
+  DETAIL: "reports.stockPosition.group.detail",
   STORE: "reports.stockPosition.group.store",
   CATEGORY: "reports.stockPosition.group.category",
   BRAND: "reports.stockPosition.group.brand",
@@ -42,7 +43,7 @@ const money = (amount: number) => formatWholeRupees(amount);
 const CHART_GROUP_COUNT = 12;
 const ROW_LIMIT_SHOWN = 5000;
 
-// Stock Position: the stock in hand now, grouped by store, category, brand, season, gender or product, worth at cost (what it was bought for) and at the sale price
+// Stock Position: the stock in hand now, by product and size with a column per store, or grouped by store, category, brand, season, gender or product, worth at cost (what it was bought for) and at the sale price
 // (what it sells for in its store). The charts show the groups with the most stock value and the value of each store.
 export function StockPositionPage() {
   const { translateMessage } = useTranslation();
@@ -50,14 +51,16 @@ export function StockPositionPage() {
   const lookups = useCatalogueLookups();
   const [storeId, setStoreId] = useState("");
   const [filter, setFilter] = useState<ProductListFilterValues>({});
-  const [groupBy, setGroupBy] = useState<StockGroupByCode>("STORE");
+  const [groupBy, setGroupBy] = useState<StockGroupByCode>("DETAIL");
   const [shown, setShown] = useState<Shown>();
   const report = useApiQuery<StockPositionResponse>(ApiEndpoints.businessReports.stockPosition, {
     query: shown ? { ...shown, storeId: shown.storeId || undefined } : {},
     enabled: shown !== undefined,
   });
   const rows = useMemo(() => report.data?.rows ?? [], [report.data]);
+  const isDetail = shown?.groupBy === "DETAIL";
   const isStoreShown = shown?.storeId === "" && shown.groupBy !== "STORE";
+  const sizeTable = useMemo(() => stockSizeTable(isDetail ? rows : []), [isDetail, rows]);
 
   const totals = useMemo(() => ({ pieces: sumOf(rows, (row) => row.pieceCount), cost: sumOf(rows, (row) => row.costValueAmount), sale: sumOf(rows, (row) => row.saleValueAmount) }), [rows]);
   const groupPoints = useMemo<ChartPoint[]>(
@@ -75,6 +78,26 @@ export function StockPositionPage() {
       { key: "saleValueAmount", header: translateMessage("reports.column.saleValue"), alignment: "end", render: (row) => money(row.saleValueAmount), totalCell: money(totals.sale) },
     ],
     [isStoreShown, shown?.groupBy, totals, translateMessage],
+  );
+
+  const sizeColumns = useMemo<DataGridColumn<StockSizeRow>[]>(
+    () => [
+      { key: "barcode", header: translateMessage("reports.stockPosition.column.barcode"), render: (line) => <span dir="ltr">{line.barcode}</span> },
+      { key: "productName", header: translateMessage("reports.stockPosition.group.product"), render: (line) => line.productName },
+      { key: "colorName", header: translateMessage("reports.stockPosition.column.color"), render: (line) => line.colorName },
+      { key: "sizeCode", header: translateMessage("reports.stockPosition.column.size"), render: (line) => <span dir="ltr">{line.sizeCode}</span> },
+      ...sizeTable.stores.map((store): DataGridColumn<StockSizeRow> => ({
+        key: `store-${store.id}`,
+        header: store.name,
+        alignment: "end",
+        render: (line) => formatQuantity(line.piecesByStore[store.id] ?? 0),
+        totalCell: formatQuantity(sumOf(sizeTable.lines, (line) => line.piecesByStore[store.id] ?? 0)),
+      })),
+      { key: "pieceCount", header: translateMessage("reports.stockPosition.column.totalPieces"), alignment: "end", render: (line) => formatQuantity(line.pieceCount), totalCell: formatQuantity(totals.pieces) },
+      { key: "costValueAmount", header: translateMessage("reports.column.costValue"), alignment: "end", render: (line) => money(line.costValueAmount), totalCell: money(totals.cost) },
+      { key: "saleValueAmount", header: translateMessage("reports.column.saleValue"), alignment: "end", render: (line) => money(line.saleValueAmount), totalCell: money(totals.sale) },
+    ],
+    [sizeTable, totals, translateMessage],
   );
 
   function handleSubmit() {
@@ -100,10 +123,17 @@ export function StockPositionPage() {
               {hasPermission(PermissionCodes.REPORTS.STOCK_VALUE_REPORT.EXPORT) && (
                 <ExportCsvButton
                   fileName="stock-position.csv"
-                  loadTable={async () => ({
-                    headers: ["Group", "Store", "Pieces", "Value at cost", "Value at sale price"],
-                    rows: rows.map((row) => [row.groupName, row.storeName, row.pieceCount, row.costValueAmount, row.saleValueAmount]),
-                  })}
+                  loadTable={async () =>
+                    isDetail
+                      ? {
+                          headers: ["Barcode", "Product", "Colour", "Size", ...sizeTable.stores.map((store) => store.name), "Total pieces", "Value at cost", "Value at sale price"],
+                          rows: sizeTable.lines.map((line) => [line.barcode, line.productName, line.colorName, line.sizeCode, ...sizeTable.stores.map((store) => line.piecesByStore[store.id] ?? 0), line.pieceCount, line.costValueAmount, line.saleValueAmount]),
+                        }
+                      : {
+                          headers: ["Group", "Store", "Pieces", "Value at cost", "Value at sale price"],
+                          rows: rows.map((row) => [row.groupName, row.storeName, row.pieceCount, row.costValueAmount, row.saleValueAmount]),
+                        }
+                  }
                 />
               )}
             </>
@@ -139,7 +169,7 @@ export function StockPositionPage() {
                 <StatTile label={translateMessage("reports.tile.costValue")} value={money(totals.cost)} />
                 <StatTile label={translateMessage("reports.tile.saleValue")} value={money(totals.sale)} />
               </StatTiles>
-              {shown.groupBy !== "STORE" && (
+              {shown.groupBy !== "STORE" && shown.groupBy !== "DETAIL" && (
                 <ChartCard title={translateMessage("reports.stockPosition.chart.byGroup")} note={groupPoints.length === CHART_GROUP_COUNT ? translateMessage("reports.common.topNote", { count: CHART_GROUP_COUNT }) : undefined}>
                   <ColumnChart points={groupPoints} series={[saleSeries, costSeries]} title={translateMessage("reports.stockPosition.chart.byGroup")} formatValue={money} />
                 </ChartCard>
@@ -151,19 +181,35 @@ export function StockPositionPage() {
               )}
             </>
           )}
-          <SectionCard isPadded={false}>
-            <DataGridTable
-              rows={rows}
-              columns={columns}
-              getRowKey={(row) => `${row.groupKey}-${row.storeId}`}
-              caption={title}
-              isLoading={report.status === "loading"}
-              errorMessage={report.status === "error" ? (report.problem?.message ?? translateMessage("reports.common.failed")) : undefined}
-              emptyTitle={translateMessage("reports.common.empty")}
-              showTotalsRow
-              totalsRowLabel={translateMessage("reports.common.totals")}
-            />
-          </SectionCard>
+          {isDetail ? (
+            <SectionCard isPadded={false}>
+              <DataGridTable
+                rows={sizeTable.lines}
+                columns={sizeColumns}
+                getRowKey={(line) => line.key}
+                caption={title}
+                isLoading={report.status === "loading"}
+                errorMessage={report.status === "error" ? (report.problem?.message ?? translateMessage("reports.common.failed")) : undefined}
+                emptyTitle={translateMessage("reports.common.empty")}
+                showTotalsRow
+                totalsRowLabel={translateMessage("reports.common.totals")}
+              />
+            </SectionCard>
+          ) : (
+            <SectionCard isPadded={false}>
+              <DataGridTable
+                rows={rows}
+                columns={columns}
+                getRowKey={(row) => `${row.groupKey}-${row.storeId}`}
+                caption={title}
+                isLoading={report.status === "loading"}
+                errorMessage={report.status === "error" ? (report.problem?.message ?? translateMessage("reports.common.failed")) : undefined}
+                emptyTitle={translateMessage("reports.common.empty")}
+                showTotalsRow
+                totalsRowLabel={translateMessage("reports.common.totals")}
+              />
+            </SectionCard>
+          )}
         </>
       )}
     </div>

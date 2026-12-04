@@ -62,6 +62,44 @@ export function stockPerGroup(rows: readonly StockPositionRowResponse[]): { key:
   return [...byGroup.entries()].map(([key, figures]) => ({ key, ...figures })).sort((left, right) => right.saleValue - left.saleValue);
 }
 
+export type StockSizeRow = {
+  key: string;
+  productName: string;
+  colorName: string;
+  sizeCode: string;
+  barcode: string;
+  piecesByStore: Record<string, number>;
+  pieceCount: number;
+  costValueAmount: number;
+  saleValueAmount: number;
+};
+
+// One line per product, colour and size, with the pieces of every store beside each other. The order of the server's rows is kept.
+export function stockSizeTable(rows: readonly StockPositionRowResponse[]): { stores: { id: string; name: string }[]; lines: StockSizeRow[] } {
+  const stores = new Map<string, string>();
+  const lines = new Map<string, StockSizeRow>();
+  for (const row of rows) {
+    stores.set(row.storeId, row.storeName);
+    const line = lines.get(row.groupKey) ?? {
+      key: row.groupKey,
+      productName: row.groupName,
+      colorName: row.colorName ?? "",
+      sizeCode: row.sizeCode ?? "",
+      barcode: row.barcode ?? "",
+      piecesByStore: {},
+      pieceCount: 0,
+      costValueAmount: 0,
+      saleValueAmount: 0,
+    };
+    line.piecesByStore[row.storeId] = (line.piecesByStore[row.storeId] ?? 0) + row.pieceCount;
+    line.pieceCount += row.pieceCount;
+    line.costValueAmount += row.costValueAmount;
+    line.saleValueAmount += row.saleValueAmount;
+    lines.set(row.groupKey, line);
+  }
+  return { stores: [...stores].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name)), lines: [...lines.values()] };
+}
+
 export function stockPerStore(rows: readonly StockPositionRowResponse[]): ChartPoint[] {
   const byStore = new Map<string, { name: string; saleValue: number; costValue: number }>();
   for (const row of rows) {
