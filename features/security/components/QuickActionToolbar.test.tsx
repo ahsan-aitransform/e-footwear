@@ -22,7 +22,7 @@ async function signInWithBackupPermission() {
 
 describe("quick-action toolbar", () => {
   it("shows a button only when its screen exists and the person may open it", async () => {
-    // DASHBOARD and NEW_SALE have no screen; BACKUP has one, and this person has its permission.
+    // NEW_SALE has no quick-action screen; the Dashboard is open to everyone and this person has the permission for BACKUP.
     await signInWithBackupPermission();
     installFetchMock(() => ({ body: { actionCodes: ["DASHBOARD", "NEW_SALE", "BACKUP"] } }));
     render(<QuickActionToolbar />);
@@ -30,7 +30,7 @@ describe("quick-action toolbar", () => {
     const backup = await screen.findByRole("link", { name: "Backup" });
     expect(backup).toHaveAttribute("href", ApplicationRoutes.backup);
     expect(screen.queryByRole("link", { name: "New sale" })).toBeNull();
-    expect(screen.queryByRole("link", { name: "Dashboard" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Dashboard" })).toHaveAttribute("href", ApplicationRoutes.dashboard);
   });
 
   it("shows nothing when no button applies", async () => {

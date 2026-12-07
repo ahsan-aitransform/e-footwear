@@ -90,6 +90,17 @@ export const applicationRouteRegistry: readonly ApplicationRouteDefinition[] = [
     audience: "public",
   },
   {
+    routeKey: "companyDashboard",
+    pathPattern: ApplicationRoutePatterns.dashboard,
+    audience: "companyUser",
+    navigation: {
+      labelMessageKey: "navigation.item.companyDashboard",
+      iconName: "dashboard",
+      groupCode: PermissionModuleCodes.DASHBOARDS,
+      sortOrder: 1,
+    },
+  },
+  {
     routeKey: "companySignIn",
     pathPattern: ApplicationRoutePatterns.companySignIn,
     audience: "public",

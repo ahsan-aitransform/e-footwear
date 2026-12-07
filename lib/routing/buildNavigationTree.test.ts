@@ -20,7 +20,7 @@ describe("buildNavigationTree", () => {
     const groups = buildNavigationTree(buildCompanyUserSession());
     const hrefs = groups.flatMap((group) => group.items.map((item) => item.href));
     expect(hrefs.some((href) => href.startsWith("/platform"))).toBe(false);
-    expect(groups).toEqual([]);
+    expect(hrefs).toEqual(["/dashboard"]);
   });
 
   it("shows a platform administrator only the platform entries, in order", () => {
@@ -40,7 +40,7 @@ describe("buildNavigationTree", () => {
       buildCompanyUserSession({ grantedPermissionCodes: ["PRODUCTS.VIEW_PRODUCTS.VIEW"] }),
       registryWithPermissionScreens,
     );
-    expect(withPermission.map((group) => group.groupCode)).toEqual(["PRODUCTS"]);
+    expect(withPermission.map((group) => group.groupCode)).toEqual(["DASHBOARDS", "PRODUCTS"]);
   });
 
   it("shows no menu at all to a person who still has a temporary password", () => {

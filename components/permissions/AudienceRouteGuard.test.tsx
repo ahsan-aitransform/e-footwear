@@ -67,7 +67,7 @@ describe("the route guard on /platform (the super-admin area)", () => {
     installFetchMock(() => ({ body: buildCompanyUserSession() }));
     renderGuard("platformAdministrator", ApplicationRoutes.platformCompanies);
 
-    await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith(ApplicationRoutes.home));
+    await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith(ApplicationRoutes.dashboard));
     expect(screen.queryByText(protectedContent)).not.toBeInTheDocument();
     expect(window.sessionStorage.getItem(SessionStorageKeys.pendingAccessNotice)).toBe("accessNotice.notAuthorisedForPage");
   });
@@ -80,7 +80,7 @@ describe("the route guard on /platform (the super-admin area)", () => {
 
     renderGuard("platformAdministrator", ApplicationRoutes.platformCompanies);
 
-    await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith(ApplicationRoutes.home));
+    await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith(ApplicationRoutes.dashboard));
     expect(screen.queryByText(protectedContent)).not.toBeInTheDocument();
   });
 
@@ -111,7 +111,7 @@ describe("the route guard on /platform (the super-admin area)", () => {
     await seedStoredSession(buildCompanyUserSession());
     installFetchMock(() => "network-failure");
     renderGuard("platformAdministrator", ApplicationRoutes.platformCompanies);
-    await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith(ApplicationRoutes.home));
+    await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith(ApplicationRoutes.dashboard));
     expect(screen.queryByText(protectedContent)).not.toBeInTheDocument();
   });
 });
@@ -160,7 +160,7 @@ describe("the route guard on public pages", () => {
     await seedStoredSession(buildCompanyUserSession());
     installFetchMock(() => ({ body: buildCompanyUserSession() }));
     renderGuard("public", ApplicationRoutes.platformSignIn);
-    await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith(ApplicationRoutes.home));
+    await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith(ApplicationRoutes.dashboard));
     expect(screen.queryByText(protectedContent)).not.toBeInTheDocument();
   });
 });

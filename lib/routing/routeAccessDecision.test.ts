@@ -29,7 +29,7 @@ describe("platform (super admin) routes", () => {
   it.each(platformPaths)("%s: a company user is sent to their home page with a not-authorised notice", (pathname) => {
     expect(decideRouteAccess({ pathname, session: companyUser, layoutAudience: "platformAdministrator" })).toEqual({
       kind: "redirect",
-      destination: ApplicationRoutes.home,
+      destination: ApplicationRoutes.dashboard,
       reason: "wrongAudience",
       noticeMessageKey: "accessNotice.notAuthorisedForPage",
     });
@@ -101,7 +101,7 @@ describe("public sign-in pages", () => {
   it("send a signed-in person to their own home", () => {
     expect(decideRouteAccess({ pathname: ApplicationRoutes.companySignIn, session: companyUser, layoutAudience: "public" })).toEqual({
       kind: "redirect",
-      destination: ApplicationRoutes.home,
+      destination: ApplicationRoutes.dashboard,
       reason: "alreadySignedIn",
     });
     expect(decideRouteAccess({ pathname: ApplicationRoutes.platformSignIn, session: platformAdministrator, layoutAudience: "public" })).toEqual({
@@ -114,7 +114,7 @@ describe("public sign-in pages", () => {
   it("explain it to a company user who lands on the platform sign-in page", () => {
     expect(decideRouteAccess({ pathname: ApplicationRoutes.platformSignIn, session: companyUser, layoutAudience: "public" })).toEqual({
       kind: "redirect",
-      destination: ApplicationRoutes.home,
+      destination: ApplicationRoutes.dashboard,
       reason: "wrongAudience",
       noticeMessageKey: "accessNotice.notAuthorisedForPage",
     });

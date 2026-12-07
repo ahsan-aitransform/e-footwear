@@ -9,6 +9,7 @@
 
 export const ApplicationRoutes = {
   home: "/",
+  dashboard: "/dashboard",
   companySignIn: "/login",
   platformSignIn: "/platform/login",
   changePassword: "/change-password",
@@ -132,6 +133,7 @@ export const ApplicationRoutes = {
 // browser paths against these patterns.
 export const ApplicationRoutePatterns = {
   home: "/",
+  dashboard: "/dashboard",
   companySignIn: "/login",
   platformSignIn: "/platform/login",
   changePassword: "/change-password",

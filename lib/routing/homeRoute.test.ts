@@ -1,26 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { ApplicationRoutes } from "@/lib/constants/applicationRoutes";
+import { RoleCodes } from "@/lib/constants/roleCodes";
 import { PermissionCodes } from "@/lib/contracts/permissionCodes";
 import { buildCompanyUserSession } from "@/tests/support/sessionFixtures";
 import { homeRouteForSession } from "./homeRoute";
 
-const customers = PermissionCodes.CUSTOMERS.VIEW_CUSTOMERS.VIEW;
-const cashAndBankBalances = PermissionCodes.VOUCHER.CASH_AND_BANK_BALANCES.VIEW;
 const newSale = PermissionCodes.INVOICE.NEW_SALE.VIEW;
 
-const homeFor = (...grantedPermissionCodes: string[]) => homeRouteForSession(buildCompanyUserSession({ grantedPermissionCodes }));
+const homeFor = (roleCode: string, ...grantedPermissionCodes: string[]) => homeRouteForSession(buildCompanyUserSession({ roleCode, grantedPermissionCodes }));
 
 describe("the start page of a company user", () => {
-  it("is New Sale for everyone who may open it", () => {
-    expect(homeFor(customers, cashAndBankBalances, newSale)).toBe(ApplicationRoutes.newSale);
+  it("is New Sale for a cashier who may open it", () => {
+    expect(homeFor(RoleCodes.cashierSalesman, newSale)).toBe(ApplicationRoutes.newSale);
   });
-  it("is the first screen other than Customers without New Sale", () => {
-    expect(homeFor(customers, cashAndBankBalances)).toBe(ApplicationRoutes.cashAndBankBalances);
+  it("is the Dashboard for a cashier without New Sale", () => {
+    expect(homeFor(RoleCodes.cashierSalesman)).toBe(ApplicationRoutes.dashboard);
   });
-  it("is Customers only when there is no other screen", () => {
-    expect(homeFor(customers)).toBe(ApplicationRoutes.viewCustomers);
-  });
-  it("stays on / without any screen", () => {
-    expect(homeFor()).toBe(ApplicationRoutes.home);
+  it("is the Dashboard for every other role, even with New Sale", () => {
+    for (const roleCode of [RoleCodes.companyOwner, RoleCodes.storeManager, RoleCodes.accountant]) expect(homeFor(roleCode, newSale)).toBe(ApplicationRoutes.dashboard);
   });
 });

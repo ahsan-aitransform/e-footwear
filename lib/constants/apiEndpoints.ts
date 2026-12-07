@@ -182,6 +182,7 @@ export const ApiEndpoints = {
     report: "/purchase-returns/report",
     itemSearch: "/purchase-returns/items/search",
   },
+  dashboard: "/dashboard",
   businessReports: {
     salesSummary: "/business-reports/sales-summary",
     salesByGroup: "/business-reports/sales-by-group",
