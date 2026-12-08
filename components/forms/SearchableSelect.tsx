@@ -27,6 +27,7 @@ export function SearchableSelect<TValue extends string | number>({
   isClearable = false,
   isDisabled = false,
   emptyMessage,
+  onQueryChange,
   ...ariaProps
 }: {
   id?: string;
@@ -39,6 +40,8 @@ export function SearchableSelect<TValue extends string | number>({
   isDisabled?: boolean;
   // The words of an empty list; "No matches" when none are given.
   emptyMessage?: string;
+  // Told what is typed, for a list that is too long to load whole and is searched on the server.
+  onQueryChange?: (query: string) => void;
   "aria-describedby"?: string;
   "aria-invalid"?: true;
   "aria-required"?: true;
@@ -68,6 +71,7 @@ export function SearchableSelect<TValue extends string | number>({
   function close() {
     setIsOpen(false);
     setQuery("");
+    onQueryChange?.("");
   }
 
   function choose(option: SearchableSelectOption<TValue>) {
@@ -119,6 +123,7 @@ export function SearchableSelect<TValue extends string | number>({
         }}
         onChange={(event) => {
           setQuery(event.target.value);
+          onQueryChange?.(event.target.value);
           setActiveIndex(0);
           setIsOpen(true);
         }}

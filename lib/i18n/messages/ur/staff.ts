@@ -35,7 +35,6 @@ export const staffUrduMessages: Record<keyof typeof staffEnglishMessages, string
   "staff.ledger.debit": "ڈیبٹ",
   "staff.ledger.description": "تفصیل",
   "staff.ledger.document": "دستاویز",
-  "staff.ledger.find": "عملے کا فرد تلاش کریں",
   "staff.ledger.from": "از",
   "staff.ledger.nextPage": "اگلا",
   "staff.ledger.openingBalance": "ابتدائی بیلنس",

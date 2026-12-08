@@ -33,7 +33,6 @@ export const staffEnglishMessages = {
   "staff.ledger.debit": "Debit",
   "staff.ledger.description": "Description",
   "staff.ledger.document": "Document",
-  "staff.ledger.find": "Find a staff member",
   "staff.ledger.from": "From",
   "staff.ledger.nextPage": "Next",
   "staff.ledger.openingBalance": "Opening balance",
