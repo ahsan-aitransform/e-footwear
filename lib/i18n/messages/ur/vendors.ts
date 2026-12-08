@@ -32,7 +32,6 @@ export const vendorsUrduMessages: Record<keyof typeof vendorsEnglishMessages, st
   "vendors.ledger.debit": "ڈیبٹ",
   "vendors.ledger.description": "تفصیل",
   "vendors.ledger.document": "دستاویز",
-  "vendors.ledger.find": "سپلائر تلاش کریں",
   "vendors.ledger.from": "از",
   "vendors.ledger.nextPage": "اگلا",
   "vendors.ledger.openingBalance": "ابتدائی بیلنس",

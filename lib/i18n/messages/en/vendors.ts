@@ -30,7 +30,6 @@ export const vendorsEnglishMessages = {
   "vendors.ledger.debit": "Debit",
   "vendors.ledger.description": "Description",
   "vendors.ledger.document": "Document",
-  "vendors.ledger.find": "Find a vendor",
   "vendors.ledger.from": "From",
   "vendors.ledger.nextPage": "Next",
   "vendors.ledger.openingBalance": "Opening balance",

@@ -137,7 +137,7 @@ export function ContactListPage({
           render: (row) => (
             <div className="flex justify-end gap-1">
               {mayOpenDetail && (
-                <Button type="button" variant="ghost" size="icon-sm" aria-label={label("action.accountDetail")} onClick={() => router.push(`${config.routes.accountDetail}?${config.ledgerContactQueryName}=${row.id}&contactName=${encodeURIComponent(isStaff ? row.name : [row.code, row.name].filter(Boolean).join(" "))}`)}>
+                <Button type="button" variant="ghost" size="icon-sm" aria-label={label("action.accountDetail")} onClick={() => router.push(`${config.routes.accountDetail}?${config.ledgerContactQueryName}=${row.id}&contactName=${encodeURIComponent(row.name)}`)}>
                   <ReceiptText />
                 </Button>
               )}

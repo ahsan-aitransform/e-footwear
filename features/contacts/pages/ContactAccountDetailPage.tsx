@@ -8,18 +8,15 @@ import { FormResultNotice } from "@/components/feedback/InlineNotice";
 import { LoadingIndicator } from "@/components/feedback/LoadingIndicator";
 import { DateField } from "@/components/forms/DateField";
 import { FormField } from "@/components/forms/FormField";
-import { NativeSelect } from "@/components/forms/NativeSelect";
 import { SearchableSelect } from "@/components/forms/SearchableSelect";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionCard } from "@/components/layout/SectionCard";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useApiQuery } from "@/lib/api/hooks/useApiQuery";
 import { useCursorPages } from "@/lib/api/hooks/useCursorPages";
 import { QueryStringParameterNames } from "@/lib/constants/paginationDefaults";
 import { useSuggestionSearch } from "@/lib/api/hooks/useSuggestionSearch";
-import { SUGGESTION_MINIMUM_LENGTH } from "@/lib/constants/paginationDefaults";
 import type { MessageKey } from "@/lib/i18n/messageKeys";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { formatWholeRupees } from "@/lib/money/wholeRupeeAmount";
@@ -53,16 +50,14 @@ export function ContactAccountDetailPage({ config }: { config: ContactScreenConf
   const [searched, setSearched] = useState({ contactId, fromDate, toDate });
   const pages = useCursorPages(JSON.stringify(searched));
 
-  // Staff are chosen from one dropdown that lists them at once; vendors are searched for first.
-  const isStaff = config.kind === "staff";
-  const candidates = useApiQuery<ContactLookupItemResponse[]>(config.endpoints.lookup, { query: { searchText: search.isReady ? search.searchText : undefined }, enabled: isStaff || search.isReady });
-  const found = isStaff || search.isReady ? (candidates.data ?? []) : [];
+  // The dropdown lists contacts at once; typing searches the server, for a list too long to load whole.
+  const candidates = useApiQuery<ContactLookupItemResponse[]>(config.endpoints.lookup, { query: { searchText: search.isReady ? search.searchText : undefined } });
+  const found = candidates.data ?? [];
   const choices = chosenContact && !found.some((candidate) => candidate.id === chosenContact.id) ? [chosenContact, ...found] : found;
   const ledger = useApiQuery<ContactLedgerResponse>(config.endpoints.ledger ?? null, {
     query: { [config.ledgerContactQueryName]: searched.contactId, from: searched.fromDate || undefined, to: searched.toDate || undefined, [QueryStringParameterNames.cursor]: pages.cursor, [QueryStringParameterNames.pageSize]: LEDGER_PAGE_SIZE },
     enabled: searched.contactId !== "",
   });
-  const labelOf = (candidate: ContactLookupItemResponse) => [candidate.code, candidate.name].filter(Boolean).join(" ");
   const chooseContact = (nextId: string) => {
     setContactId(nextId);
     setChosenContact(choices.find((candidate) => candidate.id === nextId) ?? null);
@@ -92,41 +87,19 @@ export function ContactAccountDetailPage({ config }: { config: ContactScreenConf
         }}
       >
         <div className="grid items-end gap-4 sm:grid-cols-2">
-          {isStaff ? (
-            <FormField label={text("ledger.contact")} name="ledgerContact">
-              {(controlProps) => (
-                <SearchableSelect
-                  {...controlProps}
-                  options={choices.map((candidate) => ({ value: candidate.id, label: candidate.name, keywords: `${candidate.code} ${candidate.phone ?? ""}` }))}
-                  value={contactId || null}
-                  onValueChange={(nextId) => chooseContact(nextId ?? "")}
-                  onQueryChange={setSearchText}
-                  placeholder={translateMessage("masterData.choose")}
-                  isClearable
-                />
-              )}
-            </FormField>
-          ) : (
-            <>
-              <FormField label={text("ledger.find")} name="ledgerContactSearch" hint={search.isTooShort ? translateMessage("common.typeMoreToSearch", { count: SUGGESTION_MINIMUM_LENGTH }) : undefined}>
-                {(controlProps) => <Input {...controlProps} type="search" value={searchText} onChange={(event) => setSearchText(event.target.value)} />}
-              </FormField>
-              <FormField label={text("ledger.contact")} name="ledgerContact">
-                {(controlProps) => (
-                  <NativeSelect
-                    {...controlProps}
-                    value={contactId}
-                    onChange={(event) => chooseContact(event.target.value)}
-                  >
-                    <option value="">{translateMessage("masterData.choose")}</option>
-                    {choices.map((candidate) => (
-                      <option key={candidate.id} value={candidate.id}>{labelOf(candidate)}</option>
-                    ))}
-                  </NativeSelect>
-                )}
-              </FormField>
-            </>
-          )}
+          <FormField label={text("ledger.contact")} name="ledgerContact">
+            {(controlProps) => (
+              <SearchableSelect
+                {...controlProps}
+                options={choices.map((candidate) => ({ value: candidate.id, label: candidate.name, keywords: `${candidate.code} ${candidate.phone ?? ""}` }))}
+                value={contactId || null}
+                onValueChange={(nextId) => chooseContact(nextId ?? "")}
+                onQueryChange={setSearchText}
+                placeholder={translateMessage("masterData.choose")}
+                isClearable
+              />
+            )}
+          </FormField>
           <DateField label={text("ledger.from")} name="ledgerFrom" value={fromDate} onValueChange={setFromDate} />
           <DateField label={text("ledger.to")} name="ledgerTo" value={toDate} onValueChange={setToDate} />
         </div>
