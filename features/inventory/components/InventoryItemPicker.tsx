@@ -2,7 +2,7 @@
 
 import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { Search } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { InlineNotice } from "@/components/feedback/InlineNotice";
 import { ProductSizeChoices } from "@/components/forms/ProductSizeChoices";
 import { Button } from "@/components/ui/button";
@@ -31,11 +31,11 @@ export function InventoryItemPicker({
   const [results, setResults] = useState<InventoryItemResponse[]>([]);
   const [message, setMessage] = useErrorMessage();
   const [isBusy, setIsBusy] = useState(false);
+  const inputReference = useRef<HTMLInputElement>(null);
   const { sizes, resolveBarcode, clearSizes } = useSizesOfProductCode();
 
   function chooseItem(item: InventoryItemResponse) {
     onItemChosen(item);
-    setText("");
     setResults([]);
     setMessage(undefined);
     clearSizes();
@@ -43,7 +43,11 @@ export function InventoryItemPicker({
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (text.trim() !== "") void findItem(text.trim());
+    const typedText = text.trim();
+    if (typedText === "") return;
+    // The box stays usable while the item is looked up, so a scanner can go on: the next scan types over the selected text.
+    inputReference.current?.select();
+    void findItem(typedText);
   }
 
   async function findItem(typedText: string) {
@@ -62,8 +66,12 @@ export function InventoryItemPicker({
     if (found.data.length === 0) return setMessage(translateMessage("inventory.picker.nothingFound"));
     const sameLetters = found.data.filter((item) => item.barcode.toLowerCase() === barcode.toLowerCase());
     const scanned = found.data.find((item) => item.barcode === barcode) ?? (sameLetters.length === 1 ? sameLetters[0] : undefined);
-    if (scanned) return chooseItem(scanned);
-    if (found.data.length === 1) return chooseItem(found.data[0]);
+    const only = scanned ?? (found.data.length === 1 ? found.data[0] : undefined);
+    if (only) {
+      // clears what was looked up, never the next scan that is being typed
+      setText((current) => (current.trim() === typedText ? "" : current));
+      return chooseItem(only);
+    }
     setResults(found.data);
   }
 
@@ -71,16 +79,17 @@ export function InventoryItemPicker({
     <div className="space-y-2 print:hidden">
       <form onSubmit={handleSubmit} className="flex gap-2" role="search">
         <Input
+          ref={inputReference}
           name="inventoryItemSearch"
           value={text}
           onChange={(event) => setText(event.target.value)}
           placeholder={translateMessage("inventory.picker.placeholder")}
           aria-label={translateMessage("inventory.picker.label")}
-          disabled={isDisabled || isBusy}
+          disabled={isDisabled}
           autoComplete="off"
           dir="ltr"
         />
-        <Button type="submit" variant="outline" disabled={isDisabled || isBusy || text.trim() === ""}>
+        <Button type="submit" variant="outline" disabled={isDisabled || isBusy || text.trim() === ""} aria-busy={isBusy}>
           <Search />
           {translateMessage("inventory.picker.find")}
         </Button>
@@ -94,7 +103,10 @@ export function InventoryItemPicker({
               <button
                 type="button"
                 className="flex w-full items-center justify-between gap-3 px-3 py-2 text-start text-sm hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
-                onClick={() => chooseItem(item)}
+                onClick={() => {
+                  setText("");
+                  chooseItem(item);
+                }}
               >
                 <span>
                   {item.productName} <span className="text-muted-foreground">({translateMessage("inventory.common.size")} {item.sizeCode}{item.colorName ? `, ${item.colorName}` : ""})</span>

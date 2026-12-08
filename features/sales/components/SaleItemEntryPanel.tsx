@@ -104,7 +104,8 @@ export function SaleItemEntryPanel({
     };
   }, [pendingProductId, screen]);
 
-  function addPendingEntry(entry: PendingEntry) {
+  // `scannedText` is the barcode that brought the item: only that is cleared, never the next scan that is being typed.
+  function addPendingEntry(entry: PendingEntry, scannedText?: string) {
     const quantity = entry.quantity ?? 0;
     const unitPrice = entry.unitPrice ?? entry.item.suggestedUnitPrice;
     if (!(quantity > 0)) {
@@ -122,25 +123,32 @@ export function SaleItemEntryPanel({
     });
     setPending(null);
     setPictureUrl(null);
-    setBarcodeText("");
+    if (scannedText === undefined) setBarcodeText("");
+    else clearScannedText(scannedText);
     setSearchText("");
     setMessage(undefined);
     barcodeInputRef.current?.focus();
   }
 
+  function clearScannedText(scannedText: string) {
+    setBarcodeText((current) => (current.trim() === scannedText ? "" : current));
+  }
+
   async function lookUpBarcode(barcode = barcodeText.trim()) {
     if (barcode === "") return;
     setMessage(undefined);
+    // The next scan types over the selected text while this one is looked up.
+    barcodeInputRef.current?.select();
     const barcodeToAdd = await resolveBarcode(barcode);
     if (barcodeToAdd === null) {
-      setBarcodeText("");
+      clearScannedText(barcode);
       barcodeInputRef.current?.focus();
       return;
     }
     const result = await apiRequest<SaleItemResponse>(screen.itemByBarcodePath, { query: { storeId, barcode: barcodeToAdd } });
     if (!result.ok) {
       setMessage(result.problem.message);
-      setBarcodeText("");
+      clearScannedText(barcode);
       barcodeInputRef.current?.focus();
       return;
     }
@@ -149,7 +157,7 @@ export function SaleItemEntryPanel({
       setPending(createPendingEntry(result.data));
       return;
     }
-    addPendingEntry(createPendingEntry(result.data));
+    addPendingEntry(createPendingEntry(result.data), barcode);
   }
 
   function handleBarcodeKeyDown(event: KeyboardEvent<HTMLInputElement>) {

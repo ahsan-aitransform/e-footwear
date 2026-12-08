@@ -47,7 +47,16 @@ export function StockTransferMultiPage() {
   const mayCreate = hasPermission(PermissionCodes.INVOICE.STOCK_TRANSFER_MULTI.ADD) && hasPermission(PermissionCodes.RESTRICTED_OPERATIONS.STOCK.TRANSFER_CREATE);
   const destinationStores = (stores.data ?? []).filter((store) => store.id !== storeId);
 
+  // With one destination chosen every scan adds a piece for it; with several the screen cannot know which store the piece is for.
   function addItem(item: InventoryItemResponse) {
+    const onlyStoreId = destinationStoreIds.length === 1 ? destinationStoreIds[0] : undefined;
+    if (onlyStoreId) {
+      setCellText((current) => {
+        const quantity = Number(current[item.variantId]?.[onlyStoreId] || 0);
+        if (!Number.isFinite(quantity)) return current;
+        return { ...current, [item.variantId]: { ...current[item.variantId], [onlyStoreId]: String(quantity + 1) } };
+      });
+    }
     setItems((current) =>
       current.some((candidate) => candidate.variantId === item.variantId)
         ? current
