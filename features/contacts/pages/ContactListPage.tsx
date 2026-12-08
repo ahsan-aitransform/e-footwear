@@ -20,6 +20,7 @@ import { ApiEndpoints } from "@/lib/constants/apiEndpoints";
 import { ToneNames } from "@/lib/design/semanticTones";
 import type { MessageKey } from "@/lib/i18n/messageKeys";
 import { useTranslation } from "@/lib/i18n/useTranslation";
+import { useIsSingleStoreUser } from "@/lib/session/useIsSingleStoreUser";
 import { formatWholeRupees } from "@/lib/money/wholeRupeeAmount";
 import { usePermissions } from "@/lib/permissions/usePermissions";
 import { showToast } from "@/lib/toast/toastStore";
@@ -61,6 +62,7 @@ export function ContactListPage({
   const [message, setMessage] = useErrorMessage();
 
   const isStaff = config.kind === "staff";
+  const isSingleStoreUser = useIsSingleStoreUser();
   const cities = useApiQuery<MasterListOptionResponse[]>(ApiEndpoints.masterData.optionsOfList(ApiEndpoints.masterData.cities), { enabled: config.isCityShown });
   const stores = useApiQuery<StoreSummaryResponse[]>(ApiEndpoints.stores.listAccessibleStores, { enabled: isStaff });
   const mayEdit = hasPermission(config.permissions.edit);
@@ -182,7 +184,7 @@ export function ContactListPage({
                     )}
                   </FormField>
                 )}
-                {isStaff && (
+                {isStaff && !isSingleStoreUser && (
                   <FormField label={text("field.store")} name="storeFilter">
                     {(controlProps) => (
                       <NativeSelect {...controlProps} value={storeId} onChange={(event) => setStoreId(event.target.value)}>

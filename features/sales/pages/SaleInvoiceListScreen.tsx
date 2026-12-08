@@ -26,6 +26,7 @@ import { RoleCodes } from "@/lib/constants/roleCodes";
 import { PermissionCodes } from "@/lib/contracts/permissionCodes";
 import { ToneNames } from "@/lib/design/semanticTones";
 import { useTranslation } from "@/lib/i18n/useTranslation";
+import { useIsSingleStoreUser } from "@/lib/session/useIsSingleStoreUser";
 import { formatWholeRupees } from "@/lib/money/wholeRupeeAmount";
 import { usePermissions } from "@/lib/permissions/usePermissions";
 import { useCurrentSession } from "@/lib/session/useSessionState";
@@ -80,6 +81,7 @@ export function SaleInvoiceListScreen({ mode }: { mode: SaleInvoiceListMode }) {
   const session = useCurrentSession();
   const { hasPermission } = usePermissions();
   const { stores } = useAccessibleStores();
+  const isSingleStoreUser = useIsSingleStoreUser();
   const isDeletedMode = mode === SaleInvoiceListModes.deleted;
   const permissions = isDeletedMode ? PermissionCodes.INVOICE.VIEW_DELETED_INVOICES : PermissionCodes.INVOICE.VIEW_INVOICES;
   const areFiltersShown = isDeletedMode || session?.roleCode !== RoleCodes.cashierSalesman;
@@ -260,7 +262,7 @@ export function SaleInvoiceListScreen({ mode }: { mode: SaleInvoiceListMode }) {
           filterFields={
             areFiltersShown ? (
               <div className="grid gap-3 sm:grid-cols-2">
-                <FormField label={translateMessage("sales.detail.store")} name="invoice-filter-store">
+                {!isSingleStoreUser && <FormField label={translateMessage("sales.detail.store")} name="invoice-filter-store">
                   {(controlProps) => (
                     <NativeSelect {...controlProps} value={draft.storeId} onChange={(event) => setDraft({ ...draft, storeId: event.target.value })}>
                       <option value="">{translateMessage("sales.list.allStores")}</option>
@@ -271,7 +273,7 @@ export function SaleInvoiceListScreen({ mode }: { mode: SaleInvoiceListMode }) {
                       ))}
                     </NativeSelect>
                   )}
-                </FormField>
+                </FormField>}
                 <DateField label={translateMessage("sales.list.fromDate")} name="invoice-filter-from" value={draft.fromDate} onValueChange={(fromDate) => setDraft({ ...draft, fromDate })} />
                 <DateField label={translateMessage("sales.list.toDate")} name="invoice-filter-to" value={draft.toDate} onValueChange={(toDate) => setDraft({ ...draft, toDate })} />
                 <div className="space-y-1.5">

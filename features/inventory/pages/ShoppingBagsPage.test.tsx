@@ -22,7 +22,11 @@ const daily = {
 };
 
 async function openScreen(...permissionCodes: string[]) {
-  const session = buildCompanyUserSession({ grantedPermissionCodes: permissionCodes });
+  return openScreenAs(false, ...permissionCodes);
+}
+
+async function openScreenAs(hasAccessToAllStores: boolean, ...permissionCodes: string[]) {
+  const session = buildCompanyUserSession({ grantedPermissionCodes: permissionCodes, hasAccessToAllStores });
   const handler = (request: RecordedRequest) => {
     const path = request.url.replace("/api/v1", "").split("?")[0];
     if (request.url.endsWith("/auth/me")) return { body: session };
@@ -62,7 +66,7 @@ describe("Shopping Bags screen", () => {
 
   it("asks for the days of the chosen store and dates only when Show is pressed", async () => {
     const user = userEvent.setup();
-    const requests = await openScreen(Bags.VIEW);
+    const requests = await openScreenAs(true, Bags.VIEW);
     const asks = () => requests.filter((request) => request.url.includes("/shopping-bags/daily")).length;
     const before = asks();
 
@@ -72,6 +76,16 @@ describe("Shopping Bags screen", () => {
     await user.click(screen.getByRole("button", { name: "Show" }));
 
     await waitFor(() => expect(requests.some((request) => request.url.includes("/shopping-bags/daily") && request.url.includes(`storeId=${TEST_STORE_ID}`))).toBe(true));
+  });
+
+  it("offers no store filter to a person who works in one store", async () => {
+    const user = userEvent.setup();
+    await openScreen(Bags.VIEW);
+
+    await user.click(screen.getByRole("button", { name: /^Filters/ }));
+
+    expect(await screen.findByRole("button", { name: "Show" })).toBeInTheDocument();
+    expect(screen.queryByLabelText("Store")).not.toBeInTheDocument();
   });
 
   it("shows the stock without any change buttons to a person who may only look", async () => {

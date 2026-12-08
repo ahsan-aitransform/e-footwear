@@ -1,9 +1,11 @@
 "use client";
 
+import { useEffect } from "react";
 import { useAccessibleStores } from "@/features/accounting/hooks/useAccessibleStores";
 import { FormField } from "@/components/forms/FormField";
 import { OptionSelect, type OptionSelectOption } from "@/components/forms/OptionSelect";
 import { useTranslation } from "@/lib/i18n/useTranslation";
+import { useIsSingleStoreUser } from "@/lib/session/useIsSingleStoreUser";
 import { salaryMonthMessageKeys, salaryYearOptions, type SalaryMonth } from "../logic/salaryMonth";
 
 // The month picker of the salary screens: a month and a year (a salary month has no day). Used on its own by the report filters.
@@ -58,13 +60,19 @@ export function SalaryPeriodSelectors({
   const { translateMessage } = useTranslation();
   const { stores } = useAccessibleStores();
   const storeOptions: OptionSelectOption[] = stores.map((store) => ({ value: store.id, label: store.name }));
+  const isSingleStoreUser = useIsSingleStoreUser();
+  const onlyStoreId = isSingleStoreUser ? (stores[0]?.id ?? "") : "";
+  // With one store there is nothing to ask: it is chosen for them.
+  useEffect(() => {
+    if (onlyStoreId && storeId !== onlyStoreId) onStoreIdChange(onlyStoreId);
+  }, [onlyStoreId, storeId, onStoreIdChange]);
   return (
     <div className="grid items-end gap-4 sm:grid-cols-3">
-      <FormField label={translateMessage("payroll.filter.store")} name={`${idPrefix}-store`}>
+      {!isSingleStoreUser && <FormField label={translateMessage("payroll.filter.store")} name={`${idPrefix}-store`}>
         {(controlProps) => (
           <OptionSelect {...controlProps} options={storeOptions} value={storeId} onValueChange={onStoreIdChange} emptyOptionLabel={translateMessage("payroll.filter.chooseStore")} />
         )}
-      </FormField>
+      </FormField>}
       <SalaryMonthSelectors salaryMonth={salaryMonth} onSalaryMonthChange={onSalaryMonthChange} idPrefix={idPrefix} />
     </div>
   );

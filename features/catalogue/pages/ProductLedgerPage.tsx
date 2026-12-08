@@ -23,6 +23,7 @@ import { useSizesOfProductCode } from "@/lib/api/hooks/useSizesOfProductCode";
 import { ApiEndpoints } from "@/lib/constants/apiEndpoints";
 import { PermissionCodes } from "@/lib/contracts/permissionCodes";
 import { useTranslation } from "@/lib/i18n/useTranslation";
+import { useIsSingleStoreUser } from "@/lib/session/useIsSingleStoreUser";
 import { formatQuantity } from "@/lib/money/quantityAndPercentage";
 import { formatWholeRupees } from "@/lib/money/wholeRupeeAmount";
 import { usePermissions } from "@/lib/permissions/usePermissions";
@@ -38,6 +39,7 @@ export function ProductLedgerPage() {
   const { translateMessage } = useTranslation();
   const { hasPermission } = usePermissions();
   const workingStoreId = useWorkingStoreId();
+  const isSingleStoreUser = useIsSingleStoreUser();
   const lookups = useCatalogueLookups();
   const [storeId, setStoreId] = useState<string | null>(workingStoreId);
   const [product, setProduct] = useState<PickedProduct | null>(null);
@@ -144,9 +146,9 @@ export function ProductLedgerPage() {
         {(close) => (
           <div className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
-              <FormField label={translateMessage("catalogue.filter.store")} name="catalogueLedgerStore" isRequired>
+              {!isSingleStoreUser && <FormField label={translateMessage("catalogue.filter.store")} name="catalogueLedgerStore" isRequired>
                 {(controlProps) => <SearchableSelect {...controlProps} options={lookups.storeOptions} value={storeId} onValueChange={setStoreId} />}
-              </FormField>
+              </FormField>}
               <ProductPicker path={ApiEndpoints.products.lookupForLedger} label={translateMessage("catalogue.field.productName")} name="catalogueLedgerProduct" picked={product} onPick={setProduct} />
               <TextInputField label={translateMessage("catalogue.field.barcode")} name="catalogueLedgerBarcode" dir="ltr" value={barcode} onChange={(event) => setBarcode(event.target.value)} hint={translateMessage("catalogue.ledger.barcodeHint")} />
               <DateField label={translateMessage("catalogue.ledger.fromDate")} name="catalogueLedgerFrom" value={fromDate} onValueChange={setFromDate} isRequired />

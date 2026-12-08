@@ -4,6 +4,7 @@ import { FormField } from "@/components/forms/FormField";
 import { SearchableMultiSelect } from "@/components/forms/SearchableMultiSelect";
 import { SearchableSelect } from "@/components/forms/SearchableSelect";
 import { useTranslation } from "@/lib/i18n/useTranslation";
+import { useIsSingleStoreUser } from "@/lib/session/useIsSingleStoreUser";
 import type { CatalogueLookups } from "../hooks/useCatalogueLookups";
 import type { ProductListFilterValues } from "../types/catalogueTypes";
 
@@ -51,9 +52,11 @@ export function CatalogueFilterFields({
   isInDialog?: boolean;
 }) {
   const { translateMessage } = useTranslation();
+  const isSingleStoreUser = useIsSingleStoreUser();
+  const shownFields = isSingleStoreUser ? fields.filter((field) => field !== "storeId") : fields;
   return (
     <div className={isInDialog ? "grid gap-4 sm:grid-cols-2" : "grid gap-4 sm:grid-cols-2 lg:grid-cols-4"}>
-      {fields.map((field) => (
+      {shownFields.map((field) => (
         <FormField key={field} label={translateMessage(labelByField[field])} name={`catalogue-filter-${field}`}>
           {(controlProps) => {
             const multiple = multipleSelections[field];
