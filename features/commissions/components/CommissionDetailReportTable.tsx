@@ -53,7 +53,7 @@ export function CommissionDetailReportTable({ report, isStoreShown }: { report: 
                 <TableCell dir="ltr">{entry.saleDate}</TableCell>
                 <TableCell dir="ltr">{entry.savedAt}</TableCell>
                 {isStoreShown && <TableCell>{entry.storeName}</TableCell>}
-                <TableCell dir="ltr">{entry.invoiceNumber}</TableCell>
+                <TableCell>{entry.originalInvoiceNumber ? translateMessage("commissions.entries.returnOf", { number: entry.invoiceNumber, original: entry.originalInvoiceNumber }) : <span dir="ltr">{entry.invoiceNumber}</span>}</TableCell>
                 <TableCell>{translateMessage(`commissions.entries.type.${entry.entryTypeCode as "EARN" | "REVERSAL"}`)}</TableCell>
                 <TableCell>{describeCommission(translateMessage, entry.calculationTypeCode, entry.rate, entry.fixedAmountPerPiece)}</TableCell>
                 <TableCell className="text-end" dir="ltr">{money(entry.baseAmount)}</TableCell>

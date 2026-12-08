@@ -50,7 +50,7 @@ export function CommissionEntriesPage() {
   const columns = useMemo<DataGridColumn<CommissionEntryResponse>[]>(
     () => [
       { key: "saleDate", header: translateMessage("commissions.entries.column.date"), isSortable: true, render: (entry) => <span dir="ltr">{entry.saleDate}</span> },
-      { key: "invoiceNumber", header: translateMessage("commissions.entries.column.invoice"), isSortable: true, render: (entry) => <span dir="ltr">{entry.invoiceNumber}</span> },
+      { key: "invoiceNumber", header: translateMessage("commissions.entries.column.invoice"), isSortable: true, render: (entry) => (entry.originalInvoiceNumber ? translateMessage("commissions.entries.returnOf", { number: entry.invoiceNumber, original: entry.originalInvoiceNumber }) : <span dir="ltr">{entry.invoiceNumber}</span>) },
       { key: "staffName", header: translateMessage("commissions.entries.column.staff"), isSortable: true, render: (entry) => `${entry.staffName} (${entry.staffDesignation})` },
       { key: "baseAmount", header: translateMessage("commissions.entries.column.base"), isSortable: true, alignment: "end", render: (entry) => <span dir="ltr">{money(entry.baseAmount)}</span> },
       { key: "commissionAmount", header: translateMessage("commissions.entries.column.commission"), isSortable: true, alignment: "end", render: (entry) => <span dir="ltr" className="font-semibold">{formatWholeRupees(entry.commissionAmount)}</span> },

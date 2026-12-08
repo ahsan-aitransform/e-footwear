@@ -160,6 +160,7 @@ export const commissionsUrduMessages: Record<keyof typeof commissionsEnglishMess
   "commissions.entries.totals.count": "{count} انوائس قطاریں",
   "commissions.entries.column.date": "فروخت کی تاریخ",
   "commissions.entries.column.invoice": "انوائس",
+  "commissions.entries.returnOf": "{number} (انوائس {original} کی واپسی)",
   "commissions.entries.column.store": "اسٹور",
   "commissions.entries.column.staff": "اسٹاف ممبر",
   "commissions.entries.column.plan": "پلان",

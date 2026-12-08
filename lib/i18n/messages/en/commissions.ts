@@ -162,6 +162,7 @@ export const commissionsEnglishMessages = {
   "commissions.entries.totals.count": "{count} invoice rows",
   "commissions.entries.column.date": "Sale date",
   "commissions.entries.column.invoice": "Invoice",
+  "commissions.entries.returnOf": "{number} (return of {original})",
   "commissions.entries.column.store": "Store",
   "commissions.entries.column.staff": "Staff member",
   "commissions.entries.column.plan": "Plan",

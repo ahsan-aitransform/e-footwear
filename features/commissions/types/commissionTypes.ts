@@ -161,6 +161,8 @@ export type CommissionEntryResponse = {
   saleDate: string;
   invoiceId: string;
   invoiceNumber: number;
+  // For an entry of a return invoice: the number of the sale the goods came back from.
+  originalInvoiceNumber?: number | null;
   entryTypeCode: string;
   calculationTypeCode: string;
   rate: number | null;
