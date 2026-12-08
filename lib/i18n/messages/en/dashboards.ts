@@ -25,7 +25,8 @@ export const dashboardsEnglishMessages = {
   "dashboards.tile.stockAudits": "Stock audits",
   "dashboards.tile.claims": "Product claims",
   "dashboards.chart.byStore": "Net sales by store",
-  "dashboards.chart.topProducts": "Top five products",
+  "dashboards.chart.topProducts": "Top ten products by quantity sold",
+  "dashboards.chart.piecesSold": "Pieces sold",
   "dashboards.noStaffLink": "Commission cannot be shown because your login is not linked to a staff member.",
   // <dashboards-messages:end> (shared file: add new dashboard messages above this marker, with Edit only)
 } as const;

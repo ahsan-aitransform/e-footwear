@@ -147,7 +147,7 @@ export function DashboardPage() {
             )}
             {data.topProducts && data.topProducts.length > 0 && (
               <ChartCard title={translateMessage("dashboards.chart.topProducts")}>
-                <RankedBars points={data.topProducts.map((product) => ({ key: product.key, label: product.name, first: product.netSalesAmount }))} series={series} title={translateMessage("dashboards.chart.topProducts")} formatValue={money} />
+                <RankedBars points={data.topProducts.map((product) => ({ key: product.key, label: product.name, first: product.netQuantity }))} series={{ ...series, name: translateMessage("dashboards.chart.piecesSold") }} title={translateMessage("dashboards.chart.topProducts")} formatValue={formatQuantity} />
               </ChartCard>
             )}
           </div>

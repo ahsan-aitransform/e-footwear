@@ -26,7 +26,8 @@ export const dashboardsUrduMessages: Record<keyof typeof dashboardsEnglishMessag
   "dashboards.tile.stockAudits": "اسٹاک آڈٹ",
   "dashboards.tile.claims": "پروڈکٹ کلیم",
   "dashboards.chart.byStore": "اسٹور کے لحاظ سے خالص فروخت",
-  "dashboards.chart.topProducts": "پانچ سرفہرست پروڈکٹس",
+  "dashboards.chart.topProducts": "فروخت کی تعداد کے لحاظ سے دس سرفہرست پروڈکٹس",
+  "dashboards.chart.piecesSold": "فروخت شدہ تعداد",
   "dashboards.noStaffLink": "کمیشن نہیں دکھایا جا سکتا کیونکہ آپ کا لاگ ان کسی ملازم سے منسلک نہیں۔",
   // <dashboards-messages:end> (shared file: add new dashboards messages above this marker, with Edit only)
 };
