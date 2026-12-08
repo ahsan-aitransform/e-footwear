@@ -119,6 +119,7 @@ export const ApplicationRoutes = {
   claimReport: "/reports/claim",
   // Commissions (module hr-payroll-expenses slice 2, Part 16.2) and the two commission reports.
   commissionPlans: "/commissions/plans",
+  commissionStaffPlans: "/commissions/staff-plans",
   commissionEntries: "/commissions/entries",
   commissionReport: "/reports/commission",
   // Promotions (docx 2.12 to 2.16, Part 18): deals, special offers and their products, sales on stores, sales on categories, and the conflicts between promotions.
@@ -232,6 +233,7 @@ export const ApplicationRoutePatterns = {
   stockTransferReport: "/reports/stock-transfer",
   claimReport: "/reports/claim",
   commissionPlans: "/commissions/plans",
+  commissionStaffPlans: "/commissions/staff-plans",
   commissionEntries: "/commissions/entries",
   commissionReport: "/reports/commission",
   deals: "/promotions/deals",

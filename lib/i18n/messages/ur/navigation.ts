@@ -110,6 +110,7 @@ export const navigationUrduMessages: Record<keyof typeof navigationEnglishMessag
   "navigation.item.stockTransferReport": "اسٹاک ٹرانسفر رپورٹ",
   "navigation.item.claimReport": "کلیم رپورٹ",
   "navigation.item.commissionPlans": "کمیشن پلانز",
+  "navigation.item.commissionStaffPlans": "پلان کے مطابق اسٹاف",
   "navigation.item.commissionEntries": "کمیشن اندراجات",
   "navigation.item.commissionReport": "کمیشن رپورٹ",
   "navigation.item.deals": "ڈیلز",

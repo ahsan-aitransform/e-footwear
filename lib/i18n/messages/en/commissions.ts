@@ -1,6 +1,24 @@
 // Commission plans, commission entries and the two commission reports (module hr-payroll-expenses slice 2, Part 16.2). Keys: commissions.*.
 export const commissionsEnglishMessages = {
   // ---- Plans ----
+  "commissions.staffPlans.title": "Staff by Plan",
+  "commissions.staffPlans.subtitle": "Each staff member, store by store, and the commission plan they earn by today.",
+  "commissions.staffPlans.listTitle": "Staff and their plans",
+  "commissions.staffPlans.empty": "No staff to show",
+  "commissions.staffPlans.store": "Store",
+  "commissions.staffPlans.allStores": "All stores",
+  "commissions.staffPlans.plan": "Plan",
+  "commissions.staffPlans.allPlans": "All plans",
+  "commissions.staffPlans.noPlan": "No plan",
+  "commissions.staffPlans.staff": "Staff member",
+  "commissions.staffPlans.role": "Earns as",
+  "commissions.staffPlans.commission": "Commission",
+  "commissions.staffPlans.how": "Included",
+  "commissions.staffPlans.named": "Chosen by name",
+  "commissions.staffPlans.everybody": "Open to the whole role",
+  "commissions.staffPlans.rules": "Extra rules",
+  "commissions.staffPlans.dates": "Valid",
+  "commissions.staffPlans.loadFailed": "The staff list could not be loaded.",
   "commissions.plans.title": "Commission Plans",
   "commissions.plans.subtitle":
     "Who earns commission and how much. For example, give one salesman 3 percent of his sales: choose Salesmen, pick the person and enter 3.",

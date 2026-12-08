@@ -2,6 +2,24 @@ import type { commissionsEnglishMessages } from "../en/commissions";
 
 // Commission plans, entries and reports (module hr-payroll-expenses slice 2). Keys: commissions.*. Urdu wording is a draft for review by a native speaker.
 export const commissionsUrduMessages: Record<keyof typeof commissionsEnglishMessages, string> = {
+  "commissions.staffPlans.title": "پلان کے مطابق اسٹاف",
+  "commissions.staffPlans.subtitle": "ہر اسٹور کا اسٹاف اور وہ کمیشن پلان جس کے تحت آج کمیشن ملتا ہے۔",
+  "commissions.staffPlans.listTitle": "اسٹاف اور ان کے پلان",
+  "commissions.staffPlans.empty": "دکھانے کے لیے کوئی اسٹاف نہیں",
+  "commissions.staffPlans.store": "اسٹور",
+  "commissions.staffPlans.allStores": "تمام اسٹورز",
+  "commissions.staffPlans.plan": "پلان",
+  "commissions.staffPlans.allPlans": "تمام پلان",
+  "commissions.staffPlans.noPlan": "کوئی پلان نہیں",
+  "commissions.staffPlans.staff": "اسٹاف",
+  "commissions.staffPlans.role": "بطور",
+  "commissions.staffPlans.commission": "کمیشن",
+  "commissions.staffPlans.how": "شمولیت",
+  "commissions.staffPlans.named": "نام سے منتخب",
+  "commissions.staffPlans.everybody": "پورے کردار کے لیے",
+  "commissions.staffPlans.rules": "اضافی قواعد",
+  "commissions.staffPlans.dates": "مدت",
+  "commissions.staffPlans.loadFailed": "اسٹاف کی فہرست لوڈ نہیں ہو سکی۔",
   "commissions.plans.title": "کمیشن پلانز",
   "commissions.plans.subtitle":
     "کون کمیشن کماتا ہے اور کتنا۔ مثال کے طور پر ایک سیلزمین کو اس کی فروخت کا 3 فیصد دینے کے لیے سیلزمین منتخب کریں، شخص چنیں اور 3 لکھیں۔",

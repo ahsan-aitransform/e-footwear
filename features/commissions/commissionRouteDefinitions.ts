@@ -14,6 +14,13 @@ export const commissionRouteDefinitions: readonly ApplicationRouteDefinition[] =
     navigation: { labelMessageKey: "navigation.item.commissionPlans", iconName: "commission", groupCode: PermissionModuleCodes.COMMISSIONS, sortOrder: 10 },
   },
   {
+    routeKey: "commissionStaffPlans",
+    pathPattern: ApplicationRoutePatterns.commissionStaffPlans,
+    audience: "companyUser",
+    requiredPermissions: requireAnyPermission(PermissionCodes.COMMISSIONS.COMMISSION_PLANS.VIEW),
+    navigation: { labelMessageKey: "navigation.item.commissionStaffPlans", iconName: "commission", groupCode: PermissionModuleCodes.COMMISSIONS, sortOrder: 15 },
+  },
+  {
     routeKey: "commissionEntries",
     pathPattern: ApplicationRoutePatterns.commissionEntries,
     audience: "companyUser",

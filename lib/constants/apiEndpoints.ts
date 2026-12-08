@@ -376,6 +376,7 @@ export const ApiEndpoints = {
   },
   commissions: {
     plans: "/commissions/plans",
+    staffPlans: "/commissions/staff-plans",
     planById: (planId: string) => `/commissions/plans/${encodeURIComponent(planId)}`,
     planRules: (planId: string) => `/commissions/plans/${encodeURIComponent(planId)}/rules`,
     endPlanRule: (planId: string, ruleId: string) =>

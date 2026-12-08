@@ -228,3 +228,23 @@ export const CommissionLimits = {
   planNameMaximumLength: 120,
   maximumPercentage: 100,
 } as const;
+
+// One staff member in one role (salesman, and manager for managers) with the plan they earn by today; the plan fields are null when none applies.
+export type CommissionStaffPlanResponse = {
+  staffId: string;
+  staffCode: string;
+  staffName: string;
+  designation: string | null;
+  storeId: string;
+  storeName: string;
+  roleCode: "SALESMAN" | "MANAGER";
+  planId: string | null;
+  planName: string | null;
+  calculationTypeCode: string | null;
+  defaultRate: number | null;
+  defaultFixedAmountPerPiece: number | null;
+  validFrom: string | null;
+  validTo: string | null;
+  isNamedInPlan: boolean;
+  ruleCount: number;
+};

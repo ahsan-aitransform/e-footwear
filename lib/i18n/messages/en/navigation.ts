@@ -110,6 +110,7 @@ export const navigationEnglishMessages = {
   "navigation.item.stockTransferReport": "Stock Transfer Report",
   "navigation.item.claimReport": "Claim Report",
   "navigation.item.commissionPlans": "Commission Plans",
+  "navigation.item.commissionStaffPlans": "Staff by Plan",
   "navigation.item.commissionEntries": "Commission Entries",
   "navigation.item.commissionReport": "Commission Report",
   "navigation.item.deals": "Deals",
