@@ -20,6 +20,7 @@ import { useTranslation } from "@/lib/i18n/useTranslation";
 import { formatWholeRupees } from "@/lib/money/wholeRupeeAmount";
 import { usePermissions } from "@/lib/permissions/usePermissions";
 import { isUuid } from "@/lib/validation/isUuid";
+import { StaffFormDialog } from "@/features/staff/components/StaffFormDialog";
 import { StaffTransferDialog } from "../components/StaffTransferDialog";
 import { SalaryTermsForm } from "../components/SalaryTermsForm";
 import type { SalaryTermResponse, StaffDetailResponse, StaffTransferHistoryItemResponse } from "../types/staffTypes";
@@ -42,6 +43,7 @@ function StaffDetailContent({ staffId }: { staffId: string }) {
   const { hasPermission } = usePermissions();
   const detail = useApiQuery<StaffDetailResponse>(ApiEndpoints.staff.byId(staffId));
   const [isTransferOpen, setIsTransferOpen] = useState(false);
+  const [isEditOpen, setIsEditOpen] = useState(false);
 
   const mayEditSalary = hasPermission(PermissionCodes.HUMAN_RESOURCES.SALARY_TERMS.EDIT);
   const mayTransfer = hasPermission(PermissionCodes.HUMAN_RESOURCES.STAFF_TRANSFERS.ADD);
@@ -100,15 +102,26 @@ function StaffDetailContent({ staffId }: { staffId: string }) {
         actions={
           <div className="flex flex-wrap gap-2">
             {mayOpenStaff && (
-              <Link href={ApplicationRoutes.editStaffMember(profile.staffId)} className={buttonVariants({ variant: "outline" })}>
+              <Button type="button" variant="outline" onClick={() => setIsEditOpen(true)}>
                 <Pencil />
                 {translateMessage("humanResources.detail.editStaff")}
-              </Link>
+              </Button>
             )}
             {backLink}
           </div>
         }
       />
+
+      {isEditOpen && (
+        <StaffFormDialog
+          staffId={profile.staffId}
+          onClose={() => setIsEditOpen(false)}
+          onSaved={() => {
+            setIsEditOpen(false);
+            detail.refetch();
+          }}
+        />
+      )}
 
       <Tabs defaultValue="profile">
         <TabsList>

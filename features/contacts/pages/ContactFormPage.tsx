@@ -15,6 +15,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionCard } from "@/components/layout/SectionCard";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { useApiMutation } from "@/lib/api/hooks/useApiMutation";
 import { useApiQuery } from "@/lib/api/hooks/useApiQuery";
@@ -67,10 +68,19 @@ function valuesFromContact(contact: ContactDetailResponse, todayIsoDate: string)
   };
 }
 
-// New Vendor / New Staff and their edit pages share this form (customers use CustomerFormDialog); the config says which kind it is. The code is given by
+// The New Vendor page, its edit page and the staff dialog share this form (customers use CustomerFormDialog); the config says which kind it is. The code is given by
 // the server. A new staff member needs a store (later changes go through a transfer). An opening balance can be entered here (it is
 // posted as a reversal-and-repost entry, the same as the Opening Balance screen). A vendor has no birth date.
-export function ContactFormPage({ config, contactId }: { config: ContactScreenConfig; contactId?: string }) {
+// With `dialog` the form opens in a dialog over the current screen; without it the form is a page of its own.
+export function ContactFormPage({
+  config,
+  contactId,
+  dialog,
+}: {
+  config: ContactScreenConfig;
+  contactId?: string;
+  dialog?: { onClose: () => void; onSaved: () => void };
+}) {
   const { translateMessage } = useTranslation();
   const { hasPermission } = usePermissions();
   const router = useRouter();
@@ -111,11 +121,29 @@ export function ContactFormPage({ config, contactId }: { config: ContactScreenCo
     const result = loadedContact ? await update.execute({ ...body, rowVersion: loadedContact.rowVersion }) : await create.execute(body);
     if (!result.ok) return setMessage(result.problem.message);
     showToast(text("toast.saved"), ToneNames.success);
-    router.push(config.routes.viewContacts);
+    if (dialog) dialog.onSaved();
+    else router.push(config.routes.viewContacts);
   }
 
-  if (isEditing && contact.status === "loading") return <LoadingIndicator />;
-  if (isEditing && contact.status === "error") return <FormResultNotice errorMessage={contact.problem?.message} />;
+  const title = isEditing ? text("form.editTitle") : translateMessage(config.titleMessageKeys.newContact as MessageKey);
+  const subtitle = loadedContact ? `${text("field.code")}: ${loadedContact.code}` : text("form.subtitle");
+  const inDialog = (children: ReactNode) => (
+    <Dialog open onOpenChange={(open) => { if (!open) dialog?.onClose(); }}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{subtitle}</DialogDescription>
+        </DialogHeader>
+        {children}
+      </DialogContent>
+    </Dialog>
+  );
+
+  // Until an edited contact has arrived there is no form: saving then would create a new one.
+  if (isEditing && !loadedContact) {
+    const waiting = contact.status === "error" ? <FormResultNotice errorMessage={contact.problem?.message} /> : <LoadingIndicator />;
+    return dialog ? inDialog(waiting) : waiting;
+  }
 
   const section = (title: string, children: ReactNode) => (
     <SectionCard title={title}>
@@ -123,12 +151,9 @@ export function ContactFormPage({ config, contactId }: { config: ContactScreenCo
     </SectionCard>
   );
 
-  return (
+  const form = (
     <form onSubmit={handleSubmit} className="space-y-6" noValidate>
-      <PageHeader
-        title={isEditing ? text("form.editTitle") : translateMessage(config.titleMessageKeys.newContact as MessageKey)}
-        subtitle={loadedContact ? `${text("field.code")}: ${loadedContact.code}` : text("form.subtitle")}
-      />
+      {!dialog && <PageHeader title={title} subtitle={subtitle} />}
 
       {section(
         text("section.identity"),
@@ -205,10 +230,12 @@ export function ContactFormPage({ config, contactId }: { config: ContactScreenCo
       <FormResultNotice errorMessage={message} />
       <div className="flex gap-2">
         {maySave && <SubmitButton label={translateMessage("masterData.action.save")} pendingLabel={translateMessage("masterData.action.saving")} isPending={create.isPending || update.isPending} />}
-        <Button type="button" variant="outline" onClick={() => router.push(config.routes.viewContacts)}>
-          {text("action.back")}
+        <Button type="button" variant="outline" onClick={() => (dialog ? dialog.onClose() : router.push(config.routes.viewContacts))}>
+          {dialog ? translateMessage("common.cancel") : text("action.back")}
         </Button>
       </div>
     </form>
   );
+
+  return dialog ? inDialog(form) : form;
 }

@@ -3,7 +3,7 @@ import type { humanResourcesEnglishMessages } from "../en/humanResources";
 // Staff screens (module hr-payroll-expenses, slice 1). Keys: humanResources.*. Urdu wording is a draft for review by a native speaker.
 export const humanResourcesUrduMessages: Record<keyof typeof humanResourcesEnglishMessages, string> = {
   "humanResources.staff.title": "عملہ",
-  "humanResources.staff.subtitle": "آپ کی دکانوں میں کام کرنے والے سب لوگ، ان کی تنخواہ کی شرائط کے ساتھ۔ نیا عملہ کی اسکرین سے عملہ شامل کریں۔",
+  "humanResources.staff.subtitle": "آپ کی دکانوں میں کام کرنے والے سب لوگ، ان کی تنخواہ کی شرائط کے ساتھ۔ عملہ شامل کرنے کے بٹن سے عملہ شامل کریں۔",
   "humanResources.staff.addStaff": "نیا عملے کا فرد",
   "humanResources.staff.searchPlaceholder": "نام، کوڈ یا عہدے سے تلاش کریں",
   "humanResources.staff.filter.store": "دکان",
@@ -20,7 +20,7 @@ export const humanResourcesUrduMessages: Record<keyof typeof humanResourcesEngli
   "humanResources.staff.status.current": "کام کر رہا ہے",
   "humanResources.staff.status.former": "چھوڑ چکا",
   "humanResources.staff.empty.title": "کوئی عملہ نہیں ملا",
-  "humanResources.staff.empty.text": "نیا عملہ کے ذریعے عملے کا فرد شامل کریں، یا فلٹر بدلیں۔",
+  "humanResources.staff.empty.text": "عملہ شامل کرنے کے بٹن سے عملے کا فرد شامل کریں، یا فلٹر بدلیں۔",
   "humanResources.payFrequency.MONTHLY": "ماہانہ",
   "humanResources.payFrequency.BIWEEKLY": "ہر دو ہفتے",
   "humanResources.payFrequency.WEEKLY": "ہفتہ وار",

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { UserPlus } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -10,9 +9,10 @@ import { ToneBadge } from "@/components/feedback/ToneBadge";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionCard } from "@/components/layout/SectionCard";
 import { PermissionGate } from "@/components/permissions/PermissionGate";
-import { buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { StaffFormDialog } from "@/features/staff/components/StaffFormDialog";
 import { StoreFilterSelect } from "@/features/payroll/components/StoreFilterSelect";
 import { ApiEndpoints } from "@/lib/constants/apiEndpoints";
 import { ApplicationRoutes } from "@/lib/constants/applicationRoutes";
@@ -23,13 +23,15 @@ import { formatWholeRupees } from "@/lib/money/wholeRupeeAmount";
 import { requireAnyPermission } from "@/lib/permissions/permissionChecks";
 import type { StaffListItemResponse } from "../types/staffTypes";
 
-// Staff: everyone who works in the stores the person may use, with the store, designation and basic pay. A person is added with New Staff.
+// Staff: everyone who works in the stores the person may use, with the store, designation and basic pay. A person is added with the Add staff button.
 // opening a row shows their pay terms, salary history and store history. Former staff (who have a leaving date in the past) are hidden unless asked for.
 export function StaffListPage() {
   const { translateMessage } = useTranslation();
   const router = useRouter();
   const [storeId, setStoreId] = useState("");
   const [includeFormerStaff, setIncludeFormerStaff] = useState(false);
+  const [isAddOpen, setIsAddOpen] = useState(false);
+  const [savedCounter, setSavedCounter] = useState(0);
 
   const columns = useMemo<DataGridColumn<StaffListItemResponse>[]>(
     () => [
@@ -61,10 +63,10 @@ export function StaffListPage() {
         subtitle={translateMessage("humanResources.staff.subtitle")}
         actions={
           <PermissionGate requirement={requireAnyPermission(PermissionCodes.HUMAN_RESOURCES.NEW_STAFF.ADD)}>
-            <Link href={ApplicationRoutes.newStaffMember} className={buttonVariants()}>
+            <Button type="button" onClick={() => setIsAddOpen(true)}>
               <UserPlus />
               {translateMessage("humanResources.staff.addStaff")}
-            </Link>
+            </Button>
           </PermissionGate>
         }
       />
@@ -97,8 +99,18 @@ export function StaffListPage() {
           searchPlaceholder={translateMessage("humanResources.staff.searchPlaceholder")}
           onRowOpen={(staff) => router.push(ApplicationRoutes.staffDetail(staff.staffId))}
           offlineCacheName="staffList"
+          refreshKey={savedCounter}
         />
       </SectionCard>
+      {isAddOpen && (
+        <StaffFormDialog
+          onClose={() => setIsAddOpen(false)}
+          onSaved={() => {
+            setIsAddOpen(false);
+            setSavedCounter((counter) => counter + 1);
+          }}
+        />
+      )}
     </div>
   );
 }

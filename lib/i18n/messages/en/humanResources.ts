@@ -1,7 +1,7 @@
 // Staff screens (module hr-payroll-expenses, slice 1: staff and payroll). Keys: humanResources.*
 export const humanResourcesEnglishMessages = {
   "humanResources.staff.title": "Staff",
-  "humanResources.staff.subtitle": "Everyone who works in your stores, with their pay terms. Add staff with New Staff.",
+  "humanResources.staff.subtitle": "Everyone who works in your stores, with their pay terms. Add people with the Add staff button.",
   "humanResources.staff.addStaff": "New staff member",
   "humanResources.staff.searchPlaceholder": "Search by name, code or designation",
   "humanResources.staff.filter.store": "Store",
@@ -18,7 +18,7 @@ export const humanResourcesEnglishMessages = {
   "humanResources.staff.status.current": "Working",
   "humanResources.staff.status.former": "Left",
   "humanResources.staff.empty.title": "No staff found",
-  "humanResources.staff.empty.text": "Add a staff member with New Staff, or change the filters.",
+  "humanResources.staff.empty.text": "Add a staff member with the Add staff button, or change the filters.",
   "humanResources.payFrequency.MONTHLY": "Monthly",
   "humanResources.payFrequency.BIWEEKLY": "Every two weeks",
   "humanResources.payFrequency.WEEKLY": "Weekly",

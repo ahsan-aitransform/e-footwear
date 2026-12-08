@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { NewStaffPage } from "@/features/staff/pages/NewStaffPage";
+import { StaffFormDialog } from "@/features/staff/components/StaffFormDialog";
 import { PermissionCodes } from "@/lib/contracts/permissionCodes";
 import { installFetchMock } from "@/tests/support/fetchMock";
 import { buildCompanyUserSession, resetBrowserStateForTests, seedVerifiedSession } from "@/tests/support/sessionFixtures";
@@ -32,7 +32,7 @@ describe("new vendor form", () => {
 
   it("is not changed for staff, who still have one", async () => {
     await signIn([PermissionCodes.HUMAN_RESOURCES.NEW_STAFF.VIEW, PermissionCodes.HUMAN_RESOURCES.NEW_STAFF.ADD]);
-    render(<NewStaffPage />);
+    render(<StaffFormDialog onClose={vi.fn()} onSaved={vi.fn()} />);
 
     expect(await screen.findByLabelText(/Birth date/i)).toBeInTheDocument();
   });

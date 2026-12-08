@@ -22,8 +22,6 @@ export const staffScreenConfig: ContactScreenConfig = {
     accountDetailPrint: PermissionCodes.HUMAN_RESOURCES.STAFF_ACCOUNT_DETAIL.PRINT,
   },
   routes: {
-    newContact: ApplicationRoutes.newStaffMember,
-    editContact: ApplicationRoutes.editStaffMember,
     viewContacts: ApplicationRoutes.viewStaffMembers,
     accountDetail: ApplicationRoutes.staffAccountDetail,
   },

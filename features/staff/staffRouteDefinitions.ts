@@ -21,10 +21,7 @@ function screenRoute(
 }
 
 export const staffRouteDefinitions: readonly ApplicationRouteDefinition[] = [
-  // The new page needs the Add permission to open; editing an existing one (the edit page) needs View and the form needs Edit to save.
-  screenRoute("newStaffMember", ApplicationRoutePatterns.newStaffMember, PermissionCodes.HUMAN_RESOURCES.NEW_STAFF.ADD,
-    { labelMessageKey: "navigation.item.newStaffMember", iconName: "contact", sortOrder: 11 }),
-  screenRoute("editStaffMember", ApplicationRoutePatterns.editStaffMember, PermissionCodes.HUMAN_RESOURCES.NEW_STAFF.VIEW, undefined),
+  // Adding and editing are dialogs on View Staff.
   screenRoute("viewStaffMembers", ApplicationRoutePatterns.viewStaffMembers, PermissionCodes.HUMAN_RESOURCES.VIEW_STAFF.VIEW,
     { labelMessageKey: "navigation.item.viewStaffMembers", iconName: "contact", sortOrder: 12 }),
   screenRoute("staffAccountDetail", ApplicationRoutePatterns.staffAccountDetail, PermissionCodes.HUMAN_RESOURCES.STAFF_ACCOUNT_DETAIL.VIEW,

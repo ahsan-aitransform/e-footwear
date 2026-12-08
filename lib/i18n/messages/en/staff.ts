@@ -4,7 +4,7 @@ export const staffEnglishMessages = {
   "staff.action.back": "Back to the list",
   "staff.balance.payable": "Cr (we owe)",
   "staff.balance.receivable": "Dr (owes us)",
-  "staff.empty.text": "Change the filters or add one with New Staff.",
+  "staff.empty.text": "Change the filters or add one with Add staff.",
   "staff.empty.title": "No staff found",
   "staff.field.balance": "Balance",
   "staff.field.birthDate": "Birth date",
