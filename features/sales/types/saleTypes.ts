@@ -14,7 +14,8 @@ export const ReturnedItemConditionCodes = { sellable: "SELLABLE", damaged: "DAMA
 export type ReturnedItemConditionCode = (typeof ReturnedItemConditionCodes)[keyof typeof ReturnedItemConditionCodes];
 
 export const SalePaymentMethodCodes = { cash: "CASH", card: "CARD", bankTransfer: "BANK_TRANSFER", cheque: "CHEQUE", online: "ONLINE" } as const;
-export type SalePaymentMethodCode = (typeof SalePaymentMethodCodes)[keyof typeof SalePaymentMethodCodes];
+// A built-in code, or the code of a method the owner created (JazzCash, EasyPaisa ...).
+export type SalePaymentMethodCode = (typeof SalePaymentMethodCodes)[keyof typeof SalePaymentMethodCodes] | (string & {});
 
 export const SalePrintFormatCodes = { thermal: "THERMAL", a4: "A4", a5: "A5" } as const;
 export type SalePrintFormatCode = (typeof SalePrintFormatCodes)[keyof typeof SalePrintFormatCodes];

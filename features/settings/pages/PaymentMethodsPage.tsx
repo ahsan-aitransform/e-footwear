@@ -9,7 +9,7 @@ import type { PaymentMethodsSettings } from "@/lib/types/settings";
 import { PaymentMethodsForm } from "../components/PaymentMethodsForm";
 import { CompanySettingsSection } from "../components/SettingsSection";
 
-// Payment Methods: which of the five methods the till offers, with display names and order.
+// Payment Methods: the ways of paying the till offers (the built-in ones and those the owner adds), with display names and order.
 export function PaymentMethodsPage() {
   const { translateMessage } = useTranslation();
   const { hasPermission } = usePermissions();

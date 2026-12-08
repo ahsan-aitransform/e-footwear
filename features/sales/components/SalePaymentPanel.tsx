@@ -66,7 +66,7 @@ export function SalePaymentPanel({
   }
 
   function methodName(method: SalePaymentMethodResponse) {
-    return (languageCode === "ur" ? method.displayNameUrdu : null) || method.displayNameEnglish || translateMessage(`settings.paymentMethod.${method.code}`);
+    return (languageCode === "ur" ? method.displayNameUrdu : null) || method.displayNameEnglish || translateMessage(`settings.paymentMethod.${method.code}` as "settings.paymentMethod.CASH");
   }
 
   // A new payment starts with what is still unpaid.
