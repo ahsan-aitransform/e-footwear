@@ -143,9 +143,20 @@ export function SaleInvoiceListScreen({ mode }: { mode: SaleInvoiceListMode }) {
       ),
     },
     { key: "customerName", header: translateMessage("sales.header.customer"), isSortable: true, render: (row) => row.customerName ?? row.walkInCustomerName ?? "" },
+    { key: "customerPhone", header: translateMessage("sales.list.customerPhone"), render: (row) => <span dir="ltr">{row.customerPhone ?? ""}</span> },
+    {
+      key: "barcodes",
+      header: translateMessage("sales.list.barcodes"),
+      render: (row) => (
+        <span className="flex flex-col" dir="ltr">
+          {(row.barcodes ?? []).map((barcode, index) => (
+            <span key={`${barcode}-${index}`}>{barcode}</span>
+          ))}
+        </span>
+      ),
+    },
     { key: "salesmanName", header: translateMessage("sales.header.salesman"), isSecondary: true, render: (row) => row.salesmanName ?? "" },
     { key: "netAmount", header: translateMessage("sales.totals.netBill"), alignment: "end", isSortable: true, render: (row) => <span dir="ltr">{formatWholeRupees(row.netAmount)}</span> },
-    { key: "shoppingBagCount", header: translateMessage("sales.detail.shoppingBags"), alignment: "end", render: (row) => <span dir="ltr">{row.shoppingBagCount}</span> },
     {
       key: "statusCode",
       header: translateMessage("sales.list.status"),

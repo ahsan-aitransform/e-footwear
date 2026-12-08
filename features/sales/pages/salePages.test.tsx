@@ -159,6 +159,8 @@ const returnableInvoice: ReturnableInvoiceResponse = {
 
 const listItem: SaleInvoiceListItemResponse = {
   shoppingBagCount: 3,
+  customerPhone: "0300-1234567",
+  barcodes: ["BC-42"],
   id: "invoice-1",
   storeId: TEST_STORE_ID,
   storeName: "Main Store",
@@ -618,13 +620,14 @@ describe("View Invoices and View Deleted Invoices", () => {
     return { status: 404, body: {} };
   });
 
-  it("shows the shopping bags each invoice took in its own column", async () => {
+  it("shows the customer phone and the barcodes of each invoice, and no shopping bags column", async () => {
     await openScreen(viewPermissions, server, <ViewInvoicesPage />);
     expect(await screen.findByText("Walk-in Ali")).toBeInTheDocument();
     const headers = screen.getAllByRole("columnheader").map((header) => header.textContent?.trim());
-    expect(headers).toContain("Shopping bags");
+    expect(headers).not.toContain("Shopping bags");
     const row = screen.getByText("Walk-in Ali").closest("tr")!;
-    expect(within(row).getAllByRole("cell")[headers.indexOf("Shopping bags")]).toHaveTextContent("3");
+    expect(within(row).getAllByRole("cell")[headers.indexOf("Customer phone")]).toHaveTextContent("0300-1234567");
+    expect(within(row).getAllByRole("cell")[headers.indexOf("Barcodes")]).toHaveTextContent("BC-42");
   });
 
   it("lists invoices and opens the detail", async () => {

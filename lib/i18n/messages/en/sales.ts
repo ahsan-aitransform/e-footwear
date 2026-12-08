@@ -106,6 +106,8 @@ export const salesEnglishMessages = {
   "sales.list.empty": "No invoices match",
   "sales.list.exchange": "exchange",
   "sales.list.fromDate": "From date",
+  "sales.list.customerPhone": "Customer phone",
+  "sales.list.barcodes": "Barcodes",
   "sales.list.invoiceNumber": "Invoice #",
   "sales.list.maximumAmount": "Largest amount",
   "sales.list.minimumAmount": "Smallest amount",

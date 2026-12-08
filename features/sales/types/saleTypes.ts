@@ -205,6 +205,8 @@ export type SaleInvoiceListItemResponse = {
   voidedAt: string | null;
   voidedByName: string | null;
   shoppingBagCount: number;
+  customerPhone: string | null;
+  barcodes: string[];
 };
 
 export type SaleItemResponse = {

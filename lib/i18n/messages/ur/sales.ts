@@ -108,6 +108,8 @@ export const salesUrduMessages: Record<keyof typeof salesEnglishMessages, string
   "sales.list.empty": "کوئی انوائس نہیں ملی",
   "sales.list.exchange": "تبادلہ",
   "sales.list.fromDate": "از تاریخ",
+  "sales.list.customerPhone": "گاہک کا فون",
+  "sales.list.barcodes": "بارکوڈز",
   "sales.list.invoiceNumber": "انوائس نمبر",
   "sales.list.maximumAmount": "زیادہ سے زیادہ رقم",
   "sales.list.minimumAmount": "کم سے کم رقم",
