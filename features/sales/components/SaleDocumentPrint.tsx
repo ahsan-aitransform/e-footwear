@@ -110,7 +110,6 @@ export function ExchangeDocumentPrint({
 
         <table className={styles.totals}>
           <tbody>
-            {saleInvoice.shoppingBagCount > 0 && <TotalRow label={label("shoppingBags")} value={formatQuantity(saleInvoice.shoppingBagCount)} />}
             {saleInvoice.discountAmount > 0 && <TotalRow label={label("discount")} value={amount(saleInvoice.discountAmount)} />}
             <TotalRow label={label("newItemsAmount")} value={amount(saleInvoice.netAmount)} />
             <TotalRow label={label("returnAmount")} value={amount(returnAmount)} />
@@ -224,7 +223,6 @@ function SaleDocumentSheet({
       <table className={styles.totals}>
         <tbody>
           <TotalRow label={label("totalQuantity")} value={formatQuantity(totalQuantity)} />
-          {invoice.shoppingBagCount > 0 && <TotalRow label={label("shoppingBags")} value={formatQuantity(invoice.shoppingBagCount)} />}
           <TotalRow label={label("grossBill")} value={formatWholeRupees(invoice.grossAmount, { withSymbol: false })} />
           <TotalRow label={label("discount")} value={formatWholeRupees(invoice.discountAmount, { withSymbol: false })} />
           <tr className={styles.netBillRow}>

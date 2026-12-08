@@ -119,13 +119,13 @@ describe("printed sale document", () => {
     }
   });
 
-  it("lists the free shopping bags of a sale, and nothing when there are none", () => {
+  it("never prints the shopping bags of a sale", () => {
     const { unmount } = renderPrint({ formatCode: "THERMAL" });
     expect(screen.queryByText("Shopping bags")).not.toBeInTheDocument();
     unmount();
 
     renderPrint({ formatCode: "THERMAL" }, { ...invoice, shoppingBagCount: 3 });
-    expect(screen.getByText("Shopping bags").closest("tr")).toHaveTextContent("3");
+    expect(screen.queryByText("Shopping bags")).not.toBeInTheDocument();
   });
 
   it("prints Urdu right to left with Urdu names and labels", () => {

@@ -36,7 +36,6 @@ export type SalePrintLabelKey =
   | "thankYou"
   | "phone"
   | "reason"
-  | "shoppingBags"
   | "exchangeInvoice"
   | "returnNumber"
   | "returnedItems"
@@ -79,7 +78,6 @@ const englishLabels: Record<SalePrintLabelKey, string> = {
   thankYou: "Thank you for shopping with us",
   phone: "Phone",
   reason: "Reason",
-  shoppingBags: "Shopping bags",
   exchangeInvoice: "Exchange Invoice",
   returnNumber: "Return #",
   returnedItems: "Returned items",
@@ -123,7 +121,6 @@ const urduLabels: Record<SalePrintLabelKey, string> = {
   thankYou: "ہم سے خریداری کا شکریہ",
   phone: "فون",
   reason: "وجہ",
-  shoppingBags: "شاپنگ بیگ)",
   exchangeInvoice: "تبادلہ انوائس",
   returnNumber: "واپسی نمبر",
   returnedItems: "واپس کی گئی اشیاء",
