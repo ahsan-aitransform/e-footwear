@@ -6,7 +6,6 @@ import { useMemo, useRef, useState } from "react";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
 import { DateField, isValidIsoDate } from "@/components/forms/DateField";
 import { NativeSelect } from "@/components/forms/NativeSelect";
-import { TextInputField } from "@/components/forms/TextInputField";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -24,6 +23,8 @@ import {
   AdjustmentDirections,
   MAXIMUM_ADJUSTMENT_LINES,
   addItemToLines,
+  addProductToLines,
+  hasTypedQuantity,
   findAdjustmentProblems,
   lineTotalAmount,
   summariseAdjustment,
@@ -32,18 +33,17 @@ import {
   type AdjustmentEntryLine,
   type AdjustmentProblem,
 } from "../logic/stockAdjustmentLines";
-import type { CreateStockAdjustmentRequest, StockAdjustmentResponse } from "../types/inventoryTypes";
+import type { CreateStockAdjustmentRequest, InventoryItemResponse, StockAdjustmentResponse } from "../types/inventoryTypes";
 import { InventoryItemPicker } from "./InventoryItemPicker";
 
-// Stock Adjustment entry (docx 5.7): scan or search an item, choose Add or Remove, type the quantity (and the purchase price if it is not the one on file), then
-// save. The transaction id is made once per document and kept until it is saved, so pressing Save twice (or a retry after a lost answer) posts one document.
+// Stock Adjustment entry (docx 5.7): scan or search a product and all its sizes are listed; choose Add or Remove, type the quantities (and the purchase price if it
+// is not the one on file), then save. Sizes left without a quantity are not saved. The transaction id is made once per document and kept until it is saved, so pressing Save twice (or a retry after a lost answer) posts one document.
 export function StockAdjustmentEntryPanel({ storeId, onPosted }: { storeId: string; onPosted: (adjustment: StockAdjustmentResponse) => void }) {
   const { translateMessage } = useTranslation();
   const transactionIdReference = useRef(createClientTransactionId());
   const [direction, setDirection] = useState<AdjustmentDirection>(AdjustmentDirections.add);
   const [lines, setLines] = useState<AdjustmentEntryLine[]>([]);
   const [adjustmentDate, setAdjustmentDate] = useState(todayAsIsoDate());
-  const [description, setDescription] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useErrorMessage();
 
@@ -69,25 +69,42 @@ export function StockAdjustmentEntryPanel({ storeId, onPosted }: { storeId: stri
 
   function reset() {
     setLines([]);
-    setDescription("");
     setErrorMessage(undefined);
     transactionIdReference.current = createClientTransactionId();
+  }
+
+  async function handleItemChosen(item: InventoryItemResponse, wasScanned: boolean) {
+    // a size already listed: another scan is one more piece
+    if (lines.some((line) => line.variantId === item.variantId)) {
+      if (wasScanned) setLines((current) => addItemToLines(current, item, direction));
+      return;
+    }
+    const found = await apiRequest<InventoryItemResponse[]>(ApiEndpoints.inventory.stockAdjustments.itemSearch, { query: { storeId, searchText: item.productCode } });
+    if (!found.ok) setErrorMessage(found.problem.message);
+    const sizes = found.ok ? found.data.filter((size) => size.productCode === item.productCode) : [];
+    setLines((current) => addProductToLines(current, sizes.length > 0 ? sizes : [item], wasScanned ? item.variantId : null, direction));
   }
 
   async function handleSave() {
     setErrorMessage(undefined);
     if (lines.length === 0) return setErrorMessage(translateMessage("inventory.adjustment.problem.noLines"));
     if (!isValidIsoDate(adjustmentDate)) return setErrorMessage(translateMessage("fields.invalidDate"));
-    const problems = findAdjustmentProblems(lines);
-    if (problems.length > 0) return setErrorMessage(describeProblem(problems[0]));
+    const typedLines = lines.filter(hasTypedQuantity);
+    if (typedLines.length === 0) return setErrorMessage(translateMessage("inventory.adjustment.problem.noQuantity"));
+    const problems = findAdjustmentProblems(typedLines);
+    // the line number of the message is the row on screen, which counts the empty rows too
+    if (problems.length > 0) {
+      const row = typedLines[problems[0].lineNumber - 1];
+      return setErrorMessage(describeProblem({ ...problems[0], lineNumber: row ? lines.indexOf(row) + 1 : problems[0].lineNumber }));
+    }
 
     setIsSaving(true);
     const request: CreateStockAdjustmentRequest = {
       storeId,
       adjustmentDate,
       clientTransactionId: transactionIdReference.current,
-      description: description.trim() === "" ? null : description.trim(),
-      lines: toAdjustmentLineRequests(lines),
+      description: null,
+      lines: toAdjustmentLineRequests(typedLines),
     };
     const result = await apiRequest<StockAdjustmentResponse>(ApiEndpoints.inventory.stockAdjustments.list, {
       method: "POST",
@@ -103,25 +120,21 @@ export function StockAdjustmentEntryPanel({ storeId, onPosted }: { storeId: stri
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-3">
-        <DateField label={translateMessage("inventory.common.date")} name="adjustmentDate" value={adjustmentDate} onValueChange={setAdjustmentDate} maximumIsoDate={todayAsIsoDate()} isRequired />
-        <div className="sm:col-span-2">
-          <TextInputField
-            label={translateMessage("inventory.common.description")}
-            name="adjustmentDescription"
-            value={description}
-            onChange={(event) => setDescription(event.target.value)}
-            maxLength={500}
+      {/* the date and the search share one row; the search is pushed down by the height of the date label so the two boxes line up */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+        <div className="sm:w-56">
+          <DateField label={translateMessage("inventory.common.date")} name="adjustmentDate" value={adjustmentDate} onValueChange={setAdjustmentDate} maximumIsoDate={todayAsIsoDate()} isRequired />
+        </div>
+        <div className="min-w-0 flex-1 sm:pt-5">
+          <InventoryItemPicker
+            storeId={storeId}
+            searchPath={ApiEndpoints.inventory.stockAdjustments.itemSearch}
+            onItemChosen={(item, wasScanned) => void handleItemChosen(item, wasScanned)}
+            isDisabled={isSaving}
+            isWholeProduct
           />
         </div>
       </div>
-
-      <InventoryItemPicker
-        storeId={storeId}
-        searchPath={ApiEndpoints.inventory.stockAdjustments.itemSearch}
-        onItemChosen={(item) => setLines((current) => addItemToLines(current, item, direction))}
-        isDisabled={isSaving}
-      />
       <RadioGroup value={direction} onValueChange={(value) => setDirection(value as AdjustmentDirection)} className="flex gap-6" aria-label={translateMessage("inventory.adjustment.direction")}>
         <div className="flex items-center gap-2">
           <RadioGroupItem value={AdjustmentDirections.add} id="adjustment-direction-add" />
@@ -159,7 +172,10 @@ export function StockAdjustmentEntryPanel({ storeId, onPosted }: { storeId: stri
             <TableRow key={line.variantId}>
               <TableCell dir="ltr" className="text-start">{line.barcode}</TableCell>
               <TableCell>{line.productName}</TableCell>
-              <TableCell>{line.sizeCode}</TableCell>
+              <TableCell>
+                {line.sizeCode}
+                {line.colorName ? <span className="text-muted-foreground"> {line.colorName}</span> : null}
+              </TableCell>
               <TableCell className="text-end tabular-nums">{formatQuantity(line.stockQuantity)}</TableCell>
               <TableCell>
                 <NativeSelect

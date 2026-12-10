@@ -1,14 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { InventoryItemResponse } from "../types/inventoryTypes";
-import {
-  AdjustmentDirections,
-  addItemToLines,
-  findAdjustmentProblems,
-  summariseAdjustment,
-  toAdjustmentLineRequests,
-  toSignedQuantity,
-  type AdjustmentEntryLine,
-} from "./stockAdjustmentLines";
+import { AdjustmentDirections, addItemToLines, findAdjustmentProblems, summariseAdjustment, toAdjustmentLineRequests, toSignedQuantity, type AdjustmentEntryLine, addProductToLines, hasTypedQuantity } from "./stockAdjustmentLines";
 
 const sandal: InventoryItemResponse = {
   variantId: "v1",
@@ -58,5 +50,23 @@ describe("the lines of a stock adjustment", () => {
     const removed: AdjustmentEntryLine = { ...added, variantId: "v2", direction: AdjustmentDirections.remove, quantity: 2, unitCostAmount: 150 };
 
     expect(summariseAdjustment([added, removed])).toEqual({ addedQuantity: 5, removedQuantity: 2, netValueAmount: 2_000 - 300 });
+  });
+});
+
+describe("choosing a product", () => {
+  const size = (sizeCode: string) => ({
+    variantId: `v${sizeCode}`, productCode: "P-1", productName: "Sandal", productNameUrdu: null, unitName: null, sizeCode, colorName: null,
+    barcode: `1S${sizeCode}`, stockQuantity: 3, purchasePriceAmount: 400,
+  });
+
+  it("lists every size in size order with the quantity empty", () => {
+    const lines = addProductToLines([], [size("10"), size("6"), size("7")], null, AdjustmentDirections.add);
+    expect(lines.map((line) => line.sizeCode)).toEqual(["6", "7", "10"]);
+    expect(lines.some(hasTypedQuantity)).toBe(false);
+  });
+
+  it("counts one piece for the size that was scanned", () => {
+    const lines = addProductToLines([], [size("6"), size("7")], "v7", AdjustmentDirections.add);
+    expect(lines.map((line) => line.quantity)).toEqual([null, 1]);
   });
 });

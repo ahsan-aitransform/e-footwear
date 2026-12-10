@@ -20,11 +20,15 @@ export function InventoryItemPicker({
   searchPath,
   onItemChosen,
   isDisabled = false,
+  isWholeProduct = false,
 }: {
   storeId: string;
   searchPath: string;
-  onItemChosen: (item: InventoryItemResponse) => void;
+  // wasScanned: the typed text was exactly the barcode of the item.
+  onItemChosen: (item: InventoryItemResponse, wasScanned: boolean) => void;
   isDisabled?: boolean;
+  // The screen takes a whole product at a time: a product code chooses it at once, and a search lists products instead of sizes.
+  isWholeProduct?: boolean;
 }) {
   const { translateMessage } = useTranslation();
   const [text, setText] = useState("");
@@ -34,8 +38,8 @@ export function InventoryItemPicker({
   const inputReference = useRef<HTMLInputElement>(null);
   const { sizes, resolveBarcode, clearSizes } = useSizesOfProductCode();
 
-  function chooseItem(item: InventoryItemResponse) {
-    onItemChosen(item);
+  function chooseItem(item: InventoryItemResponse, wasScanned = false) {
+    onItemChosen(item, wasScanned);
     setResults([]);
     setMessage(undefined);
     clearSizes();
@@ -54,7 +58,7 @@ export function InventoryItemPicker({
     setIsBusy(true);
     setMessage(undefined);
     setResults([]);
-    const barcode = await resolveBarcode(typedText);
+    const barcode = isWholeProduct ? typedText : await resolveBarcode(typedText);
     if (barcode === null) {
       setIsBusy(false);
       return;
@@ -66,13 +70,15 @@ export function InventoryItemPicker({
     if (found.data.length === 0) return setMessage(translateMessage("inventory.picker.nothingFound"));
     const sameLetters = found.data.filter((item) => item.barcode.toLowerCase() === barcode.toLowerCase());
     const scanned = found.data.find((item) => item.barcode === barcode) ?? (sameLetters.length === 1 ? sameLetters[0] : undefined);
-    const only = scanned ?? (found.data.length === 1 ? found.data[0] : undefined);
+    const products = [...new Map(found.data.map((item) => [item.productCode, item])).values()];
+    const choices = isWholeProduct ? products : found.data;
+    const only = scanned ?? (choices.length === 1 ? choices[0] : undefined);
     if (only) {
       // clears what was looked up, never the next scan that is being typed
       setText((current) => (current.trim() === typedText ? "" : current));
-      return chooseItem(only);
+      return chooseItem(only, scanned !== undefined);
     }
-    setResults(found.data);
+    setResults(choices);
   }
 
   return (
@@ -109,9 +115,12 @@ export function InventoryItemPicker({
                 }}
               >
                 <span>
-                  {item.productName} <span className="text-muted-foreground">({translateMessage("inventory.common.size")} {item.sizeCode}{item.colorName ? `, ${item.colorName}` : ""})</span>
+                  {item.productName}{" "}
+                  <span className="text-muted-foreground">
+                    ({isWholeProduct ? item.productCode : `${translateMessage("inventory.common.size")} ${item.sizeCode}${item.colorName ? `, ${item.colorName}` : ""}`})
+                  </span>
                 </span>
-                <span className="tabular-nums text-muted-foreground">{translateMessage("inventory.picker.inStock", { quantity: formatQuantity(item.stockQuantity) })}</span>
+                {!isWholeProduct && <span className="tabular-nums text-muted-foreground">{translateMessage("inventory.picker.inStock", { quantity: formatQuantity(item.stockQuantity) })}</span>}
               </button>
             </li>
           ))}

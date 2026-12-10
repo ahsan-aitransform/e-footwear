@@ -16,6 +16,7 @@ export type AdjustmentEntryLine = {
   barcode: string;
   productName: string;
   sizeCode: string;
+  colorName?: string | null;
   unitName: string | null;
   stockQuantity: number;
   direction: AdjustmentDirection;
@@ -44,6 +45,7 @@ export function addItemToLines(lines: readonly AdjustmentEntryLine[], item: Inve
       barcode: item.barcode,
       productName: item.productName,
       sizeCode: item.sizeCode,
+      colorName: item.colorName,
       unitName: item.unitName,
       stockQuantity: item.stockQuantity,
       direction,
@@ -53,6 +55,28 @@ export function addItemToLines(lines: readonly AdjustmentEntryLine[], item: Inve
     },
   ];
 }
+
+// Choosing a product lists every one of its sizes, with the quantity left empty to be typed. A scanned size also counts one piece. Sizes already listed
+// keep what was typed.
+export function addProductToLines(
+  lines: readonly AdjustmentEntryLine[],
+  sizes: readonly InventoryItemResponse[],
+  scannedVariantId: string | null,
+  direction: AdjustmentDirection,
+): AdjustmentEntryLine[] {
+  const listed = new Set(lines.map((line) => line.variantId));
+  const compare = (first: string, second: string) => first.localeCompare(second, undefined, { numeric: true });
+  const added = sizes
+    .filter((size) => !listed.has(size.variantId))
+    .sort((first, second) => compare(first.colorName ?? "", second.colorName ?? "") || compare(first.sizeCode, second.sizeCode))
+    .map((size) => ({ ...addItemToLines([], size, direction)[0], quantityText: "", quantity: null }));
+  const all = [...lines, ...added];
+  const scanned = sizes.find((size) => size.variantId === scannedVariantId);
+  return scanned ? addItemToLines(all, scanned, direction) : all;
+}
+
+// The sizes nobody typed a quantity for are not part of the document.
+export const hasTypedQuantity = (line: AdjustmentEntryLine): boolean => line.quantityText.trim() !== "";
 
 export function toSignedQuantity(line: AdjustmentEntryLine): number {
   const quantity = line.quantity ?? 0;
