@@ -49,9 +49,36 @@ function createPendingEntry(item: SaleItemResponse): PendingEntry {
   return { item, quantity: 1, unitPrice: item.suggestedUnitPrice, discountPercent: null, discountAmount: null };
 }
 
+function ItemMatches({ items, onChosen }: { items: SaleItemResponse[]; onChosen: (item: SaleItemResponse) => void }) {
+  const { translateMessage } = useTranslation();
+  return (
+    <ul className="max-h-48 divide-y overflow-auto rounded-lg border" role="listbox" aria-label={translateMessage("sales.entry.searchResults")}>
+      {items.map((item) => (
+        <li key={item.variantId}>
+          <button
+            type="button"
+            role="option"
+            aria-selected="false"
+            className="flex w-full items-center justify-between gap-2 px-3 py-2 text-start text-sm hover:bg-muted focus-visible:bg-muted"
+            onClick={() => onChosen(item)}
+          >
+            <span>
+              {item.productName} · {item.sizeCode}
+              {item.colorName ? ` · ${item.colorName}` : ""}
+            </span>
+            <span className="text-muted-foreground" dir="ltr">
+              {formatWholeRupees(item.suggestedUnitPrice, { withSymbol: false })} / {formatQuantity(item.stockQuantity)}
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 // The left panel of New Sale and Exchange (docx 5.1): Bar Code (F2) with [+], Manual, product name, Stock, Qty, Price, Disc. %, Discount, Total, the [+]
-// button and the picture box. Scanning a barcode and pressing Enter adds the item at once with quantity 1; with Manual ticked the cashier searches by
-// name or code, picks the item, adjusts quantity, price or discount and presses [+].
+// button and the picture box. Scanning a barcode and pressing Enter adds the item at once with quantity 1; a product name typed in the same box lists the
+// matching items to pick from. With Manual ticked the cashier searches by name or code, picks the item, adjusts quantity, price or discount and presses [+].
 export function SaleItemEntryPanel({
   screen,
   storeId,
@@ -77,6 +104,8 @@ export function SaleItemEntryPanel({
   const [message, setMessage] = useErrorMessage();
   const { sizes, resolveBarcode } = useSizesOfProductCode();
   const [pictureUrl, setPictureUrl] = useState<string | null>(null);
+  // The items whose name matches what was typed in the barcode box.
+  const [nameMatches, setNameMatches] = useState<{ typedText: string; items: SaleItemResponse[] } | null>(null);
 
   const search = useSuggestionSearch(searchText);
   const suggestions = useApiQuery<SaleItemResponse[]>(screen.itemSearchPath, {
@@ -126,6 +155,7 @@ export function SaleItemEntryPanel({
     if (scannedText === undefined) setBarcodeText("");
     else clearScannedText(scannedText);
     setSearchText("");
+    setNameMatches(null);
     setMessage(undefined);
     barcodeInputRef.current?.focus();
   }
@@ -137,6 +167,7 @@ export function SaleItemEntryPanel({
   async function lookUpBarcode(barcode = barcodeText.trim()) {
     if (barcode === "") return;
     setMessage(undefined);
+    setNameMatches(null);
     // The next scan types over the selected text while this one is looked up.
     barcodeInputRef.current?.select();
     const barcodeToAdd = await resolveBarcode(barcode);
@@ -145,19 +176,42 @@ export function SaleItemEntryPanel({
       barcodeInputRef.current?.focus();
       return;
     }
-    const result = await apiRequest<SaleItemResponse>(screen.itemByBarcodePath, { query: { storeId, barcode: barcodeToAdd } });
-    if (!result.ok) {
-      setMessage(result.problem.message);
-      clearScannedText(barcode);
-      barcodeInputRef.current?.focus();
+    // The search finds barcodes and names alike, so a typed name is never a failed barcode lookup.
+    const found = await apiRequest<SaleItemResponse[]>(screen.itemSearchPath, { query: { storeId, searchText: barcodeToAdd } });
+    const items = found.ok && Array.isArray(found.data) ? found.data : [];
+    const sameLetters = items.filter((item) => item.barcode.toLowerCase() === barcodeToAdd.toLowerCase());
+    let scanned = items.find((item) => item.barcode === barcodeToAdd) ?? (sameLetters.length === 1 ? sameLetters[0] : undefined);
+    // A name: the items are only listed, so a misread barcode never adds anything by itself.
+    if (!scanned && items.length > 0) {
+      setNameMatches({ typedText: barcode, items });
       return;
+    }
+    if (!scanned) {
+      const result = await apiRequest<SaleItemResponse>(screen.itemByBarcodePath, { query: { storeId, barcode: barcodeToAdd } });
+      if (!result.ok) {
+        setMessage(result.problem.message);
+        clearScannedText(barcode);
+        barcodeInputRef.current?.focus();
+        return;
+      }
+      scanned = result.data;
     }
     // A scanned item goes straight into the grid; "Manual" keeps it in the panel so quantity, price and discount can be set first.
     if (isManual) {
-      setPending(createPendingEntry(result.data));
+      setPending(createPendingEntry(scanned));
       return;
     }
-    addPendingEntry(createPendingEntry(result.data), barcode);
+    addPendingEntry(createPendingEntry(scanned), barcode);
+  }
+
+  function chooseNameMatch(item: SaleItemResponse, typedText: string) {
+    setNameMatches(null);
+    if (isManual) {
+      setPending(createPendingEntry(item));
+      clearScannedText(typedText);
+      return;
+    }
+    addPendingEntry(createPendingEntry(item), typedText);
   }
 
   function handleBarcodeKeyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -216,6 +270,8 @@ export function SaleItemEntryPanel({
 
       <ProductSizeChoices sizes={sizes} onChosen={(barcode) => void lookUpBarcode(barcode)} />
 
+      {nameMatches && <ItemMatches items={nameMatches.items} onChosen={(item) => chooseNameMatch(item, nameMatches.typedText)} />}
+
       <div className="flex items-center gap-2">
         <Checkbox
           id="sale-manual"
@@ -233,29 +289,7 @@ export function SaleItemEntryPanel({
           <FormField label={translateMessage("sales.entry.searchProduct")} name="sale-product-search" hint={searchText.trim() !== "" && search.isTooShort ? translateMessage("common.typeMoreToSearch", { count: SUGGESTION_MINIMUM_LENGTH }) : undefined}>
             {(controlProps) => <Input {...controlProps} value={searchText} onChange={(event) => setSearchText(event.target.value)} autoComplete="off" />}
           </FormField>
-          {matches.length > 0 && (
-            <ul className="max-h-48 divide-y overflow-auto rounded-lg border" role="listbox" aria-label={translateMessage("sales.entry.searchResults")}>
-              {matches.map((item) => (
-                <li key={item.variantId}>
-                  <button
-                    type="button"
-                    role="option"
-                    aria-selected="false"
-                    className="flex w-full items-center justify-between gap-2 px-3 py-2 text-start text-sm hover:bg-muted focus-visible:bg-muted"
-                    onClick={() => setPending(createPendingEntry(item))}
-                  >
-                    <span>
-                      {item.productName} · {item.sizeCode}
-                      {item.colorName ? ` · ${item.colorName}` : ""}
-                    </span>
-                    <span className="text-muted-foreground" dir="ltr">
-                      {formatWholeRupees(item.suggestedUnitPrice, { withSymbol: false })} / {formatQuantity(item.stockQuantity)}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
+          {matches.length > 0 && <ItemMatches items={matches} onChosen={(item) => setPending(createPendingEntry(item))} />}
         </div>
       )}
 

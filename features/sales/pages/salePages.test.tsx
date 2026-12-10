@@ -292,6 +292,25 @@ describe("New Sale screen", () => {
     expect(await screen.findByText("No active item has this barcode.")).toBeInTheDocument();
   });
 
+  it("lists the items of a product name typed in the barcode box and adds the one picked", async () => {
+    const nameServer = baseServer((request) => {
+      const path = pathOf(request);
+      if (path.endsWith("/by-barcode")) return { status: 404, body: { detail: "No active item has this barcode." } };
+      if (path.endsWith("/items/search")) return { body: [sandal] };
+      return { status: 404, body: {} };
+    });
+    const user = userEvent.setup();
+    const requests = await openScreen(sellerPermissions, nameServer, <NewSalePage />);
+    await waitForScreen();
+    await scanItem(user, "sandal");
+    await user.click(await screen.findByRole("option", { name: new RegExp(sandal.productName) }));
+    await waitFor(() => expect(screen.getByTestId("sale-net-bill")).toHaveTextContent("Rs 1,000"));
+
+    expect(screen.queryByRole("listbox", { name: "Matching items" })).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/Bar Code/)).toHaveValue("");
+    expect(requests.some((request) => pathOf(request).endsWith("/by-barcode"))).toBe(false);
+  });
+
   it("F2 puts the cursor in the barcode box", async () => {
     const user = userEvent.setup();
     await openScreen(sellerPermissions, server, <NewSalePage />);
