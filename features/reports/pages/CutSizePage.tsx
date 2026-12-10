@@ -25,7 +25,7 @@ import { ExportCsvButton } from "@/features/catalogue/components/ExportCsvButton
 import { useCatalogueLookups } from "@/features/catalogue/hooks/useCatalogueLookups";
 import type { ProductListFilterValues } from "@/features/catalogue/types/catalogueTypes";
 import { ChartCard, ColumnChart, StatTile, StatTiles, type ChartSeries } from "../components/ReportCharts";
-import { formatMargin, marginPercentOf, missingPerSize, sumOf } from "../logic/reportFigures";
+import { averagePriceOf, formatMargin, marginPercentOf, missingPerSize, sumOf } from "../logic/reportFigures";
 import type { CutSizeResponse, CutSizeRowResponse } from "../types/businessReportTypes";
 
 type Shown = { storeId: string; categoryId?: string; brandId?: string; seasonId?: string; genderId?: string; minimumMissingSizes: string };
@@ -33,6 +33,8 @@ type Shown = { storeId: string; categoryId?: string; brandId?: string; seasonId?
 const minimumChoices = ["1", "2", "3", "4"];
 const money = (amount: number) => formatWholeRupees(amount);
 const ROW_LIMIT_SHOWN = 5000;
+
+const formatAverage = (amount: number | null) => (amount === null ? "" : formatWholeRupees(amount));
 
 function totalsOf(list: readonly CutSizeRowResponse[]) {
   return ({ pieces: sumOf(list, (row) => row.pieceCount), missing: sumOf(list, (row) => row.missingSizeCount), cost: sumOf(list, (row) => row.costValueAmount), sale: sumOf(list, (row) => row.saleValueAmount) });
@@ -70,6 +72,7 @@ export function CutSizePage() {
       { key: "missingSizes", header: translateMessage("reports.cutSize.column.missing"), render: (row) => <span dir="ltr">{row.missingSizes}</span> },
       { key: "missingSizeCount", header: translateMessage("reports.cutSize.column.missingCount"), alignment: "end", render: (row) => translateMessage("reports.cutSize.column.missingOf", { missing: row.missingSizeCount, total: row.totalSizeCount }), sortValue: (row) => row.missingSizeCount, totalCell: tableTotals.missing },
       { key: "pieceCount", header: translateMessage("reports.column.pieces"), alignment: "end", render: (row) => formatQuantity(row.pieceCount), totalCell: formatQuantity(tableTotals.pieces) },
+      { key: "averagePrice", header: translateMessage("reports.column.averagePrice"), alignment: "end", render: (row) => formatAverage(averagePriceOf(row.costValueAmount, row.pieceCount)), sortValue: (row) => averagePriceOf(row.costValueAmount, row.pieceCount), totalCell: formatAverage(averagePriceOf(tableTotals.cost, tableTotals.pieces)) },
       { key: "costValueAmount", header: translateMessage("reports.column.costValue"), alignment: "end", isSecondary: true, render: (row) => money(row.costValueAmount), totalCell: money(tableTotals.cost) },
       { key: "margin", header: translateMessage("reports.column.margin"), alignment: "end", render: (row) => formatMargin(marginPercentOf(row.saleValueAmount, row.costValueAmount)), sortValue: (row) => marginPercentOf(row.saleValueAmount, row.costValueAmount), totalCell: formatMargin(marginPercentOf(tableTotals.sale, tableTotals.cost)) },
     ],
@@ -100,8 +103,8 @@ export function CutSizePage() {
                 <ExportCsvButton
                   fileName="cut-size.csv"
                   loadTable={async () => ({
-                    headers: ["Product", "Code", "Colour", "Store", "Sizes in stock", "Missing sizes", "Missing count", "Sizes in run", "Pieces", "Value at cost", "Margin %"],
-                    rows: rows.map((row) => [row.productName, row.productCode, row.colorName, row.storeName, row.availableSizes, row.missingSizes, row.missingSizeCount, row.totalSizeCount, row.pieceCount, row.costValueAmount, marginPercentOf(row.saleValueAmount, row.costValueAmount) ?? ""]),
+                    headers: ["Product", "Code", "Colour", "Store", "Sizes in stock", "Missing sizes", "Missing count", "Sizes in run", "Pieces", "Average price", "Value at cost", "Margin %"],
+                    rows: rows.map((row) => [row.productName, row.productCode, row.colorName, row.storeName, row.availableSizes, row.missingSizes, row.missingSizeCount, row.totalSizeCount, row.pieceCount, averagePriceOf(row.costValueAmount, row.pieceCount) ?? "", row.costValueAmount, marginPercentOf(row.saleValueAmount, row.costValueAmount) ?? ""]),
                   })}
                 />
               )}

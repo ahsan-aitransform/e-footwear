@@ -32,6 +32,7 @@ export const reportsUrduMessages = {
   "reports.column.netSales": "خالص فروخت",
   "reports.column.cost": "لاگت",
   "reports.column.profit": "منافع",
+  "reports.column.averagePrice": "اوسط قیمت",
   "reports.column.margin": "مارجن %",
   "reports.column.product": "پروڈکٹ",
   "reports.column.code": "کوڈ",

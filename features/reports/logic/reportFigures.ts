@@ -16,6 +16,11 @@ export function averageBillOf(netSalesAmount: number, invoiceCount: number): num
   return invoiceCount > 0 ? Math.round(netSalesAmount / invoiceCount) : 0;
 }
 
+// The average price one piece of a row cost; null when there are no pieces.
+export function averagePriceOf(costValueAmount: number, pieces: number): number | null {
+  return pieces > 0 ? Math.round(costValueAmount / pieces) : null;
+}
+
 export function formatMargin(margin: number | null): string {
   return margin === null ? "" : `${margin}%`;
 }

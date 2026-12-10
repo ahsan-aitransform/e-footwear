@@ -24,7 +24,18 @@ export type AdjustmentEntryLine = {
   quantityText: string;
   quantity: number | null;
   unitCostAmount: number;
+  averageCostAmount?: number;
 };
+
+// The average price of the stock once the line is saved, worked out as the database does: pieces added at their price are averaged with the pieces
+// already held; removing pieces leaves the average as it is.
+export function averagePriceAfter(line: AdjustmentEntryLine): number {
+  const current = line.averageCostAmount ?? 0;
+  const added = line.direction === AdjustmentDirections.add ? (line.quantity ?? 0) : 0;
+  if (added <= 0) return current;
+  const held = Math.max(line.stockQuantity, 0);
+  return Math.round((held * current + added * line.unitCostAmount) / (held + added));
+}
 
 export type AdjustmentProblem = { lineNumber: number; kind: "quantityMissing" | "quantityTooLarge" | "moreThanInStock" | "tooManyLines" };
 
@@ -52,6 +63,7 @@ export function addItemToLines(lines: readonly AdjustmentEntryLine[], item: Inve
       quantityText: "1",
       quantity: 1,
       unitCostAmount: item.purchasePriceAmount,
+      averageCostAmount: item.averageCostAmount,
     },
   ];
 }

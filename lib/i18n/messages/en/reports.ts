@@ -32,6 +32,7 @@ export const reportsEnglishMessages = {
   "reports.column.netSales": "Net sales",
   "reports.column.cost": "Cost",
   "reports.column.profit": "Profit",
+  "reports.column.averagePrice": "Average price",
   "reports.column.margin": "Margin %",
   "reports.column.product": "Product",
   "reports.column.code": "Code",

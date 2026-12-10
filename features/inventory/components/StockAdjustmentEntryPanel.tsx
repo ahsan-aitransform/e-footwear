@@ -24,9 +24,9 @@ import {
   MAXIMUM_ADJUSTMENT_LINES,
   addItemToLines,
   addProductToLines,
+  averagePriceAfter,
   hasTypedQuantity,
   findAdjustmentProblems,
-  lineTotalAmount,
   summariseAdjustment,
   toAdjustmentLineRequests,
   type AdjustmentDirection,
@@ -146,17 +146,18 @@ export function StockAdjustmentEntryPanel({ storeId, onPosted }: { storeId: stri
         </div>
       </RadioGroup>
 
-      <Table>
+      {/* fixed column widths: the columns do not move while quantities are typed */}
+      <Table className="min-w-[64rem] table-fixed">
         <TableHeader>
           <TableRow>
-            <TableHead>{translateMessage("inventory.column.barcode")}</TableHead>
+            <TableHead className="w-28">{translateMessage("inventory.column.barcode")}</TableHead>
             <TableHead>{translateMessage("inventory.column.product")}</TableHead>
-            <TableHead>{translateMessage("inventory.column.size")}</TableHead>
-            <TableHead className="text-end">{translateMessage("inventory.column.inStock")}</TableHead>
-            <TableHead>{translateMessage("inventory.adjustment.direction")}</TableHead>
+            <TableHead className="w-28">{translateMessage("inventory.column.size")}</TableHead>
+            <TableHead className="w-24 text-end">{translateMessage("inventory.column.inStock")}</TableHead>
+            <TableHead className="w-40">{translateMessage("inventory.adjustment.direction")}</TableHead>
             <TableHead className="w-28 text-end">{translateMessage("inventory.column.quantity")}</TableHead>
             <TableHead className="w-32 text-end">{translateMessage("inventory.column.unitCost")}</TableHead>
-            <TableHead className="text-end">{translateMessage("inventory.column.total")}</TableHead>
+            <TableHead className="w-32 text-end">{translateMessage("inventory.column.averagePrice")}</TableHead>
             <TableHead className="w-10"><span className="sr-only">{translateMessage("inventory.common.remove")}</span></TableHead>
           </TableRow>
         </TableHeader>
@@ -210,7 +211,7 @@ export function StockAdjustmentEntryPanel({ storeId, onPosted }: { storeId: stri
                   }}
                 />
               </TableCell>
-              <TableCell className="text-end tabular-nums">{formatWholeRupees(lineTotalAmount(line))}</TableCell>
+              <TableCell className="text-end tabular-nums">{formatWholeRupees(averagePriceAfter(line))}</TableCell>
               <TableCell>
                 <Button type="button" variant="ghost" size="icon" aria-label={translateMessage("inventory.common.remove")} onClick={() => setLines((current) => current.filter((candidate) => candidate.variantId !== line.variantId))}>
                   <Trash2 />
@@ -222,13 +223,13 @@ export function StockAdjustmentEntryPanel({ storeId, onPosted }: { storeId: stri
         {lines.length > 0 && (
           <TableFooter>
             <TableRow>
-              <TableCell colSpan={5}>{translateMessage("inventory.column.totals")}</TableCell>
+              <TableCell colSpan={5}>
+                {translateMessage("inventory.column.totals")} · {translateMessage("inventory.column.total")}: {formatWholeRupees(summary.netValueAmount)}
+              </TableCell>
               <TableCell className="text-end tabular-nums">
                 +{formatQuantity(summary.addedQuantity)} / −{formatQuantity(summary.removedQuantity)}
               </TableCell>
-              <TableCell />
-              <TableCell className="text-end tabular-nums">{formatWholeRupees(summary.netValueAmount)}</TableCell>
-              <TableCell />
+              <TableCell colSpan={3} />
             </TableRow>
           </TableFooter>
         )}

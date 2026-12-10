@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { InventoryItemResponse } from "../types/inventoryTypes";
 import { AdjustmentDirections, addItemToLines, findAdjustmentProblems, summariseAdjustment, toAdjustmentLineRequests, toSignedQuantity, type AdjustmentEntryLine, addProductToLines, hasTypedQuantity } from "./stockAdjustmentLines";
+import { averagePriceAfter } from "./stockAdjustmentLines";
 
 const sandal: InventoryItemResponse = {
   variantId: "v1",
@@ -68,5 +69,19 @@ describe("choosing a product", () => {
   it("counts one piece for the size that was scanned", () => {
     const lines = addProductToLines([], [size("6"), size("7")], "v7", AdjustmentDirections.add);
     expect(lines.map((line) => line.quantity)).toEqual([null, 1]);
+  });
+});
+
+describe("averagePriceAfter", () => {
+  const line = { variantId: "v", barcode: "b", productName: "p", sizeCode: "7", unitName: null, stockQuantity: 10, quantityText: "10", quantity: 10, unitCostAmount: 2_000, averageCostAmount: 1_000, direction: AdjustmentDirections.add };
+
+  it("averages the pieces added with the pieces held", () => {
+    expect(averagePriceAfter(line)).toBe(1_500);
+    expect(averagePriceAfter({ ...line, stockQuantity: 0, averageCostAmount: 0 })).toBe(2_000);
+  });
+
+  it("keeps the average while nothing is added", () => {
+    expect(averagePriceAfter({ ...line, quantity: null, quantityText: "" })).toBe(1_000);
+    expect(averagePriceAfter({ ...line, direction: AdjustmentDirections.remove })).toBe(1_000);
   });
 });

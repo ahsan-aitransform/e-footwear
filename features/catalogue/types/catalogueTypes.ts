@@ -55,6 +55,7 @@ export type ProductVariantListItemResponse = {
   status: string;
   // The band the size's list sale price falls in; null when no band covers it.
   priceBandName?: string | null;
+  averageCost?: number | null;
 };
 
 export type ProductVariantDetailResponse = {
@@ -249,6 +250,7 @@ export type ProductReportRowResponse = {
   stockQuantity: number;
   // The bands of the product's sizes (with a band filter, only that band).
   priceBandName?: string | null;
+  averageCost?: number | null;
 };
 
 // Bulk price changes.

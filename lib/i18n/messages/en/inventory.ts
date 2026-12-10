@@ -17,6 +17,7 @@ export const inventoryEnglishMessages = {
   "inventory.common.store": "Store",
   "inventory.common.toDate": "To",
   "inventory.column.added": "Added",
+  "inventory.column.averagePrice": "Average price",
   "inventory.column.barcode": "Bar Code",
   "inventory.column.brand": "Company",
   "inventory.column.category": "Category",

@@ -118,6 +118,7 @@ export function ProductVariantListPage({ mode, isEmbedded = false }: Readonly<{ 
       { key: "unit", header: translateMessage("catalogue.field.unit"), isSortable: true, isSecondary: true, render: (row) => row.unitName ?? "" },
       { key: "stock", header: translateMessage("catalogue.field.stock"), isSortable: true, alignment: "end", render: (row) => formatQuantity(row.stockQuantity) },
       { key: "purchasePrice", header: translateMessage("catalogue.field.purchasePrice"), isSortable: true, alignment: "end", isSecondary: true, render: (row) => (row.purchasePrice === null ? "" : formatWholeRupees(row.purchasePrice, { withSymbol: false })) },
+      { key: "averageCost", header: translateMessage("reports.column.averagePrice"), alignment: "end", render: (row) => (row.averageCost == null ? "" : formatWholeRupees(row.averageCost, { withSymbol: false })) },
       { key: "salePrice", header: translateMessage("catalogue.field.salePrice"), isSortable: true, alignment: "end", render: (row) => formatWholeRupees(row.salePrice, { withSymbol: false }) },
       { key: "discountPercent", header: translateMessage("catalogue.field.discountPercent"), alignment: "end", isSecondary: true, render: (row) => (row.discountPercent === null ? "" : formatPercentage(row.discountPercent)) },
       { key: "discountAmount", header: translateMessage("catalogue.field.discountAmount"), alignment: "end", isSecondary: true, render: (row) => formatWholeRupees(row.discountAmount, { withSymbol: false }) },

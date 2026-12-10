@@ -51,6 +51,8 @@ export type InventoryItemResponse = {
   barcode: string;
   stockQuantity: number;
   purchasePriceAmount: number;
+  // The weighted average cost of the pieces the store holds.
+  averageCostAmount?: number;
 };
 
 export type NonZeroStockRowResponse = {

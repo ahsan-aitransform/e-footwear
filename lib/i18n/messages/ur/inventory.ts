@@ -18,6 +18,7 @@ export const inventoryUrduMessages: Record<keyof typeof inventoryEnglishMessages
   "inventory.common.store": "اسٹور",
   "inventory.common.toDate": "تا",
   "inventory.column.added": "شامل",
+  "inventory.column.averagePrice": "اوسط قیمت",
   "inventory.column.barcode": "بار کوڈ",
   "inventory.column.brand": "کمپنی",
   "inventory.column.category": "کیٹیگری",

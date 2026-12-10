@@ -26,7 +26,7 @@ import { useCatalogueLookups } from "@/features/catalogue/hooks/useCatalogueLook
 import type { ProductListFilterValues } from "@/features/catalogue/types/catalogueTypes";
 import { TransferFromStockPosition } from "../components/TransferFromStockPosition";
 import { ChartCard, ColumnChart, StatTile, StatTiles, type ChartSeries } from "../components/ReportCharts";
-import { formatMargin, marginPercentOf, stockPerGroup, stockPerStore, stockSizeTable, sumOf, type ChartPoint, type StockSizeRow } from "../logic/reportFigures";
+import { averagePriceOf, formatMargin, marginPercentOf, stockPerGroup, stockPerStore, stockSizeTable, sumOf, type ChartPoint, type StockSizeRow } from "../logic/reportFigures";
 import type { StockGroupByCode, StockPositionResponse, StockPositionRowResponse } from "../types/businessReportTypes";
 
 type Shown = { storeId: string; categoryId?: string; brandId?: string; seasonId?: string; genderId?: string; groupBy: StockGroupByCode };
@@ -44,6 +44,8 @@ const groupMessageKeys = {
 const money = (amount: number) => formatWholeRupees(amount);
 const CHART_GROUP_COUNT = 12;
 const ROW_LIMIT_SHOWN = 5000;
+
+const formatAverage = (amount: number | null) => (amount === null ? "" : formatWholeRupees(amount));
 
 function totalsOf(list: readonly { pieceCount: number; costValueAmount: number; saleValueAmount: number }[]) {
   return { pieces: sumOf(list, (row) => row.pieceCount), cost: sumOf(list, (row) => row.costValueAmount), sale: sumOf(list, (row) => row.saleValueAmount) };
@@ -88,6 +90,7 @@ export function StockPositionPage() {
       { key: "groupName", header: translateMessage(groupMessageKeys[shown?.groupBy ?? "STORE"]), render: (row) => row.groupName },
       ...(isStoreShown ? [{ key: "storeName", header: translateMessage("reports.common.store"), render: (row: StockPositionRowResponse) => row.storeName }] : []),
       { key: "pieceCount", header: translateMessage("reports.column.pieces"), alignment: "end", render: (row) => formatQuantity(row.pieceCount), totalCell: formatQuantity(rowTotals.pieces) },
+      { key: "averagePrice", header: translateMessage("reports.column.averagePrice"), alignment: "end", render: (row) => formatAverage(averagePriceOf(row.costValueAmount, row.pieceCount)), sortValue: (row) => averagePriceOf(row.costValueAmount, row.pieceCount), totalCell: formatAverage(averagePriceOf(rowTotals.cost, rowTotals.pieces)) },
       { key: "costValueAmount", header: translateMessage("reports.column.costValue"), alignment: "end", render: (row) => money(row.costValueAmount), totalCell: money(rowTotals.cost) },
       { key: "saleValueAmount", header: translateMessage("reports.column.saleValue"), alignment: "end", render: (row) => money(row.saleValueAmount), totalCell: money(rowTotals.sale) },
       { key: "margin", header: translateMessage("reports.column.margin"), alignment: "end", render: (row) => formatMargin(marginPercentOf(row.saleValueAmount, row.costValueAmount)), sortValue: (row) => marginPercentOf(row.saleValueAmount, row.costValueAmount), totalCell: formatMargin(marginPercentOf(rowTotals.sale, rowTotals.cost)) },
@@ -114,6 +117,7 @@ export function StockPositionPage() {
         totalCell: formatQuantity(sumOf(lineSearch.visibleRows, (line) => line.piecesByStore[store.id] ?? 0)),
       })),
       { group: detailGroup, key: "pieceCount", isShownWhenGroupCollapsed: true, header: translateMessage("reports.stockPosition.column.totalPieces"), alignment: "end", render: (line) => formatQuantity(line.pieceCount), totalCell: formatQuantity(lineTotals.pieces) },
+      { group: detailGroup, key: "averagePrice", header: translateMessage("reports.column.averagePrice"), alignment: "end", render: (line) => formatAverage(averagePriceOf(line.costValueAmount, line.pieceCount)), sortValue: (line) => averagePriceOf(line.costValueAmount, line.pieceCount), totalCell: formatAverage(averagePriceOf(lineTotals.cost, lineTotals.pieces)) },
       { group: detailGroup, key: "costValueAmount", header: translateMessage("reports.column.costValue"), alignment: "end", render: (line) => money(line.costValueAmount), totalCell: money(lineTotals.cost) },
       { group: detailGroup, key: "saleValueAmount", header: translateMessage("reports.column.saleValue"), alignment: "end", render: (line) => money(line.saleValueAmount), totalCell: money(lineTotals.sale) },
       { group: detailGroup, key: "margin", header: translateMessage("reports.column.margin"), alignment: "end", render: (line) => formatMargin(marginPercentOf(line.saleValueAmount, line.costValueAmount)), sortValue: (line) => marginPercentOf(line.saleValueAmount, line.costValueAmount), totalCell: formatMargin(marginPercentOf(lineTotals.sale, lineTotals.cost)) },
@@ -149,12 +153,12 @@ export function StockPositionPage() {
                   loadTable={async () =>
                     isDetail
                       ? {
-                          headers: ["Barcode", "Product", "Size", "Colour", ...sizeTable.stores.map((store) => store.name), "Total pieces", "Value at cost", "Value at sale price", "Margin %"],
-                          rows: sizeTable.lines.map((line) => [line.barcode, line.productName, line.sizeCode, line.colorName, ...sizeTable.stores.map((store) => line.piecesByStore[store.id] ?? 0), line.pieceCount, line.costValueAmount, line.saleValueAmount, marginPercentOf(line.saleValueAmount, line.costValueAmount) ?? ""]),
+                          headers: ["Barcode", "Product", "Size", "Colour", ...sizeTable.stores.map((store) => store.name), "Total pieces", "Average price", "Value at cost", "Value at sale price", "Margin %"],
+                          rows: sizeTable.lines.map((line) => [line.barcode, line.productName, line.sizeCode, line.colorName, ...sizeTable.stores.map((store) => line.piecesByStore[store.id] ?? 0), line.pieceCount, averagePriceOf(line.costValueAmount, line.pieceCount) ?? "", line.costValueAmount, line.saleValueAmount, marginPercentOf(line.saleValueAmount, line.costValueAmount) ?? ""]),
                         }
                       : {
-                          headers: ["Group", "Store", "Pieces", "Value at cost", "Value at sale price", "Margin %"],
-                          rows: rows.map((row) => [row.groupName, row.storeName, row.pieceCount, row.costValueAmount, row.saleValueAmount, marginPercentOf(row.saleValueAmount, row.costValueAmount) ?? ""]),
+                          headers: ["Group", "Store", "Pieces", "Average price", "Value at cost", "Value at sale price", "Margin %"],
+                          rows: rows.map((row) => [row.groupName, row.storeName, row.pieceCount, averagePriceOf(row.costValueAmount, row.pieceCount) ?? "", row.costValueAmount, row.saleValueAmount, marginPercentOf(row.saleValueAmount, row.costValueAmount) ?? ""]),
                         }
                   }
                 />

@@ -20,7 +20,7 @@ import { PrintButton, PrintedReportHeading } from "@/features/accounting/compone
 import { ExportCsvButton } from "@/features/catalogue/components/ExportCsvButton";
 import { InventoryReportFilterBar, type InventoryReportFilters } from "@/features/inventory/components/InventoryReportFilterBar";
 import { ChartCard, RankedBars, StatTile, StatTiles, type ChartSeries } from "../components/ReportCharts";
-import { formatMargin, marginPercentOf, sumOf, type ChartPoint } from "../logic/reportFigures";
+import { averagePriceOf, formatMargin, marginPercentOf, sumOf, type ChartPoint } from "../logic/reportFigures";
 import type { DeadStockResponse, DeadStockRowResponse } from "../types/businessReportTypes";
 
 const money = (amount: number) => formatWholeRupees(amount);
@@ -41,6 +41,8 @@ function formatDay(day: string, languageCode: string): string {
   const [year, month, date] = day.split("-").map(Number);
   return new Intl.DateTimeFormat(languageCode, { day: "numeric", month: "short", year: "numeric" }).format(new Date(year, month - 1, date));
 }
+
+const formatAverage = (amount: number | null) => (amount === null ? "" : formatWholeRupees(amount));
 
 function totalsOf(list: readonly DeadStockRowResponse[]) {
   return ({ pieces: sumOf(list, (row) => row.piecesInStock), sold: sumOf(list, (row) => row.piecesSold), cost: sumOf(list, (row) => row.costValueAmount), sale: sumOf(list, (row) => row.saleValueAmount) });
@@ -87,6 +89,7 @@ export function DeadStockPage() {
         render: (row) => lastSoldText(row),
         sortValue: (row) => row.lastSoldOn ?? "",
       },
+      { key: "averagePrice", header: translateMessage("reports.column.averagePrice"), alignment: "end", render: (row) => formatAverage(averagePriceOf(row.costValueAmount, row.piecesInStock)), sortValue: (row) => averagePriceOf(row.costValueAmount, row.piecesInStock), totalCell: formatAverage(averagePriceOf(tableTotals.cost, tableTotals.pieces)) },
       { key: "costValueAmount", header: translateMessage("reports.column.costValue"), alignment: "end", render: (row) => money(row.costValueAmount), totalCell: money(tableTotals.cost) },
       { key: "margin", header: translateMessage("reports.column.margin"), alignment: "end", render: (row) => formatMargin(marginPercentOf(row.saleValueAmount, row.costValueAmount)), sortValue: (row) => marginPercentOf(row.saleValueAmount, row.costValueAmount), totalCell: formatMargin(marginPercentOf(tableTotals.sale, tableTotals.cost)) },
     ],
@@ -123,8 +126,8 @@ export function DeadStockPage() {
                 <ExportCsvButton
                   fileName="dead-stock.csv"
                   loadTable={async () => ({
-                    headers: ["Product", "Code", "Store", "In stock", "Sold", "Last sold", "Value at cost", "Margin %"],
-                    rows: rows.map((row) => [row.productName, row.productCode, row.storeName, row.piecesInStock, row.piecesSold, row.lastSoldOn ?? "", row.costValueAmount, marginPercentOf(row.saleValueAmount, row.costValueAmount) ?? ""]),
+                    headers: ["Product", "Code", "Store", "In stock", "Sold", "Last sold", "Average price", "Value at cost", "Margin %"],
+                    rows: rows.map((row) => [row.productName, row.productCode, row.storeName, row.piecesInStock, row.piecesSold, row.lastSoldOn ?? "", averagePriceOf(row.costValueAmount, row.piecesInStock) ?? "", row.costValueAmount, marginPercentOf(row.saleValueAmount, row.costValueAmount) ?? ""]),
                   })}
                 />
               )}
