@@ -21,6 +21,7 @@ import {
   ShoppingCart,
   Undo2,
   Settings,
+  Sparkles,
   ShieldCheck,
   Tags,
   UserCog,
@@ -61,4 +62,5 @@ export const navigationIconByName: Record<NavigationIconName, LucideIcon> = {
   transfer: ArrowLeftRight,
   receiving: PackageCheck,
   discrepancy: TriangleAlert,
+  askAi: Sparkles,
 };

@@ -55,7 +55,8 @@ export type NavigationIconName =
   | "stockAudit"
   | "transfer"
   | "receiving"
-  | "discrepancy";
+  | "discrepancy"
+  | "askAi";
 
 export type NavigationEntryDefinition = {
   labelMessageKey: MessageKey;
@@ -433,5 +434,12 @@ export const applicationRouteRegistry: readonly ApplicationRouteDefinition[] = [
       navigation: { labelMessageKey, iconName, groupCode, sortOrder },
     }),
   ),
+  {
+    routeKey: "askAi",
+    pathPattern: ApplicationRoutePatterns.askAi,
+    audience: "companyUser",
+    requiredPermissions: requireAnyPermission(PermissionCodes.DASHBOARDS.ASK_AI.VIEW),
+    navigation: { labelMessageKey: "navigation.item.askAi", iconName: "askAi", groupCode: PermissionModuleCodes.DASHBOARDS, sortOrder: 50 },
+  },
   // <route-registry:end> (shared file: append new routes above this marker, with Edit only)
 ];

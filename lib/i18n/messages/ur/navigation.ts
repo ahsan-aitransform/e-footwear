@@ -116,6 +116,7 @@ export const navigationUrduMessages: Record<keyof typeof navigationEnglishMessag
   "navigation.item.specialOffers": "خصوصی آفرز",
   "navigation.item.specialOfferDetails": "خصوصی آفر کی تفصیل",
   "navigation.item.saleOnStores": "اسٹور اور کیٹیگری سیل",  "navigation.item.promotionConflicts": "پروموشن تنازعات",
+  "navigation.item.askAi": "Ask AI",
   // <navigation-messages:end> (shared file: add the entries of a new screen above this marker, with Edit only)
   "navigation.mainMenuLabel": "مین مینو",
   "navigation.openMenu": "مینو کھولیں",

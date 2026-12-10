@@ -124,6 +124,7 @@ export const ApplicationRoutes = {
   specialOffers: "/promotions/special-offers",
   specialOfferDetails: "/promotions/special-offer-details",
   saleOnStores: "/promotions/sale-on-stores",  promotionConflicts: "/promotions/conflicts",
+  askAi: "/dashboard/ask-ai",
   // <application-routes:end> (shared file: append new routes above this marker, with Edit only)
 } as const;
 
@@ -234,6 +235,7 @@ export const ApplicationRoutePatterns = {
   specialOffers: "/promotions/special-offers",
   specialOfferDetails: "/promotions/special-offer-details",
   saleOnStores: "/promotions/sale-on-stores",  promotionConflicts: "/promotions/conflicts",
+  askAi: "/dashboard/ask-ai",
   // <application-route-patterns:end> (shared file: append above this marker, with Edit only)
 } as const;
 

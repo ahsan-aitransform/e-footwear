@@ -4575,6 +4575,18 @@
               "displayName": "Export"
             }
           ]
+        },
+        {
+          "screenCode": "ASK_AI",
+          "displayName": "Ask AI",
+          "subGroupCode": null,
+          "actions": [
+            {
+              "permissionCode": "DASHBOARDS.ASK_AI.VIEW",
+              "actionCode": "VIEW",
+              "displayName": "View"
+            }
+          ]
         }
       ]
     },

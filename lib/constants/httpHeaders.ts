@@ -13,3 +13,5 @@ export const HttpHeaderNames = {
 
 export const BEARER_AUTHENTICATION_SCHEME = "Bearer";
 export const JSON_MEDIA_TYPE = "application/json";
+// A streamed answer: one JSON object per line (Ask AI).
+export const NEWLINE_DELIMITED_JSON_MEDIA_TYPE = "application/x-ndjson";

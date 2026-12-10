@@ -25,6 +25,7 @@ import { promotionsEnglishMessages } from "./promotions";
 import { salesEnglishMessages } from "./sales";
 import { inventoryEnglishMessages } from "./inventory";
 import { reportsEnglishMessages } from "./reports";
+import { askAiEnglishMessages } from "./askAi";
 // <english-messages-imports:end>
 
 export const englishMessages = {
@@ -50,5 +51,6 @@ export const englishMessages = {
   ...salesEnglishMessages,
   ...inventoryEnglishMessages,
   ...reportsEnglishMessages,
+  ...askAiEnglishMessages,
   // <english-messages-spread:end>
 };
