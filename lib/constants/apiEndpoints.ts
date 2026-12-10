@@ -400,5 +400,10 @@ export const ApiEndpoints = {
     resolveConflict: (groupId: string) => `/promotions/conflicts/${encodeURIComponent(groupId)}/resolve`,
     refreshPrices: "/promotions/refresh-prices",
   },
+  // Ask AI (Dashboards > Ask AI): questions about the company's data; the answer streams as newline-delimited JSON.
+  askAi: {
+    status: "/ask-ai/status",
+    questions: "/ask-ai/questions",
+  },
   // <api-endpoints:end> (shared file: append new groups above this marker, with Edit only)
 } as const;

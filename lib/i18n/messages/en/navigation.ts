@@ -116,6 +116,7 @@ export const navigationEnglishMessages = {
   "navigation.item.specialOffers": "Special Offers",
   "navigation.item.specialOfferDetails": "Special Offer Details",
   "navigation.item.saleOnStores": "Store and Category Sales",  "navigation.item.promotionConflicts": "Promotion Conflicts",
+  "navigation.item.askAi": "Ask AI",
   // <navigation-messages:end> (shared file: add the entries of a new screen above this marker, with Edit only)
   "navigation.mainMenuLabel": "Main menu",
   "navigation.openMenu": "Open menu",
