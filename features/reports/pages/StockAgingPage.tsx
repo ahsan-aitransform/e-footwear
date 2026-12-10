@@ -24,7 +24,7 @@ import { ExportCsvButton } from "@/features/catalogue/components/ExportCsvButton
 import { useCatalogueLookups } from "@/features/catalogue/hooks/useCatalogueLookups";
 import type { ProductListFilterValues } from "@/features/catalogue/types/catalogueTypes";
 import { ChartCard, ColumnChart, RankedBars, StatTile, StatTiles, type ChartSeries } from "../components/ReportCharts";
-import { largestPoints, sumOf, totalsByKey, type ChartPoint } from "../logic/reportFigures";
+import { formatMargin, largestPoints, marginPercentOf, sumOf, totalsByKey, type ChartPoint } from "../logic/reportFigures";
 import type { StockAgingResponse, StockAgingRowResponse } from "../types/businessReportTypes";
 
 type Shown = { storeId: string; categoryId?: string; brandId?: string; seasonId?: string; genderId?: string; asOfDate?: string };
@@ -44,6 +44,7 @@ function totalsOf(list: readonly StockAgingRowResponse[]) {
     pieces: sumOf(list, (row) => row.pieceCount),
     over90: sumOf(list, (row) => row.pieces91To180 + row.piecesOver180),
     cost: sumOf(list, (row) => row.costValueAmount),
+    sale: sumOf(list, (row) => row.saleValueAmount),
     oldCost: sumOf(list, (row) => row.costValueOver90Amount),
   };
 }
@@ -83,6 +84,7 @@ export function StockAgingPage() {
       { key: "pieceCount", header: translateMessage("reports.column.pieces"), alignment: "end", render: (row) => formatQuantity(row.pieceCount), totalCell: formatQuantity(tableTotals.pieces) },
       { key: "oldestDays", header: translateMessage("reports.aging.column.oldest"), alignment: "end", render: (row) => row.oldestDays },
       { key: "costValueAmount", header: translateMessage("reports.column.costValue"), alignment: "end", isSecondary: true, render: (row) => money(row.costValueAmount), totalCell: money(tableTotals.cost) },
+      { key: "margin", header: translateMessage("reports.column.margin"), alignment: "end", render: (row) => formatMargin(marginPercentOf(row.saleValueAmount, row.costValueAmount)), sortValue: (row) => marginPercentOf(row.saleValueAmount, row.costValueAmount), totalCell: formatMargin(marginPercentOf(tableTotals.sale, tableTotals.cost)) },
     ],
     [isStoreShown, tableTotals, translateMessage],
   );
@@ -113,8 +115,8 @@ export function StockAgingPage() {
                 <ExportCsvButton
                   fileName="stock-aging.csv"
                   loadTable={async () => ({
-                    headers: ["Product", "Code", "Store", "Sizes", "Pieces", "Oldest days", "Value at cost"],
-                    rows: rows.map((row) => [row.productName, row.productCode, row.storeName, row.sizes, row.pieceCount, row.oldestDays, row.costValueAmount]),
+                    headers: ["Product", "Code", "Store", "Sizes", "Pieces", "Oldest days", "Value at cost", "Margin %"],
+                    rows: rows.map((row) => [row.productName, row.productCode, row.storeName, row.sizes, row.pieceCount, row.oldestDays, row.costValueAmount, marginPercentOf(row.saleValueAmount, row.costValueAmount) ?? ""]),
                   })}
                 />
               )}

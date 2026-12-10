@@ -9,7 +9,7 @@ import { LoadingIndicator } from "@/components/feedback/LoadingIndicator";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { SectionCard } from "@/components/layout/SectionCard";
 import { PermissionGate } from "@/components/permissions/PermissionGate";
-import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableTotals, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useReportSearch } from "@/components/data/useReportSearch";
 import { PrintButton, PrintedReportHeading } from "@/features/accounting/components/PrintControls";
 import { useApiQuery } from "@/lib/api/hooks/useApiQuery";
@@ -130,6 +130,21 @@ export function StaffSalaryReportPage() {
                       <TableHead>{translateMessage("payroll.column.status")}</TableHead>
                     </TableRow>
                   </TableHeader>
+                  <TableTotals>
+                    <TableRow>
+                      <TableCell colSpan={4}>
+                        {translateMessage("payroll.sheet.totals")} ({translateMessage("payroll.report.totalLines")}: {totals.lineCount})
+                      </TableCell>
+                      <TableCell className="text-end" dir="ltr">{money(totals.totalBaseSalary)}</TableCell>
+                      <TableCell className="text-end" dir="ltr">{money(totals.totalCommission)}</TableCell>
+                      <TableCell className="text-end" dir="ltr">{money(totals.totalIncentive)}</TableCell>
+                      <TableCell className="text-end" dir="ltr">{money(totals.totalDeduction)}</TableCell>
+                      <TableCell className="text-end" dir="ltr" data-testid="staff-salary-total-net-pay">{money(totals.totalNetPay)}</TableCell>
+                      <TableCell className="text-end" dir="ltr">{money(totals.totalPaid)}</TableCell>
+                      <TableCell className="text-end" dir="ltr" data-testid="staff-salary-total-outstanding">{money(totals.totalOutstanding)}</TableCell>
+                      <TableCell />
+                    </TableRow>
+                  </TableTotals>
                   <TableBody>
                     {search.visibleRows.map((row) => {
                       const rowMonth = salaryMonthFromIsoDate(row.periodMonth);
@@ -153,21 +168,6 @@ export function StaffSalaryReportPage() {
                       );
                     })}
                   </TableBody>
-                  <TableFooter>
-                    <TableRow>
-                      <TableCell colSpan={4}>
-                        {translateMessage("payroll.sheet.totals")} ({translateMessage("payroll.report.totalLines")}: {totals.lineCount})
-                      </TableCell>
-                      <TableCell className="text-end" dir="ltr">{money(totals.totalBaseSalary)}</TableCell>
-                      <TableCell className="text-end" dir="ltr">{money(totals.totalCommission)}</TableCell>
-                      <TableCell className="text-end" dir="ltr">{money(totals.totalIncentive)}</TableCell>
-                      <TableCell className="text-end" dir="ltr">{money(totals.totalDeduction)}</TableCell>
-                      <TableCell className="text-end" dir="ltr" data-testid="staff-salary-total-net-pay">{money(totals.totalNetPay)}</TableCell>
-                      <TableCell className="text-end" dir="ltr">{money(totals.totalPaid)}</TableCell>
-                      <TableCell className="text-end" dir="ltr" data-testid="staff-salary-total-outstanding">{money(totals.totalOutstanding)}</TableCell>
-                      <TableCell />
-                    </TableRow>
-                  </TableFooter>
                 </Table>
                 {search.isSearching && search.visibleRows.length === 0 && <p className="px-5 pb-4 text-sm text-muted-foreground sm:px-6">{translateMessage("dataGrid.noRowsMatchingSearch")}</p>}
               </SectionCard>

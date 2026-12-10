@@ -98,6 +98,7 @@ export type CutSizeRowResponse = {
   totalSizeCount: number;
   pieceCount: number;
   costValueAmount: number;
+  saleValueAmount: number;
 };
 
 export type CutSizeResponse = {
@@ -122,6 +123,7 @@ export type StockAgingRowResponse = {
   costValueAmount: number;
   costValueOver90Amount: number;
   sizes: string;
+  saleValueAmount: number;
 };
 
 export type StockAgingResponse = {
@@ -162,6 +164,7 @@ export type DeadStockRowResponse = {
   piecesSold: number;
   lastSoldOn: string | null;
   costValueAmount: number;
+  saleValueAmount: number;
 };
 
 export type DeadStockResponse = {

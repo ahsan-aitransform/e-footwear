@@ -25,7 +25,7 @@ import { ExportCsvButton } from "@/features/catalogue/components/ExportCsvButton
 import { useCatalogueLookups } from "@/features/catalogue/hooks/useCatalogueLookups";
 import type { ProductListFilterValues } from "@/features/catalogue/types/catalogueTypes";
 import { ChartCard, ColumnChart, StatTile, StatTiles, type ChartSeries } from "../components/ReportCharts";
-import { stockPerGroup, stockPerStore, stockSizeTable, sumOf, type ChartPoint, type StockSizeRow } from "../logic/reportFigures";
+import { formatMargin, marginPercentOf, stockPerGroup, stockPerStore, stockSizeTable, sumOf, type ChartPoint, type StockSizeRow } from "../logic/reportFigures";
 import type { StockGroupByCode, StockPositionResponse, StockPositionRowResponse } from "../types/businessReportTypes";
 
 type Shown = { storeId: string; categoryId?: string; brandId?: string; seasonId?: string; genderId?: string; groupBy: StockGroupByCode };
@@ -85,6 +85,7 @@ export function StockPositionPage() {
       { key: "pieceCount", header: translateMessage("reports.column.pieces"), alignment: "end", render: (row) => formatQuantity(row.pieceCount), totalCell: formatQuantity(rowTotals.pieces) },
       { key: "costValueAmount", header: translateMessage("reports.column.costValue"), alignment: "end", render: (row) => money(row.costValueAmount), totalCell: money(rowTotals.cost) },
       { key: "saleValueAmount", header: translateMessage("reports.column.saleValue"), alignment: "end", render: (row) => money(row.saleValueAmount), totalCell: money(rowTotals.sale) },
+      { key: "margin", header: translateMessage("reports.column.margin"), alignment: "end", render: (row) => formatMargin(marginPercentOf(row.saleValueAmount, row.costValueAmount)), sortValue: (row) => marginPercentOf(row.saleValueAmount, row.costValueAmount), totalCell: formatMargin(marginPercentOf(rowTotals.sale, rowTotals.cost)) },
     ],
     [isStoreShown, shown?.groupBy, rowTotals, translateMessage],
   );
@@ -110,6 +111,7 @@ export function StockPositionPage() {
       { group: detailGroup, key: "pieceCount", isShownWhenGroupCollapsed: true, header: translateMessage("reports.stockPosition.column.totalPieces"), alignment: "end", render: (line) => formatQuantity(line.pieceCount), totalCell: formatQuantity(lineTotals.pieces) },
       { group: detailGroup, key: "costValueAmount", header: translateMessage("reports.column.costValue"), alignment: "end", render: (line) => money(line.costValueAmount), totalCell: money(lineTotals.cost) },
       { group: detailGroup, key: "saleValueAmount", header: translateMessage("reports.column.saleValue"), alignment: "end", render: (line) => money(line.saleValueAmount), totalCell: money(lineTotals.sale) },
+      { group: detailGroup, key: "margin", header: translateMessage("reports.column.margin"), alignment: "end", render: (line) => formatMargin(marginPercentOf(line.saleValueAmount, line.costValueAmount)), sortValue: (line) => marginPercentOf(line.saleValueAmount, line.costValueAmount), totalCell: formatMargin(marginPercentOf(lineTotals.sale, lineTotals.cost)) },
       ];
     },
     [sizeTable, lineSearch.visibleRows, lineTotals, translateMessage],
@@ -141,12 +143,12 @@ export function StockPositionPage() {
                   loadTable={async () =>
                     isDetail
                       ? {
-                          headers: ["Barcode", "Product", "Size", "Colour", ...sizeTable.stores.map((store) => store.name), "Total pieces", "Value at cost", "Value at sale price"],
-                          rows: sizeTable.lines.map((line) => [line.barcode, line.productName, line.sizeCode, line.colorName, ...sizeTable.stores.map((store) => line.piecesByStore[store.id] ?? 0), line.pieceCount, line.costValueAmount, line.saleValueAmount]),
+                          headers: ["Barcode", "Product", "Size", "Colour", ...sizeTable.stores.map((store) => store.name), "Total pieces", "Value at cost", "Value at sale price", "Margin %"],
+                          rows: sizeTable.lines.map((line) => [line.barcode, line.productName, line.sizeCode, line.colorName, ...sizeTable.stores.map((store) => line.piecesByStore[store.id] ?? 0), line.pieceCount, line.costValueAmount, line.saleValueAmount, marginPercentOf(line.saleValueAmount, line.costValueAmount) ?? ""]),
                         }
                       : {
-                          headers: ["Group", "Store", "Pieces", "Value at cost", "Value at sale price"],
-                          rows: rows.map((row) => [row.groupName, row.storeName, row.pieceCount, row.costValueAmount, row.saleValueAmount]),
+                          headers: ["Group", "Store", "Pieces", "Value at cost", "Value at sale price", "Margin %"],
+                          rows: rows.map((row) => [row.groupName, row.storeName, row.pieceCount, row.costValueAmount, row.saleValueAmount, marginPercentOf(row.saleValueAmount, row.costValueAmount) ?? ""]),
                         }
                   }
                 />

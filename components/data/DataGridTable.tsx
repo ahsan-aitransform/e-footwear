@@ -6,7 +6,7 @@ import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorToast } from "@/components/feedback/ErrorToast";
 import { TableSkeleton } from "@/components/feedback/Skeletons";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableTotals } from "@/components/ui/table";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import type { SortState } from "@/lib/types/pagination";
 import { cn } from "@/lib/utils";
@@ -55,7 +55,7 @@ export type DataGridTableProps<TRow> = {
   // Double-click or Enter on a row.
   onRowOpen?: (row: TRow) => void;
   selection?: DataGridSelection;
-  // A totals row at the bottom, built from each column's totalCell.
+  // A totals row above the first row, built from each column's totalCell.
   showTotalsRow?: boolean;
   totalsRowLabel?: string;
   skeletonRowCount?: number;
@@ -279,6 +279,23 @@ export function DataGridTable<TRow>({
           ))}
         </TableRow>
       </TableHeader>
+      {showTotalsRow && (
+        <TableTotals>
+          <TableRow>
+            {selection && <TableCell />}
+            {visibleColumns.map((column, columnIndex) => (
+              <TableCell
+                key={column.key}
+                className={cn("font-semibold", alignmentClassNames[column.alignment ?? "start"], column.isSecondary && "hidden md:table-cell")}
+              >
+                {columnIndex === 0 && column.totalCell === undefined
+                  ? (totalsRowLabel ?? translateMessage("dataGrid.totalsRowLabel"))
+                  : column.totalCell}
+              </TableCell>
+            ))}
+          </TableRow>
+        </TableTotals>
+      )}
       <TableBody ref={bodyReference}>
         {displayedRows.map((row, index) => {
           const rowKey = getRowKey(row);
@@ -315,23 +332,6 @@ export function DataGridTable<TRow>({
           );
         })}
       </TableBody>
-      {showTotalsRow && (
-        <TableFooter>
-          <TableRow>
-            {selection && <TableCell />}
-            {visibleColumns.map((column, columnIndex) => (
-              <TableCell
-                key={column.key}
-                className={cn("font-semibold", alignmentClassNames[column.alignment ?? "start"], column.isSecondary && "hidden md:table-cell")}
-              >
-                {columnIndex === 0 && column.totalCell === undefined
-                  ? (totalsRowLabel ?? translateMessage("dataGrid.totalsRowLabel"))
-                  : column.totalCell}
-              </TableCell>
-            ))}
-          </TableRow>
-        </TableFooter>
-      )}
     </Table>
   );
 }

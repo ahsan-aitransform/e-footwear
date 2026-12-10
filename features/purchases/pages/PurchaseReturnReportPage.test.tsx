@@ -45,9 +45,9 @@ describe("purchase return report screen", () => {
     await user.click(within(dialog).getByRole("button", { name: /^(Show|Show report)$/ }));
 
     const rows = await screen.findAllByRole("row");
-    expect(within(rows[1]).getByText("Star Traders")).toBeInTheDocument();
-    expect(within(rows[1]).getByText("Gents Sandal")).toBeInTheDocument();
-    expect(within(rows[2]).getByText("Moon Traders")).toBeInTheDocument();
+    expect(within(rows[2]).getByText("Star Traders")).toBeInTheDocument();
+    expect(within(rows[2]).getByText("Gents Sandal")).toBeInTheDocument();
+    expect(within(rows[3]).getByText("Moon Traders")).toBeInTheDocument();
     expect(requests.some((request) => request.url.includes("/purchase-returns/report") && request.url.includes("fromDate="))).toBe(true);
   });
 });

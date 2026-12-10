@@ -20,7 +20,7 @@ import { PrintButton, PrintedReportHeading } from "@/features/accounting/compone
 import { ExportCsvButton } from "@/features/catalogue/components/ExportCsvButton";
 import { InventoryReportFilterBar, type InventoryReportFilters } from "@/features/inventory/components/InventoryReportFilterBar";
 import { ChartCard, RankedBars, StatTile, StatTiles, type ChartSeries } from "../components/ReportCharts";
-import { sumOf, type ChartPoint } from "../logic/reportFigures";
+import { formatMargin, marginPercentOf, sumOf, type ChartPoint } from "../logic/reportFigures";
 import type { DeadStockResponse, DeadStockRowResponse } from "../types/businessReportTypes";
 
 const money = (amount: number) => formatWholeRupees(amount);
@@ -43,7 +43,7 @@ function formatDay(day: string, languageCode: string): string {
 }
 
 function totalsOf(list: readonly DeadStockRowResponse[]) {
-  return ({ pieces: sumOf(list, (row) => row.piecesInStock), sold: sumOf(list, (row) => row.piecesSold), cost: sumOf(list, (row) => row.costValueAmount) });
+  return ({ pieces: sumOf(list, (row) => row.piecesInStock), sold: sumOf(list, (row) => row.piecesSold), cost: sumOf(list, (row) => row.costValueAmount), sale: sumOf(list, (row) => row.saleValueAmount) });
 }
 
 // Dead Stock: the products still in stock that sold fewer pieces than the minimum in the time chosen (1 = did not sell at all), with the day each last sold
@@ -88,6 +88,7 @@ export function DeadStockPage() {
         sortValue: (row) => row.lastSoldOn ?? "",
       },
       { key: "costValueAmount", header: translateMessage("reports.column.costValue"), alignment: "end", render: (row) => money(row.costValueAmount), totalCell: money(tableTotals.cost) },
+      { key: "margin", header: translateMessage("reports.column.margin"), alignment: "end", render: (row) => formatMargin(marginPercentOf(row.saleValueAmount, row.costValueAmount)), sortValue: (row) => marginPercentOf(row.saleValueAmount, row.costValueAmount), totalCell: formatMargin(marginPercentOf(tableTotals.sale, tableTotals.cost)) },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [isStoreShown, tableTotals, translateMessage, languageCode],
@@ -122,8 +123,8 @@ export function DeadStockPage() {
                 <ExportCsvButton
                   fileName="dead-stock.csv"
                   loadTable={async () => ({
-                    headers: ["Product", "Code", "Store", "In stock", "Sold", "Last sold", "Value at cost"],
-                    rows: rows.map((row) => [row.productName, row.productCode, row.storeName, row.piecesInStock, row.piecesSold, row.lastSoldOn ?? "", row.costValueAmount]),
+                    headers: ["Product", "Code", "Store", "In stock", "Sold", "Last sold", "Value at cost", "Margin %"],
+                    rows: rows.map((row) => [row.productName, row.productCode, row.storeName, row.piecesInStock, row.piecesSold, row.lastSoldOn ?? "", row.costValueAmount, marginPercentOf(row.saleValueAmount, row.costValueAmount) ?? ""]),
                   })}
                 />
               )}

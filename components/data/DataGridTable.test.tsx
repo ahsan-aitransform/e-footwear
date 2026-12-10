@@ -185,11 +185,11 @@ describe("DataGridTable selection and totals", () => {
     expect([...onChange.mock.lastCall![0]]).toEqual([]);
   });
 
-  it("shows a totals row from the totalCell of each column", () => {
+  it("shows a totals row above the first row, from the totalCell of each column", () => {
     renderGrid({ showTotalsRow: true });
-    const footerRow = screen.getAllByRole("row").at(-1)!;
-    expect(within(footerRow).getByText("Total")).toBeInTheDocument();
-    expect(within(footerRow).getByText("Rs 10,497")).toBeInTheDocument();
+    const totalsRow = screen.getAllByRole("row")[1];
+    expect(within(totalsRow).getByText("Total")).toBeInTheDocument();
+    expect(within(totalsRow).getByText("Rs 10,497")).toBeInTheDocument();
   });
 });
 
