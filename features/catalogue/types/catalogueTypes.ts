@@ -14,17 +14,6 @@ export const PriceTypeCodes = {
 } as const;
 export type PriceTypeCode = (typeof PriceTypeCodes)[keyof typeof PriceTypeCodes];
 
-// The product field the Change Attributes screen replaces (backend ProductAttributeFieldCodes).
-export const ProductAttributeFieldCodes = {
-  unit: "UNIT",
-  brand: "BRAND",
-  category: "CATEGORY",
-  gender: "GENDER",
-  season: "SEASON",
-  color: "COLOR",
-} as const;
-export type ProductAttributeFieldCode = (typeof ProductAttributeFieldCodes)[keyof typeof ProductAttributeFieldCodes];
-
 // The filters every product grid understands (backend ProductListFilter).
 export type ProductListFilterValues = {
   storeId?: string;
@@ -387,31 +376,6 @@ export type ProductDiscountAppliedResponse = {
   restoredPriceVariantCount: number;
   skippedRestoreVariantCount: number;
   wasAlreadyApplied: boolean;
-};
-
-// Change Attributes.
-export type ProductAttributeRowResponse = {
-  productId: string;
-  productCode: string;
-  productName: string;
-  unitName: string | null;
-  brandName: string | null;
-  categoryName: string | null;
-  genderName: string | null;
-  seasonName: string | null;
-  colorName: string | null;
-};
-
-export type ChangeProductAttributeRequest = {
-  fieldType: ProductAttributeFieldCode;
-  oldValueId: string;
-  newValueId: string;
-  clientTransactionId: string;
-};
-
-export type AttributeChangeAppliedResponse = {
-  changedProductCount: number;
-  skippedProducts: string[];
 };
 
 // Barcodes.

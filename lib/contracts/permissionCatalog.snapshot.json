@@ -303,23 +303,6 @@
           ]
         },
         {
-          "screenCode": "CHANGE_ATTRIBUTES",
-          "displayName": "Change Attributes",
-          "subGroupCode": null,
-          "actions": [
-            {
-              "permissionCode": "PRODUCTS.CHANGE_ATTRIBUTES.VIEW",
-              "actionCode": "VIEW",
-              "displayName": "View"
-            },
-            {
-              "permissionCode": "PRODUCTS.CHANGE_ATTRIBUTES.EDIT",
-              "actionCode": "EDIT",
-              "displayName": "Edit"
-            }
-          ]
-        },
-        {
           "screenCode": "CHANGE_PRICES_OLD_TO_NEW",
           "displayName": "Change Prices (Old to New)",
           "subGroupCode": null,

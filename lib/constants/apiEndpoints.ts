@@ -238,10 +238,6 @@ export const ApiEndpoints = {
     onStores: "/product-discounts/on-stores",
     remove: "/product-discounts/remove",
   },
-  productAttributes: {
-    productsWithValue: "/product-attributes/products",
-    apply: "/product-attributes/apply",
-  },
   barcodes: {
     replacementFile: "/barcodes/replacement-file",
     replacementPreview: "/barcodes/replacement-preview",

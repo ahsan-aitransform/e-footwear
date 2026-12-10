@@ -21,6 +21,8 @@ export type ProductVariantFormRow = {
   purchasePrice: number | null;
   salePrice: number | null;
   status: string;
+  // Pieces to put into stock when a new product is saved. Not part of the product: it is posted as a stock adjustment.
+  quantity?: number | null;
 };
 
 export type ProductFormValues = {
@@ -108,6 +110,7 @@ export function buildRowsForSizeRange(options: {
   colorId: string;
   purchasePrice: number | null;
   salePrice: number | null;
+  quantity?: number | null;
   existingRows: readonly ProductVariantFormRow[];
 }): ProductVariantFormRow[] | null {
   const startIndex = options.orderedSizeCodes.indexOf(options.startSizeCode);
@@ -128,6 +131,7 @@ export function buildRowsForSizeRange(options: {
       purchasePrice: options.purchasePrice,
       salePrice: options.salePrice,
       status: ProductStatusCodes.active,
+      quantity: options.quantity ?? null,
     });
   }
   return added;
@@ -224,6 +228,19 @@ function toSaveFields(values: ProductFormValues) {
     status: values.status,
     variants: values.variants.map(toVariantInput),
   };
+}
+
+// The stock typed beside the sizes of a new product, as adjustment lines. The saved sizes are matched by colour and size.
+export function buildOpeningStockLines(
+  rows: readonly ProductVariantFormRow[],
+  savedSizes: readonly { variantId: string; colorId: string | null; sizeCode: string }[],
+): { variantId: string; quantity: number; unitCostAmount: number | null; reasonText: null }[] {
+  const key = (colorId: string | null, sizeCode: string) => `${colorId ?? ""}|${sizeCode.trim().toLowerCase()}`;
+  const variantIds = new Map(savedSizes.map((size) => [key(size.colorId, size.sizeCode), size.variantId]));
+  return rows.flatMap((row) => {
+    const variantId = variantIds.get(key(row.colorId, row.sizeCode));
+    return variantId && (row.quantity ?? 0) > 0 ? [{ variantId, quantity: row.quantity as number, unitCostAmount: row.purchasePrice, reasonText: null }] : [];
+  });
 }
 
 export function toCreateProductRequest(values: ProductFormValues): CreateProductRequest {

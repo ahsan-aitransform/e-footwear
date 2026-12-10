@@ -19,6 +19,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useApiMutation } from "@/lib/api/hooks/useApiMutation";
 import { useApiQuery } from "@/lib/api/hooks/useApiQuery";
+import { apiRequest } from "@/lib/api/apiRequest";
+import { createClientTransactionId } from "@/lib/api/sendApiRequest";
+import { useAccessibleStores } from "@/features/accounting/hooks/useAccessibleStores";
+import { todayAsIsoDate } from "@/features/accounting/logic/reportDates";
 import { ApiEndpoints } from "@/lib/constants/apiEndpoints";
 import { ApplicationRoutes } from "@/lib/constants/applicationRoutes";
 import { PermissionCodes } from "@/lib/contracts/permissionCodes";
@@ -34,6 +38,7 @@ import { ProductVendorSelect } from "../components/ProductVendorSelect";
 import { useCatalogueLookups } from "../hooks/useCatalogueLookups";
 import { CatalogueLimits } from "../logic/catalogueLimits";
 import {
+  buildOpeningStockLines,
   createEmptyProductForm,
   hasProductFormErrors,
   toCreateProductRequest,
@@ -81,6 +86,12 @@ export function ProductFormPage({ productId }: { productId?: string }) {
   const update = useApiMutation<UpdateProductRequest>(isEditing ? ApiEndpoints.products.byId(productId) : "", { method: "PUT" });
   const maySave = hasPermission(isEditing ? PermissionCodes.PRODUCTS.NEW_PRODUCT.EDIT : PermissionCodes.PRODUCTS.NEW_PRODUCT.ADD);
   const mayChangePrices = hasPermission(PermissionCodes.PRODUCTS.NEW_PRODUCT.CHANGE_SELLING_PRICE);
+  // Stock typed with a new product is posted as a stock adjustment, so it needs the same permissions as one.
+  const mayAddStock = !isEditing && hasPermission(PermissionCodes.INVOICE.STOCK_ADJUSTMENT.ADD) && hasPermission(PermissionCodes.RESTRICTED_OPERATIONS.STOCK.STOCK_ADJUST);
+  const { stores } = useAccessibleStores();
+  const [chosenStockStoreId, setStockStoreId] = useState("");
+  const stockStoreId = chosenStockStoreId || (stores.length === 1 ? stores[0].id : "");
+  const [isAddingStock, setIsAddingStock] = useState(false);
 
   // The loaded product fills the form (adjusting state while rendering, not in an effect).
   if (product.data && product.data !== loadedProduct) {
@@ -118,11 +129,39 @@ export function ProductFormPage({ productId }: { productId?: string }) {
       product.refetch();
       return;
     }
+    const hasStock = mayAddStock && values.variants.some((row) => (row.quantity ?? 0) > 0);
+    if (hasStock && stockStoreId === "") return setMessage(translateMessage("catalogue.stock.chooseStore"));
     const result = await create.execute(toCreateProductRequest(values));
     if (!result.ok) return setMessage(result.problem.message);
     showToast(translateMessage("catalogue.toast.productCreated", { code: result.data.code }), ToneNames.success);
+    if (hasStock) {
+      setIsAddingStock(true);
+      const problem = await addOpeningStock(result.data.productId, result.data.code);
+      setIsAddingStock(false);
+      // the product is saved either way; only the stock still has to be added by hand
+      if (problem !== null) showToast(translateMessage("catalogue.stock.notAdded", { reason: problem }), ToneNames.danger);
+    }
     // The pictures can be added once the product exists, so the new product opens on its edit page.
     router.push(ApplicationRoutes.editProduct(result.data.productId));
+  }
+
+  // Returns what went wrong, or null when the stock is in.
+  async function addOpeningStock(newProductId: string, code: string): Promise<string | null> {
+    const saved = await apiRequest<ProductDetailResponse>(ApiEndpoints.products.byId(newProductId));
+    if (!saved.ok) return saved.problem.message;
+    const clientTransactionId = createClientTransactionId();
+    const adjustment = await apiRequest(ApiEndpoints.inventory.stockAdjustments.list, {
+      method: "POST",
+      body: {
+        storeId: stockStoreId,
+        adjustmentDate: todayAsIsoDate(),
+        clientTransactionId,
+        description: translateMessage("catalogue.stock.description", { code }),
+        lines: buildOpeningStockLines(values.variants, saved.data.variants),
+      },
+      idempotencyKey: clientTransactionId,
+    });
+    return adjustment.ok ? null : adjustment.problem.message;
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLFormElement>) {
@@ -135,7 +174,7 @@ export function ProductFormPage({ productId }: { productId?: string }) {
   if (isEditing && product.status === "loading") return <LoadingIndicator />;
   if (isEditing && product.status === "error") return <FormResultNotice errorMessage={product.problem?.message} />;
 
-  const isSaving = create.isPending || update.isPending;
+  const isSaving = create.isPending || update.isPending || isAddingStock;
   const statusOptions = [
     { value: ProductStatusCodes.active, label: translateMessage("common.status.active") },
     { value: ProductStatusCodes.inactive, label: translateMessage("common.status.inactive") },
@@ -208,7 +247,14 @@ export function ProductFormPage({ productId }: { productId?: string }) {
             </div>
           </SectionCard>
           <SectionCard title={translateMessage("catalogue.sizes.title")} description={translateMessage("catalogue.sizes.description")}>
-            <ProductSizesGrid rows={values.variants} onRowsChange={(rows) => change("variants", rows)} rowErrors={rowErrors} lookups={lookups} canChangePricesOfSavedSizes={mayChangePrices} />
+            {mayAddStock && (
+              <div className="mb-4 max-w-sm">
+                <FormField label={translateMessage("catalogue.stock.store")} name="catalogueStockStore" hint={translateMessage("catalogue.stock.hint")}>
+                  {(controlProps) => <OptionSelect {...controlProps} value={stockStoreId} onValueChange={setStockStoreId} options={stores.map((store) => ({ value: store.id, label: store.name }))} emptyOptionLabel={translateMessage("catalogue.stock.pickStore")} />}
+                </FormField>
+              </div>
+            )}
+            <ProductSizesGrid rows={values.variants} onRowsChange={(rows) => change("variants", rows)} rowErrors={rowErrors} lookups={lookups} canChangePricesOfSavedSizes={mayChangePrices} isQuantityShown={mayAddStock} />
             {errors.variants && (
               <p role="alert" className="mt-2 text-xs font-medium text-destructive">
                 {translateMessage(errors.variants)}

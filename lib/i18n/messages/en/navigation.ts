@@ -73,7 +73,6 @@ export const navigationEnglishMessages = {
   "navigation.item.viewProducts": "View Products",
   "navigation.item.productLedger": "Product Ledger",
   "navigation.item.generateBarcodes": "Generate Bar Codes",
-  "navigation.item.changeAttributes": "Change Attributes",
   "navigation.item.changePricesOldToNew": "Change Prices Old to New",
   "navigation.item.changeDiscounts": "Change Discounts",
   "navigation.item.productDiscounts": "Product Discounts",

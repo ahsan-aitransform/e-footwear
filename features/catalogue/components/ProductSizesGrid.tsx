@@ -30,6 +30,12 @@ import {
 import { ProductStatusCodes } from "../types/catalogueTypes";
 import { CompactWholeRupeeInput } from "./CompactWholeRupeeInput";
 
+// Whole pieces only; anything else is "no stock".
+function toPieces(text: string): number | null {
+  const pieces = Math.floor(Number(text));
+  return text.trim() !== "" && Number.isFinite(pieces) && pieces > 0 ? pieces : null;
+}
+
 // The Sizes grid of New Product (docx 4.1): one row per size (and colour) with its barcode, purchase price and sale price, the
 // margin and markup they give (owner only), and the "Start size / End size" shortcut that adds a whole run of sizes at once. An empty barcode is
 // filled in by the server. Only the company owner can edit the prices of a saved size.
@@ -39,12 +45,15 @@ export function ProductSizesGrid({
   rowErrors,
   lookups,
   canChangePricesOfSavedSizes,
+  isQuantityShown = false,
 }: {
   rows: ProductVariantFormRow[];
   onRowsChange: (rows: ProductVariantFormRow[]) => void;
   rowErrors: ProductVariantRowErrors;
   lookups: CatalogueLookups;
   canChangePricesOfSavedSizes: boolean;
+  // New Product only: the stock to add with the product.
+  isQuantityShown?: boolean;
 }) {
   const { translateMessage } = useTranslation();
   const canViewMargin = useCanViewMargin();
@@ -54,6 +63,7 @@ export function ProductSizesGrid({
   const [rangeEnd, setRangeEnd] = useState("");
   const [rangePurchasePrice, setRangePurchasePrice] = useState<number | null>(null);
   const [rangeSalePrice, setRangeSalePrice] = useState<number | null>(null);
+  const [rangeQuantity, setRangeQuantity] = useState("");
   const [rangeMessageKey, setRangeMessageKey] = useState<"catalogue.sizes.rangeInvalid" | "catalogue.sizes.rangeAllExist" | null>(null);
 
   const isFreeSize = lookups.sizeGroupOptions.find((option) => option.value === rangeSizeGroupId)?.label.trim().toLowerCase() === FREE_SIZE_GROUP_NAME;
@@ -80,7 +90,7 @@ export function ProductSizesGrid({
   }
 
   function addRange() {
-    const added = buildRowsForSizeRange({ orderedSizeCodes: isFreeSize ? buildNumericSizeCodes(rangeStart, rangeEnd) : orderedSizeCodes,startSizeCode: rangeStart, endSizeCode: rangeEnd, sizeGroupId: rangeSizeGroupId, colorId: rangeColorId, purchasePrice: rangePurchasePrice, salePrice: rangeSalePrice, existingRows: rows });
+    const added = buildRowsForSizeRange({ orderedSizeCodes: isFreeSize ? buildNumericSizeCodes(rangeStart, rangeEnd) : orderedSizeCodes,startSizeCode: rangeStart, endSizeCode: rangeEnd, sizeGroupId: rangeSizeGroupId, colorId: rangeColorId, purchasePrice: rangePurchasePrice, salePrice: rangeSalePrice, quantity: toPieces(rangeQuantity), existingRows: rows });
     if (added === null) return setRangeMessageKey("catalogue.sizes.rangeInvalid");
     if (added.length === 0) return setRangeMessageKey("catalogue.sizes.rangeAllExist");
     setRangeMessageKey(null);
@@ -91,7 +101,7 @@ export function ProductSizesGrid({
     <div className="space-y-4">
       <div className="rounded-lg border p-4">
         <p className="mb-3 text-sm font-medium">{translateMessage("catalogue.sizes.rangeTitle")}</p>
-        <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-6">
+        <div className={`grid gap-4 md:grid-cols-3 ${isQuantityShown ? "lg:grid-cols-7" : "lg:grid-cols-6"}`}>
           <FormField label={translateMessage("catalogue.sizes.sizeGroup")} name="catalogueRangeSizeGroup">
             {(controlProps) => <OptionSelect {...controlProps} value={rangeSizeGroupId} onValueChange={(next) => { setRangeSizeGroupId(next); setRangeStart(""); setRangeEnd(""); }} options={sizeGroupOptions} emptyOptionLabel={translateMessage("catalogue.sizes.chooseGroup")} />}
           </FormField>
@@ -115,6 +125,9 @@ export function ProductSizesGrid({
           )}
           <WholeRupeeAmountField label={translateMessage("catalogue.field.purchasePrice")} name="catalogueRangePurchase" value={rangePurchasePrice} onValueChange={setRangePurchasePrice} />
           <WholeRupeeAmountField label={translateMessage("catalogue.field.salePrice")} name="catalogueRangeSale" value={rangeSalePrice} onValueChange={setRangeSalePrice} />
+          {isQuantityShown && (
+            <TextInputField label={translateMessage("catalogue.field.quantity")} name="catalogueRangeQuantity" type="number" inputMode="numeric" min={0} step={1} dir="ltr" value={rangeQuantity} onChange={(event) => setRangeQuantity(event.target.value)} />
+          )}
         </div>
         {sizesOfGroup.status === "error" && (
           <div className="mt-3">
@@ -140,6 +153,7 @@ export function ProductSizesGrid({
             <TableHead>{translateMessage("catalogue.field.barcode")}</TableHead>
             <TableHead className="text-end">{translateMessage("catalogue.field.purchasePrice")}</TableHead>
             <TableHead className="text-end">{translateMessage("catalogue.field.salePrice")}</TableHead>
+            {isQuantityShown && <TableHead className="text-end">{translateMessage("catalogue.field.quantity")}</TableHead>}
             {canViewMargin && <TableHead className="text-end">{translateMessage("catalogue.field.marginPercent")}</TableHead>}
             {canViewMargin && <TableHead className="text-end">{translateMessage("catalogue.field.markupPercent")}</TableHead>}
             <TableHead>
@@ -150,7 +164,7 @@ export function ProductSizesGrid({
         <TableBody>
           {rows.length === 0 && (
             <TableRow>
-              <TableCell colSpan={canViewMargin ? 8 : 6} className="py-6 text-center text-muted-foreground">
+              <TableCell colSpan={(canViewMargin ? 8 : 6) + (isQuantityShown ? 1 : 0)} className="py-6 text-center text-muted-foreground">
                 {translateMessage("catalogue.sizes.empty")}
               </TableCell>
             </TableRow>
@@ -177,6 +191,11 @@ export function ProductSizesGrid({
                 <TableCell className="text-end">
                   <CompactWholeRupeeInput value={row.salePrice} ariaLabel={translateMessage("catalogue.field.salePrice")} isDisabled={isSaved && !canChangePricesOfSavedSizes} onValueChange={(next) => changeRow(row.rowKey, { salePrice: next })} />
                 </TableCell>
+                {isQuantityShown && (
+                  <TableCell className="text-end">
+                    <Input className="ms-auto w-24 text-end" type="number" inputMode="numeric" min={0} step={1} dir="ltr" aria-label={translateMessage("catalogue.field.quantity")} value={row.quantity ?? ""} onChange={(event) => changeRow(row.rowKey, { quantity: toPieces(event.target.value) })} />
+                  </TableCell>
+                )}
                 {canViewMargin && <TableCell className="text-end tabular-nums">{margin === null ? "" : formatPercentage(margin)}</TableCell>}
                 {canViewMargin && <TableCell className="text-end tabular-nums">{markup === null ? "" : formatPercentage(markup)}</TableCell>}
                 <TableCell className="text-end">
