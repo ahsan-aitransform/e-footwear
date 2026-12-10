@@ -103,7 +103,7 @@ export function CutSizePage() {
                 <ExportCsvButton
                   fileName="cut-size.csv"
                   loadTable={async () => ({
-                    headers: ["Product", "Code", "Colour", "Store", "Sizes in stock", "Missing sizes", "Missing count", "Sizes in run", "Pieces", "Average price", "Value at cost", "Margin %"],
+                    headers: ["Product", "Code", "Colour", "Store", "Sizes in stock", "Missing sizes", "Missing count", "Sizes in run", "Pieces", "Average price", "Cost price", "Margin %"],
                     rows: rows.map((row) => [row.productName, row.productCode, row.colorName, row.storeName, row.availableSizes, row.missingSizes, row.missingSizeCount, row.totalSizeCount, row.pieceCount, averagePriceOf(row.costValueAmount, row.pieceCount) ?? "", row.costValueAmount, marginPercentOf(row.saleValueAmount, row.costValueAmount) ?? ""]),
                   })}
                 />

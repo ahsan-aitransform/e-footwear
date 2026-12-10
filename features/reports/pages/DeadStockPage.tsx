@@ -126,7 +126,7 @@ export function DeadStockPage() {
                 <ExportCsvButton
                   fileName="dead-stock.csv"
                   loadTable={async () => ({
-                    headers: ["Product", "Code", "Store", "In stock", "Sold", "Last sold", "Average price", "Value at cost", "Margin %"],
+                    headers: ["Product", "Code", "Store", "In stock", "Sold", "Last sold", "Average price", "Cost price", "Margin %"],
                     rows: rows.map((row) => [row.productName, row.productCode, row.storeName, row.piecesInStock, row.piecesSold, row.lastSoldOn ?? "", averagePriceOf(row.costValueAmount, row.piecesInStock) ?? "", row.costValueAmount, marginPercentOf(row.saleValueAmount, row.costValueAmount) ?? ""]),
                   })}
                 />

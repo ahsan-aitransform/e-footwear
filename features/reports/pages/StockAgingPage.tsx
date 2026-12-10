@@ -118,7 +118,7 @@ export function StockAgingPage() {
                 <ExportCsvButton
                   fileName="stock-aging.csv"
                   loadTable={async () => ({
-                    headers: ["Product", "Code", "Store", "Sizes", "Pieces", "Oldest days", "Average price", "Value at cost", "Margin %"],
+                    headers: ["Product", "Code", "Store", "Sizes", "Pieces", "Oldest days", "Average price", "Cost price", "Margin %"],
                     rows: rows.map((row) => [row.productName, row.productCode, row.storeName, row.sizes, row.pieceCount, row.oldestDays, averagePriceOf(row.costValueAmount, row.pieceCount) ?? "", row.costValueAmount, marginPercentOf(row.saleValueAmount, row.costValueAmount) ?? ""]),
                   })}
                 />

@@ -153,11 +153,11 @@ export function StockPositionPage() {
                   loadTable={async () =>
                     isDetail
                       ? {
-                          headers: ["Barcode", "Product", "Size", "Colour", ...sizeTable.stores.map((store) => store.name), "Total pieces", "Average price", "Value at cost", "Value at sale price", "Margin %"],
+                          headers: ["Barcode", "Product", "Size", "Colour", ...sizeTable.stores.map((store) => store.name), "Total pieces", "Average price", "Cost price", "Sale price", "Margin %"],
                           rows: sizeTable.lines.map((line) => [line.barcode, line.productName, line.sizeCode, line.colorName, ...sizeTable.stores.map((store) => line.piecesByStore[store.id] ?? 0), line.pieceCount, averagePriceOf(line.costValueAmount, line.pieceCount) ?? "", line.costValueAmount, line.saleValueAmount, marginPercentOf(line.saleValueAmount, line.costValueAmount) ?? ""]),
                         }
                       : {
-                          headers: ["Group", "Store", "Pieces", "Average price", "Value at cost", "Value at sale price", "Margin %"],
+                          headers: ["Group", "Store", "Pieces", "Average price", "Cost price", "Sale price", "Margin %"],
                           rows: rows.map((row) => [row.groupName, row.storeName, row.pieceCount, averagePriceOf(row.costValueAmount, row.pieceCount) ?? "", row.costValueAmount, row.saleValueAmount, marginPercentOf(row.saleValueAmount, row.costValueAmount) ?? ""]),
                         }
                   }
