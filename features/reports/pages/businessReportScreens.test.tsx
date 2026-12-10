@@ -147,8 +147,8 @@ describe("sales report: grouped tabs", () => {
 
     expect(await screen.findByRole("img", { name: "Chart: Top 10 by net sales: Product" })).toBeInTheDocument();
     const rows = screen.getAllByRole("row");
-    expect(within(rows[1]).getByText("Gents Sandal")).toBeInTheDocument();
-    expect(within(rows[1]).getByText("50%")).toBeInTheDocument();
+    expect(within(rows[2]).getByText("Gents Sandal")).toBeInTheDocument();
+    expect(within(rows[2]).getByText("50%")).toBeInTheDocument();
     expect(screen.getByText(/Only the first 5000 rows are shown/)).toBeInTheDocument();
 
     await user.click(screen.getByRole("tab", { name: "Vendor" }));
@@ -162,8 +162,8 @@ describe("dead stock screen", () => {
     minimumQuantitySold: 3,
     isTruncated: false,
     rows: [
-      { productId: "p1", productCode: "OLD-1", productName: "Old Slipper", storeId: TEST_STORE_ID, storeName: "Main Store", piecesInStock: 4, piecesSold: 0, lastSoldOn: null, costValueAmount: 1_200 },
-      { productId: "p2", productCode: "KID-2", productName: "Kids Shoe", storeId: otherStoreId, storeName: "Annex Store", piecesInStock: 5, piecesSold: 1, lastSoldOn: "2026-10-05", costValueAmount: 2_500 },
+      { productId: "p1", productCode: "OLD-1", productName: "Old Slipper", storeId: TEST_STORE_ID, storeName: "Main Store", piecesInStock: 4, piecesSold: 0, lastSoldOn: null, costValueAmount: 1_200, saleValueAmount: 2_000 },
+      { productId: "p2", productCode: "KID-2", productName: "Kids Shoe", storeId: otherStoreId, storeName: "Annex Store", piecesInStock: 5, piecesSold: 1, lastSoldOn: "2026-10-05", costValueAmount: 2_500, saleValueAmount: 4_000 },
     ],
   };
 
@@ -184,10 +184,10 @@ describe("dead stock screen", () => {
     await user.click(within(dialog).getByRole("button", { name: /^(Show|Show report)$/ }));
 
     const rows = await screen.findAllByRole("row");
-    expect(within(rows[1]).getByText("Old Slipper")).toBeInTheDocument();
-    expect(within(rows[1]).getByText("Never sold")).toBeInTheDocument();
-    expect(within(rows[2]).getByText("Kids Shoe")).toBeInTheDocument();
-    expect(within(rows[2]).getByText("Annex Store")).toBeInTheDocument();
+    expect(within(rows[2]).getByText("Old Slipper")).toBeInTheDocument();
+    expect(within(rows[2]).getByText("Never sold")).toBeInTheDocument();
+    expect(within(rows[3]).getByText("Kids Shoe")).toBeInTheDocument();
+    expect(within(rows[3]).getByText("Annex Store")).toBeInTheDocument();
     expect(requests.some((request) => request.url.includes("/business-reports/dead-stock") && request.url.includes("minimumQuantitySold=3"))).toBe(true);
   });
 });

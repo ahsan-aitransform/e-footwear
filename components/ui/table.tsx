@@ -51,6 +51,17 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
   )
 }
 
+// The totals of a table, written above its rows so they are seen without scrolling. A second tbody: a tfoot is always drawn at the bottom.
+function TableTotals({ className, ...props }: React.ComponentProps<"tbody">) {
+  return (
+    <tbody
+      data-slot="table-totals"
+      className={cn("border-b-2 bg-muted/50 font-medium", className)}
+      {...props}
+    />
+  )
+}
+
 function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
   return (
     <tr
@@ -108,6 +119,7 @@ export {
   TableHeader,
   TableBody,
   TableFooter,
+  TableTotals,
   TableHead,
   TableRow,
   TableCell,

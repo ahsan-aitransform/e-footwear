@@ -3,7 +3,7 @@
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { InlineNotice } from "@/components/feedback/InlineNotice";
 import { SectionCard } from "@/components/layout/SectionCard";
-import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableTotals, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useReportSearch } from "@/components/data/useReportSearch";
 import { ToneNames } from "@/lib/design/semanticTones";
 import { useTranslation } from "@/lib/i18n/useTranslation";
@@ -46,6 +46,16 @@ export function CommissionDetailReportTable({ report, isStoreShown }: { report: 
               <TableHead>{translateMessage("commissions.entries.column.status")}</TableHead>
             </TableRow>
           </TableHeader>
+          <TableTotals>
+            <TableRow>
+              <TableCell colSpan={isStoreShown ? 7 : 6}>
+                {translateMessage("commissions.report.totals")} ({translateMessage("commissions.report.entryCount", { count: totals.entryCount })})
+              </TableCell>
+              <TableCell className="text-end" dir="ltr">{money(totals.totalBaseAmount)}</TableCell>
+              <TableCell className="text-end" dir="ltr" data-testid="commission-detail-total-commission">{money(totals.totalCommissionAmount)}</TableCell>
+              <TableCell />
+            </TableRow>
+          </TableTotals>
           <TableBody>
             {search.visibleRows.map((entry) => (
               <TableRow key={entry.id}>
@@ -64,16 +74,6 @@ export function CommissionDetailReportTable({ report, isStoreShown }: { report: 
               </TableRow>
             ))}
           </TableBody>
-          <TableFooter>
-            <TableRow>
-              <TableCell colSpan={isStoreShown ? 7 : 6}>
-                {translateMessage("commissions.report.totals")} ({translateMessage("commissions.report.entryCount", { count: totals.entryCount })})
-              </TableCell>
-              <TableCell className="text-end" dir="ltr">{money(totals.totalBaseAmount)}</TableCell>
-              <TableCell className="text-end" dir="ltr" data-testid="commission-detail-total-commission">{money(totals.totalCommissionAmount)}</TableCell>
-              <TableCell />
-            </TableRow>
-          </TableFooter>
         </Table>
         {search.isSearching && search.visibleRows.length === 0 && <p className="px-5 pb-4 text-sm text-muted-foreground sm:px-6">{translateMessage("dataGrid.noRowsMatchingSearch")}</p>}
       </SectionCard>

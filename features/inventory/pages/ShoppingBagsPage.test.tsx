@@ -51,13 +51,13 @@ afterEach(() => {
 });
 
 describe("Shopping Bags screen", () => {
-  it("shows one row per day with opening, added, used, removed and remaining, the totals under it, and the stock now below", async () => {
+  it("shows one row per day with opening, added, used, removed and remaining, the totals above them, and the stock now below", async () => {
     await openScreen(Bags.VIEW);
 
     const headers = (await screen.findAllByRole("columnheader")).map((header) => header.textContent?.trim());
     expect(headers.slice(0, 8)).toEqual(["Date", "Store", "Opening", "Added", "Used in sales", "Removed", "Remaining", "Why removed"]);
     const rows = screen.getAllByRole("row");
-    expect(within(rows[1]).getAllByRole("cell").map((cell) => cell.textContent)).toEqual(["2026-12-02", "Main Store", "30", "20", "8", "2", "40", "Torn"]);
+    expect(within(rows[2]).getAllByRole("cell").map((cell) => cell.textContent)).toEqual(["2026-12-02", "Main Store", "30", "20", "8", "2", "40", "Torn"]);
     expect(within(screen.getByRole("row", { name: /Totals/ })).getAllByRole("cell").map((cell) => cell.textContent)).toContain("13");
     const days = screen.getByRole("table", { name: "Bags added and used, day by day" });
     const stockNow = screen.getByRole("table", { name: "Bags in stock now" });
