@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { readTransferHandover } from "@/features/inventory/logic/transferHandover";
 import { PermissionCodes } from "@/lib/contracts/permissionCodes";
 import { openFilters } from "@/tests/support/filters";
 import { installFetchMock, type RecordedRequest } from "@/tests/support/fetchMock";
@@ -13,7 +14,8 @@ import { StockAgingPage } from "./StockAgingPage";
 import { SalesReportPage } from "./SalesReportPage";
 import { StockPositionPage } from "./StockPositionPage";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => "/reports/sales-summary" }));
+const push = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace: vi.fn() }), usePathname: () => "/reports/sales-summary" }));
 
 const store = { id: TEST_STORE_ID, code: "MAIN", name: "Main Store", isActive: true };
 const otherStoreId = "0197c3a0-4444-7000-8000-000000000004";
@@ -189,6 +191,37 @@ describe("dead stock screen", () => {
     expect(within(rows[3]).getByText("Kids Shoe")).toBeInTheDocument();
     expect(within(rows[3]).getByText("Annex Store")).toBeInTheDocument();
     expect(requests.some((request) => request.url.includes("/business-reports/dead-stock") && request.url.includes("minimumQuantitySold=3"))).toBe(true);
+  });
+});
+
+describe("stock position: stock transfer", () => {
+  const line = { groupName: "Men Canvas", costValueAmount: 1_500, saleValueAmount: 2_000, colorName: "Tan" };
+  const report: StockPositionResponse = {
+    groupByCode: "DETAIL",
+    storeId: null,
+    isTruncated: false,
+    rows: [
+      { ...line, groupKey: "v5", storeId: TEST_STORE_ID, storeName: "Main Store", pieceCount: 3, sizeCode: "5", barcode: "7S5" },
+      { ...line, groupKey: "v6", storeId: otherStoreId, storeName: "Annex Store", pieceCount: 4, sizeCode: "6", barcode: "7S6" },
+    ],
+  };
+
+  it("opens the transfer screen with the item of the row whose button is pressed", async () => {
+    const user = userEvent.setup();
+    const codes = PermissionCodes;
+    await openScreen(
+      sessionWith(codes.REPORTS.STOCK_VALUE_REPORT.VIEW, codes.INVOICE.STOCK_TRANSFER_MULTI.VIEW, codes.INVOICE.STOCK_TRANSFER_MULTI.ADD, codes.RESTRICTED_OPERATIONS.STOCK.TRANSFER_CREATE),
+      (path) => (path.startsWith("/business-reports/stock-position") ? report : undefined),
+      <StockPositionPage />,
+    );
+    await showReport(user);
+
+    const buttons = await screen.findAllByRole("button", { name: "Stock transfer" });
+    expect(buttons).toHaveLength(2);
+    await user.click(buttons[0]);
+
+    expect(push).toHaveBeenCalledWith("/inventory/stock-transfer-multi");
+    expect(readTransferHandover()).toEqual({ fromStoreId: TEST_STORE_ID, items: [{ variantId: "v5", barcode: "7S5", productName: "Men Canvas", sizeCode: "5 · Tan", stockQuantity: 3 }] });
   });
 });
 

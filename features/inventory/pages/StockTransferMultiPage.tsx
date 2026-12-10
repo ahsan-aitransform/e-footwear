@@ -2,7 +2,7 @@
 
 import { useErrorMessage } from "@/lib/toast/useErrorMessage";
 import { Trash2 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FormResultNotice } from "@/components/feedback/InlineNotice";
 import { TextInputField } from "@/components/forms/TextInputField";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -26,6 +26,7 @@ import { ChooseStoreNotice } from "../components/ChooseStoreNotice";
 import { InventoryItemPicker } from "../components/InventoryItemPicker";
 import { useInventoryWorkingStore } from "../hooks/useInventoryWorkingStore";
 import { buildMultiTransferRequest, findMultiTransferProblem, MAXIMUM_DESTINATIONS_PER_MULTI_TRANSFER, type MultiTransferMatrix, type MultiTransferMatrixItem } from "../logic/multiTransferRequest";
+import { clearTransferHandover, readTransferHandover } from "../logic/transferHandover";
 import type { CreateMultiStockTransferResponse, InventoryItemResponse, InventoryStoreResponse } from "../types/inventoryTypes";
 
 // Stock Transfer Multi (docx 5.10): send pieces of several items to several stores at once. Choose the receiving stores, add the items, type the quantity each store gets.
@@ -36,7 +37,10 @@ export function StockTransferMultiPage() {
   const { hasPermission } = usePermissions();
   const { storeId, storeName } = useInventoryWorkingStore();
   const transactionIdsReference = useRef<Record<string, string>>({});
-  const [items, setItems] = useState<MultiTransferMatrixItem[]>([]);
+  // opened from Stock Position, the items are already listed
+  const [handover] = useState(readTransferHandover);
+  useEffect(clearTransferHandover, []);
+  const [items, setItems] = useState<MultiTransferMatrixItem[]>(() => (handover && handover.fromStoreId === storeId ? handover.items : []));
   const [cellText, setCellText] = useState<Record<string, Record<string, string>>>({});
   const [destinationStoreIds, setDestinationStoreIds] = useState<string[]>([]);
   const [note, setNote] = useState("");

@@ -114,6 +114,8 @@ export const reportsUrduMessages = {
   "reports.stockPosition.chart.byGroup": "گروپ کے لحاظ سے اسٹاک کی قدر",
   "reports.stockPosition.chart.byStore": "اسٹور کے لحاظ سے اسٹاک کی قدر",
   "reports.stockPosition.show": "رپورٹ دکھائیں",
+  "reports.stockPosition.transfer": "اسٹاک ٹرانسفر",
+  "reports.stockPosition.transferFromStore": "{store} سے",
   "reports.series.added": "اضافہ",
   "reports.series.removed": "کمی",
   "reports.series.sent": "بھیجے گئے",

@@ -24,6 +24,7 @@ import { CatalogueFilterFields } from "@/features/catalogue/components/Catalogue
 import { ExportCsvButton } from "@/features/catalogue/components/ExportCsvButton";
 import { useCatalogueLookups } from "@/features/catalogue/hooks/useCatalogueLookups";
 import type { ProductListFilterValues } from "@/features/catalogue/types/catalogueTypes";
+import { TransferFromStockPosition } from "../components/TransferFromStockPosition";
 import { ChartCard, ColumnChart, StatTile, StatTiles, type ChartSeries } from "../components/ReportCharts";
 import { formatMargin, marginPercentOf, stockPerGroup, stockPerStore, stockSizeTable, sumOf, type ChartPoint, type StockSizeRow } from "../logic/reportFigures";
 import type { StockGroupByCode, StockPositionResponse, StockPositionRowResponse } from "../types/businessReportTypes";
@@ -54,6 +55,10 @@ export function StockPositionPage() {
   const { translateMessage } = useTranslation();
   const { hasPermission } = usePermissions();
   const lookups = useCatalogueLookups();
+  const mayTransfer =
+    hasPermission(PermissionCodes.INVOICE.STOCK_TRANSFER_MULTI.VIEW) &&
+    hasPermission(PermissionCodes.INVOICE.STOCK_TRANSFER_MULTI.ADD) &&
+    hasPermission(PermissionCodes.RESTRICTED_OPERATIONS.STOCK.TRANSFER_CREATE);
   const [storeId, setStoreId] = useState("");
   const [filter, setFilter] = useState<ProductListFilterValues>({});
   const [groupBy, setGroupBy] = useState<StockGroupByCode>("DETAIL");
@@ -112,9 +117,10 @@ export function StockPositionPage() {
       { group: detailGroup, key: "costValueAmount", header: translateMessage("reports.column.costValue"), alignment: "end", render: (line) => money(line.costValueAmount), totalCell: money(lineTotals.cost) },
       { group: detailGroup, key: "saleValueAmount", header: translateMessage("reports.column.saleValue"), alignment: "end", render: (line) => money(line.saleValueAmount), totalCell: money(lineTotals.sale) },
       { group: detailGroup, key: "margin", header: translateMessage("reports.column.margin"), alignment: "end", render: (line) => formatMargin(marginPercentOf(line.saleValueAmount, line.costValueAmount)), sortValue: (line) => marginPercentOf(line.saleValueAmount, line.costValueAmount), totalCell: formatMargin(marginPercentOf(lineTotals.sale, lineTotals.cost)) },
+      ...(mayTransfer ? [{ key: "transfer", header: translateMessage("reports.stockPosition.transfer"), isSortable: false, render: (line: StockSizeRow) => <TransferFromStockPosition line={line} stores={sizeTable.stores} /> }] : []),
       ];
     },
-    [sizeTable, lineSearch.visibleRows, lineTotals, translateMessage],
+    [sizeTable, lineSearch.visibleRows, lineTotals, mayTransfer, translateMessage],
   );
 
   function handleSubmit() {
@@ -185,6 +191,7 @@ export function StockPositionPage() {
                 <StatTile label={translateMessage("reports.tile.pieces")} value={formatQuantity(totals.pieces)} />
                 <StatTile label={translateMessage("reports.tile.costValue")} value={money(totals.cost)} />
                 <StatTile label={translateMessage("reports.tile.saleValue")} value={money(totals.sale)} />
+                <StatTile label={translateMessage("reports.tile.margin")} value={formatMargin(marginPercentOf(totals.sale, totals.cost)) || "-"} />
               </StatTiles>
               {shown.groupBy !== "STORE" && shown.groupBy !== "DETAIL" && (
                 <ChartCard title={translateMessage("reports.stockPosition.chart.byGroup")} note={groupPoints.length === CHART_GROUP_COUNT ? translateMessage("reports.common.topNote", { count: CHART_GROUP_COUNT }) : undefined}>

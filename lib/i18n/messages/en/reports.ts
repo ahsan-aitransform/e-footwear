@@ -114,6 +114,8 @@ export const reportsEnglishMessages = {
   "reports.stockPosition.chart.byGroup": "Stock value by group",
   "reports.stockPosition.chart.byStore": "Stock value by store",
   "reports.stockPosition.show": "Show report",
+  "reports.stockPosition.transfer": "Stock transfer",
+  "reports.stockPosition.transferFromStore": "From {store}",
   "reports.series.added": "Added",
   "reports.series.removed": "Removed",
   "reports.series.sent": "Sent",
